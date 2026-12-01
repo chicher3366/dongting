@@ -1,0 +1,37 @@
+name: Build DongTing Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android/**'
+      - '.github/workflows/**'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+      - name: Build Android Release APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon
+      - name: Sign Release APK
+        run: |
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools"/* | sort -V | tail -n 1)
+          keytool -genkeypair -v -keystore dongting-release.jks -storepass dongting2026 -keypass dongting2026 -alias dongting -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=DongTing, OU=Music, O=DongTing, L=Shanghai, ST=Shanghai, C=CN"
+          "$BUILD_TOOLS/zipalign" -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk dongting-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks dongting-release.jks --ks-key-alias dongting --ks-pass pass:dongting2026 --key-pass pass:dongting2026 --out dongting-signed.apk dongting-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose dongting-signed.apk
+      - name: Upload Signed Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dongting-android-apk
+          path: dongting-signed.apk
+          retention-days: 30

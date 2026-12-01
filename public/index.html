@@ -56,18 +56,18 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      padding: calc(14px + env(safe-area-inset-top)) 22px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 20px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(250, 249, 246, 0.84);
+      background: rgba(250, 249, 246, 0.88);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--line);
     }
     .nav-brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
-      height: 36px;
+      height: 32px;
       width: auto;
       display: block;
       object-fit: contain;
@@ -75,7 +75,7 @@
     }
     .brand-sep {
       width: 1px;
-      height: 16px;
+      height: 15px;
       background: rgba(29, 29, 31, 0.14);
     }
     .nav-slogan { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
@@ -93,40 +93,60 @@
     .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
     .status-dot.warn { background: #FF9F0A; }
 
-    /* 主内容区（Apple 级留白节奏） */
+    /* 主内容区（一屏直达 + Apple 极简留白节奏） */
     .main {
       flex: 1;
-      padding: 28px 20px calc(108px + env(safe-area-inset-bottom));
+      padding: 16px 18px calc(88px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 26px;
+      gap: 16px;
     }
-    .section { display: flex; flex-direction: column; gap: 24px; }
-    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); }
+    .section { display: flex; flex-direction: column; gap: 14px; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); line-height: 1.2; }
     .eyebrow.coral { color: var(--coral); }
-    .hero-h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; margin-top: 8px; }
-    .hero-p { font-size: 14px; color: var(--sub); line-height: 1.65; margin-top: 10px; }
+    .hero-h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.22; margin-top: 4px; }
+    .hero-p { font-size: 13px; color: var(--sub); line-height: 1.5; margin-top: 4px; }
 
     /* Bento 卡片 */
     .card-white {
       background: var(--white);
       border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 22px 20px;
-      box-shadow: 0 4px 24px rgba(29, 29, 31, 0.035);
+      border-radius: 22px;
+      padding: 16px 16px;
+      box-shadow: 0 4px 20px rgba(29, 29, 31, 0.035);
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 12px;
+    }
+    .card-white.taste-card {
+      padding: 0 16px;
+      gap: 0;
+    }
+    .taste-head-btn {
+      width: 100%;
+      padding: 15px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+    .taste-body {
+      border-top: 1px solid var(--line);
+      padding-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .card-dark {
       background: var(--dark);
       color: #F5F5F7;
-      border-radius: 26px;
-      padding: 26px 22px;
+      border-radius: 24px;
+      padding: 22px 20px;
       box-shadow: 0 14px 38px rgba(29, 29, 31, 0.15);
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .card-h { font-size: 15px; font-weight: 600; color: var(--ink); }
@@ -135,17 +155,17 @@
 
     /* 分段控制器 */
     .seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: var(--tint); }
-    .seg-3 button { padding: 8px 6px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--sub); transition: all 0.18s ease; }
+    .seg-3 button { padding: 7px 6px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--sub); transition: all 0.18s ease; }
     .seg-3 button.active { background: var(--white); color: var(--ink); font-weight: 600; box-shadow: 0 2px 8px rgba(29,29,31,0.07); }
 
     /* 上传区 */
-    .drop-zone { display: block; padding: 28px 16px; border-radius: 18px; background: var(--tint); text-align: center; cursor: pointer; }
+    .drop-zone { display: block; padding: 20px 14px; border-radius: 16px; background: var(--tint); text-align: center; cursor: pointer; }
     .drop-zone:active { background: var(--tint-hover); }
-    .shot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .shot-box { position: relative; height: 96px; border-radius: 16px; overflow: hidden; background: var(--tint); }
+    .shot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .shot-box { position: relative; height: 82px; border-radius: 14px; overflow: hidden; background: var(--tint); }
     .shot-box img { width: 100%; height: 100%; object-fit: cover; }
-    .shot-del { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; background: rgba(29,29,31,0.82); color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; }
-    .shot-add { height: 96px; border-radius: 16px; background: var(--tint); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; color: var(--sub); }
+    .shot-del { position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; border-radius: 50%; background: rgba(29,29,31,0.82); color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+    .shot-add { height: 82px; border-radius: 14px; background: var(--tint); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; color: var(--sub); }
 
     .input, textarea {
       width: 100%;
@@ -301,13 +321,16 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 90;
-      padding: 10px 20px;
-      border-radius: 999px;
+      max-width: calc(100vw - 32px);
+      padding: 10px 18px;
+      border-radius: 18px;
       background: var(--dark);
       color: #fff;
       font-size: 12px;
       font-weight: 500;
-      white-space: nowrap;
+      line-height: 1.45;
+      text-align: center;
+      word-break: break-word;
       box-shadow: 0 10px 30px rgba(29, 29, 31, 0.24);
     }
   </style>
@@ -367,57 +390,65 @@
             </div>
           </div>
 
-          <div id="mText" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-            <textarea id="txtIn" rows="4" oninput="refreshClueStrip()" placeholder="每行一首歌或粘贴歌单文本，例如：&#10;My Jinji - 落日飞车&#10;Plastic Love - 竹内まりや&#10;红豆 - 方大同"></textarea>
+          <div id="mText" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+            <textarea id="txtIn" rows="3" oninput="refreshClueStrip()" placeholder="每行一首歌或粘贴歌单文本，例如：&#10;My Jinji - 落日飞车&#10;Plastic Love - 竹内まりや"></textarea>
             <div class="row-between">
               <button class="link-blue" onclick="fillSampleTxt()">填入示例曲目 ›</button>
               <button class="meta" onclick="clearTxt()">清空</button>
             </div>
           </div>
 
-          <div id="clueStrip" class="hidden chips" style="padding-top:12px;border-top:1px solid var(--line);"></div>
+          <div id="clueStrip" class="hidden chips" style="padding-top:10px;border-top:1px solid var(--line);"></div>
         </div>
 
-        <!-- 卡片 2：自主定义品味（Apple 极简折叠手风琴） -->
-        <div class="card-white">
-          <div class="row-between">
+        <!-- 卡片 2：自主定义品味（默认整体折叠，一屏直达一键分析） -->
+        <div class="card-white taste-card">
+          <button class="taste-head-btn" onclick="toggleTasteCard()">
             <span class="card-h">自主定义品味</span>
-            <button id="resetBtn" class="link-blue hidden" onclick="resetChoices()">重置</button>
-            <span id="expandHint" class="meta">点击展开选择</span>
-          </div>
+            <span class="acc-right">
+              <span id="tasteSummary" class="acc-val">展开选风格与氛围</span>
+              <span id="tasteArrow" class="acc-arrow">›</span>
+            </span>
+          </button>
 
-          <div>
-            <div class="acc-item">
-              <button class="acc-trigger" onclick="toggleAcc('styles')">
-                <span class="acc-label">音乐风格</span>
-                <span class="acc-right"><span id="sumStyles" class="acc-val">未选</span><span id="arrStyles" class="acc-arrow">›</span></span>
-              </button>
-              <div id="accStyles" class="acc-body hidden"><div id="cStyles" class="chips"></div></div>
+          <div id="tasteBody" class="taste-body hidden">
+            <div>
+              <div class="acc-item">
+                <button class="acc-trigger" onclick="toggleAcc('styles')">
+                  <span class="acc-label">音乐风格</span>
+                  <span class="acc-right"><span id="sumStyles" class="acc-val">未选</span><span id="arrStyles" class="acc-arrow">›</span></span>
+                </button>
+                <div id="accStyles" class="acc-body hidden"><div id="cStyles" class="chips"></div></div>
+              </div>
+              <div class="acc-item">
+                <button class="acc-trigger" onclick="toggleAcc('types')">
+                  <span class="acc-label">声音类型</span>
+                  <span class="acc-right"><span id="sumTypes" class="acc-val">未选</span><span id="arrTypes" class="acc-arrow">›</span></span>
+                </button>
+                <div id="accTypes" class="acc-body hidden"><div id="cTypes" class="chips"></div></div>
+              </div>
+              <div class="acc-item">
+                <button class="acc-trigger" onclick="toggleAcc('regions')">
+                  <span class="acc-label">地区与语种</span>
+                  <span class="acc-right"><span id="sumRegions" class="acc-val">未选</span><span id="arrRegions" class="acc-arrow">›</span></span>
+                </button>
+                <div id="accRegions" class="acc-body hidden"><div id="cRegions" class="chips"></div></div>
+              </div>
+              <div class="acc-item">
+                <button class="acc-trigger" onclick="toggleAcc('moods')">
+                  <span class="acc-label">情绪氛围</span>
+                  <span class="acc-right"><span id="sumMoods" class="acc-val">未选</span><span id="arrMoods" class="acc-arrow">›</span></span>
+                </button>
+                <div id="accMoods" class="acc-body hidden"><div id="cMoods" class="chips"></div></div>
+              </div>
             </div>
-            <div class="acc-item">
-              <button class="acc-trigger" onclick="toggleAcc('types')">
-                <span class="acc-label">声音类型</span>
-                <span class="acc-right"><span id="sumTypes" class="acc-val">未选</span><span id="arrTypes" class="acc-arrow">›</span></span>
-              </button>
-              <div id="accTypes" class="acc-body hidden"><div id="cTypes" class="chips"></div></div>
-            </div>
-            <div class="acc-item">
-              <button class="acc-trigger" onclick="toggleAcc('regions')">
-                <span class="acc-label">地区与语种</span>
-                <span class="acc-right"><span id="sumRegions" class="acc-val">未选</span><span id="arrRegions" class="acc-arrow">›</span></span>
-              </button>
-              <div id="accRegions" class="acc-body hidden"><div id="cRegions" class="chips"></div></div>
-            </div>
-            <div class="acc-item">
-              <button class="acc-trigger" onclick="toggleAcc('moods')">
-                <span class="acc-label">情绪氛围</span>
-                <span class="acc-right"><span id="sumMoods" class="acc-val">未选</span><span id="arrMoods" class="acc-arrow">›</span></span>
-              </button>
-              <div id="accMoods" class="acc-body hidden"><div id="cMoods" class="chips"></div></div>
+
+            <input id="noteIn" type="text" class="input" oninput="renderChips()" placeholder="或用一句话描述此刻想听的画面（可选）" />
+            <div id="resetRow" class="row-between hidden" style="padding-top:2px;">
+              <span class="meta">已选品味将与歌单线索联合分析</span>
+              <button id="resetBtn" class="link-blue" onclick="resetChoices()">重置全部</button>
             </div>
           </div>
-
-          <input id="noteIn" type="text" class="input" placeholder="或用一句话描述此刻想听的画面（可选）" />
         </div>
 
         <!-- 一键分析主按钮 -->
@@ -639,6 +670,7 @@
       file: null,
       shots: [], // { name, previewUrl, base64, mimeType }
       styles: new Set(), types: new Set(), regions: new Set(), moods: new Set(),
+      tasteOpen: false,
       openAcc: '',
       analysis: null,
       count: 15,
@@ -790,6 +822,31 @@
     function fillSampleTxt() { $('txtIn').value = 'My Jinji - 落日飞车\nPlastic Love - 竹内まりや\n红豆 - 方大同\nAutumn Leaves - Bill Evans Trio'; refreshClueStrip(); }
     function clearTxt() { $('txtIn').value = ''; refreshClueStrip(); }
 
+    function toggleTasteCard() {
+      S.tasteOpen = !S.tasteOpen;
+      $('tasteBody').classList.toggle('hidden', !S.tasteOpen);
+      $('tasteArrow').classList.toggle('open', S.tasteOpen);
+      updateTasteHeaderSummary();
+    }
+
+    function updateTasteHeaderSummary() {
+      const total = S.styles.size + S.types.size + S.regions.size + S.moods.size;
+      const hasNote = $('noteIn') && $('noteIn').value.trim().length > 0;
+      const sumEl = $('tasteSummary');
+      if (total > 0 || hasNote) {
+        const parts = [];
+        if (total > 0) parts.push(`已选 ${total} 项`);
+        if (hasNote) parts.push('含画面描述');
+        sumEl.textContent = parts.join(' · ');
+        sumEl.classList.add('active');
+      } else {
+        sumEl.textContent = S.tasteOpen ? '收起' : '展开选风格与氛围';
+        sumEl.classList.remove('active');
+      }
+      const rr = $('resetRow');
+      if (rr) rr.classList.toggle('hidden', !(total > 0 || hasNote));
+    }
+
     function toggleAcc(key) {
       S.openAcc = S.openAcc === key ? '' : key;
       [['styles','accStyles','arrStyles'],['types','accTypes','arrTypes'],['regions','accRegions','arrRegions'],['moods','accMoods','arrMoods']].forEach(([k, accId, arrId]) => {
@@ -814,9 +871,7 @@
         $(id).classList.toggle('active', set.size > 0);
       });
 
-      const hasAny = (S.styles.size + S.types.size + S.regions.size + S.moods.size) > 0;
-      $('resetBtn').classList.toggle('hidden', !hasAny);
-      $('expandHint').classList.toggle('hidden', hasAny);
+      updateTasteHeaderSummary();
     }
 
     function toggleTag(k, v) { S[k].has(v) ? S[k].delete(v) : S[k].add(v); renderChips(); refreshClueStrip(); }

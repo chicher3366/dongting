@@ -1,0 +1,408 @@
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const multer = require('multer');
+const config = require('../config');
+const store = require('../services/storeService');
+const geminiService = require('../services/geminiService');
+const exportService = require('../services/exportService');
+
+const router = express.Router();
+
+if (!fs.existsSync(config.uploadDir)) {
+  fs.mkdirSync(config.uploadDir, { recursive: true });
+}
+
+const imageStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, config.uploadDir),
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
+    const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) ? ext : '.jpg';
+    cb(null, `shot_${Date.now()}_${crypto.randomBytes(4).toString('hex')}${safeExt}`);
+  },
+});
+
+const uploadImage = multer({
+  storage: imageStorage,
+  limits: { fileSize: 8 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype && file.mimetype.startsWith('image/')) cb(null, true);
+    else cb(new Error('仅支持上传图片格式（JPG/PNG/WebP）'));
+  },
+});
+
+const uploadTextFile = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 },
+});
+
+function getUserOpenId(req) {
+  return (
+    req.headers['x-openid'] ||
+    req.headers['authorization']?.replace(/^Bearer\s+/i, '') ||
+    req.query.openid ||
+    'dev_openid_guest'
+  );
+}
+
+function parsePlaylistFile(filename, rawText) {
+  const ext = path.extname(filename || '').toLowerCase();
+  if (ext === '.json') {
+    try {
+      const parsed = JSON.parse(rawText);
+      const list = Array.isArray(parsed) ? parsed : parsed.tracks || [];
+      return list
+        .map((t) => (typeof t === 'string' ? t : `${t.title || t.name || ''} - ${t.artist || ''}`))
+        .filter(Boolean);
+    } catch (_e) {
+      // fallback to plain lines
+    }
+  }
+  if (ext === '.m3u8' || ext === '.m3u') {
+    return rawText
+      .split(/\r?\n/)
+      .filter((l) => l.startsWith('#EXTINF:'))
+      .map((l) => l.replace(/^#EXTINF:[^,]*,/, '').trim())
+      .filter(Boolean);
+  }
+  if (ext === '.csv') {
+    const lines = rawText.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+    const start = /title|歌名|song/i.test(lines[0] || '') ? 1 : 0;
+    return lines
+      .slice(start)
+      .map((line) => {
+        const cols = line.split(',').map((c) => c.replace(/^"|"$/g, '').trim());
+        return cols[1] ? `${cols[0]} - ${cols[1]}` : cols[0];
+      })
+      .filter(Boolean);
+  }
+  return rawText
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function loadImagesFromIds(imageIds = [], imagesBase64 = []) {
+  const images = [];
+  if (Array.isArray(imageIds)) {
+    for (const rawId of imageIds.slice(0, 4)) {
+      const safeName = path.basename(String(rawId || ''));
+      if (!safeName) continue;
+      const fullPath = path.join(config.uploadDir, safeName);
+      if (fs.existsSync(fullPath)) {
+        const ext = path.extname(safeName).toLowerCase();
+        const mimeType = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+        images.push({ base64: fs.readFileSync(fullPath).toString('base64'), mimeType });
+      }
+    }
+  }
+  if (Array.isArray(imagesBase64)) {
+    for (const item of imagesBase64.slice(0, 4 - images.length)) {
+      if (item && item.base64) {
+        images.push({
+          base64: String(item.base64).replace(/^data:image\/[a-zA-Z+]+;base64,/, ''),
+          mimeType: item.mimeType || 'image/jpeg',
+        });
+      }
+    }
+  }
+  return images;
+}
+
+/**
+ * 上传歌单文件（.txt / .csv / .m3u8 / .json）并解析出曲目文本
+ */
+router.post('/upload-file', uploadTextFile.single('file'), (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ ok: false, error: '请选择要上传的歌单文件' });
+    }
+    const raw = req.file.buffer.toString('utf8');
+    const tracks = parsePlaylistFile(req.file.originalname, raw);
+    return res.json({
+      ok: true,
+      filename: req.file.originalname,
+      trackCount: tracks.length,
+      playlistText: tracks.join('\n'),
+    });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || '歌单文件解析失败' });
+  }
+});
+
+/**
+ * 上传音乐软件截屏
+ */
+router.post('/upload-screenshot', uploadImage.single('file'), (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ ok: false, error: '请选择要上传的截屏图片' });
+    }
+    return res.json({
+      ok: true,
+      imageId: req.file.filename,
+      mimeType: req.file.mimetype,
+      size: req.file.size,
+    });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || '截屏上传失败' });
+  }
+});
+
+router.get('/meta', (_req, res) => {
+  res.json({
+    ok: true,
+    brand: { name: '懂听', slogan: '我懂！你听...' },
+    pricing: {
+      generateFree: true,
+      exportPriceFen: config.payment.exportPriceFen,
+      exportPriceYuan: (config.payment.exportPriceFen / 100).toFixed(2),
+    },
+    platforms: exportService.getPlatformList(),
+    aiConfigured: Boolean(config.gemini.apiKey),
+  });
+});
+
+/**
+ * 「我懂」核心接口：一键调用 Gemini 深度分析音乐类型、频率、情绪、风格并形成专业数据报告（免费）
+ */
+router.post('/analyze', async (req, res) => {
+  try {
+    const openid = getUserOpenId(req);
+    const { prompt = '', playlistText = '', preferences = {}, imageIds = [], imagesBase64 = [] } = req.body || {};
+
+    const hasTags =
+      (preferences.styles && preferences.styles.length > 0) ||
+      (preferences.genres && preferences.genres.length > 0) ||
+      (preferences.types && preferences.types.length > 0) ||
+      (preferences.regions && preferences.regions.length > 0) ||
+      (preferences.moods && preferences.moods.length > 0);
+
+    if (
+      !String(prompt).trim() &&
+      !String(playlistText).trim() &&
+      !hasTags &&
+      (!Array.isArray(imageIds) || imageIds.length === 0) &&
+      (!Array.isArray(imagesBase64) || imagesBase64.length === 0)
+    ) {
+      return res.status(400).json({
+        ok: false,
+        error: '请至少上传歌单文件/截屏、输入文本或选择一种音乐风格特征',
+      });
+    }
+
+    const images = loadImagesFromIds(imageIds, imagesBase64);
+    const analysisData = await geminiService.analyzeMusicProfile({
+      prompt,
+      playlistText,
+      preferences,
+      images,
+    });
+
+    const saved = store.saveAnalysis(openid, {
+      inputPreferences: preferences,
+      inputPrompt: String(prompt).slice(0, 200),
+      ...analysisData,
+    });
+
+    return res.json({
+      ok: true,
+      freeReply: true,
+      analysis: saved,
+    });
+  } catch (err) {
+    console.error('[playlist/analyze] error:', err);
+    return res.status(500).json({ ok: false, error: err.message || 'Gemini 音乐分析失败' });
+  }
+});
+
+/**
+ * 获取当前用户最近一次「我懂」分析结果
+ */
+router.get('/latest-analysis', (req, res) => {
+  const openid = getUserOpenId(req);
+  const latest = store.getLatestAnalysisByUser(openid);
+  return res.json({ ok: true, analysis: latest });
+});
+
+/**
+ * 「你听」核心接口：依据「我懂」分析数据优化选择高质量歌曲并生成歌单（在线浏览免费）
+ */
+router.post('/curate', async (req, res) => {
+  try {
+    const openid = getUserOpenId(req);
+    const { analysisId, count = 15 } = req.body || {};
+
+    const analysis = analysisId
+      ? store.getAnalysis(analysisId)
+      : store.getLatestAnalysisByUser(openid);
+
+    if (!analysis) {
+      return res.status(400).json({ ok: false, error: '请先在「我懂」页面完成一次音乐基因分析' });
+    }
+
+    const curated = await geminiService.curatePlaylistFromAnalysis(analysis, { count });
+    const saved = store.savePlaylist(openid, {
+      analysisId: analysis.id,
+      analysisSnapshot: {
+        mainStyle: analysis.mainStyle,
+        bpmRange: analysis.bpmRange,
+        frequencyFocus: analysis.frequency?.focus || '',
+        texture: analysis.texture,
+      },
+      ...curated,
+    });
+
+    return res.json({
+      ok: true,
+      freeReply: true,
+      exportPriceFen: config.payment.exportPriceFen,
+      exportPriceYuan: (config.payment.exportPriceFen / 100).toFixed(2),
+      platforms: exportService.getPlatformList(),
+      playlist: saved,
+    });
+  } catch (err) {
+    console.error('[playlist/curate] error:', err);
+    return res.status(500).json({ ok: false, error: err.message || '高品质歌单生成失败' });
+  }
+});
+
+/**
+ * 免费导出歌单（个人主体模式：支持分享转发后免费导出，无需支付）
+ */
+router.post('/free-export', (req, res) => {
+  try {
+    const openid = getUserOpenId(req);
+    const { playlistId, platform = 'netease', via = 'share' } = req.body || {};
+    if (!playlistId) return res.status(400).json({ ok: false, error: '缺少 playlistId' });
+    if (!exportService.PLATFORM_META[platform]) {
+      return res.status(400).json({ ok: false, error: `不支持的平台: ${platform}` });
+    }
+    const playlist = store.getPlaylist(playlistId);
+    if (!playlist) return res.status(404).json({ ok: false, error: '歌单不存在' });
+
+    const meta = exportService.PLATFORM_META[platform];
+    const exportPackage = exportService.generateExportPackage(playlist, platform);
+    const order = store.createOrder({
+      openid,
+      playlistId,
+      playlistTitle: playlist.playlistTitle,
+      platform,
+      platformName: meta.name,
+      amountFen: 0,
+      status: 'PAID',
+      channel: via === 'share' ? 'share_free' : 'direct_free',
+      paidAt: new Date().toISOString(),
+      exportPackage,
+    });
+
+    const downloadUrls = {};
+    for (const key of Object.keys(exportPackage.formats || {})) {
+      downloadUrls[key] = `${config.baseUrl}/api/playlist/export-file/${order.orderNo}/${key}`;
+    }
+
+    return res.json({
+      ok: true,
+      orderNo: order.orderNo,
+      isFree: true,
+      exportPackage: { ...exportPackage, downloadUrls },
+    });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || '导出生成失败' });
+  }
+});
+
+/**
+ * 兼容保留：一步式生成接口
+ */
+router.post('/generate', async (req, res) => {
+  try {
+    const openid = getUserOpenId(req);
+    const { prompt = '', playlistText = '', preferences = {}, imageIds = [], imagesBase64 = [] } = req.body || {};
+    const images = loadImagesFromIds(imageIds, imagesBase64);
+    const result = await geminiService.analyzeAndGeneratePlaylist({ prompt, playlistText, preferences, images });
+    const saved = store.savePlaylist(openid, result);
+    return res.json({
+      ok: true,
+      freeReply: true,
+      exportPriceFen: config.payment.exportPriceFen,
+      exportPriceYuan: (config.payment.exportPriceFen / 100).toFixed(2),
+      platforms: exportService.getPlatformList(),
+      playlist: saved,
+    });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || '生成失败' });
+  }
+});
+
+router.get('/history', (req, res) => {
+  const openid = getUserOpenId(req);
+  const playlists = store.listPlaylistsByUser(openid);
+  const orders = store.listOrdersByUser(openid).filter((o) => o.status === 'PAID');
+
+  return res.json({
+    ok: true,
+    playlists: playlists.map((p) => ({
+      id: p.id,
+      playlistTitle: p.playlistTitle,
+      playlistSubtitle: p.playlistSubtitle,
+      trackCount: (p.tracks || []).length,
+      createdAt: p.createdAt,
+      unlockedPlatforms: orders
+        .filter((o) => o.playlistId === p.id)
+        .map((o) => ({ platform: o.platform, orderNo: o.orderNo, paidAt: o.paidAt })),
+    })),
+    paidOrders: orders.map((o) => ({
+      orderNo: o.orderNo,
+      playlistId: o.playlistId,
+      playlistTitle: o.playlistTitle,
+      platform: o.platform,
+      platformName: o.platformName,
+      amountYuan: (o.amountFen / 100).toFixed(2),
+      paidAt: o.paidAt,
+    })),
+  });
+});
+
+router.get('/export-file/:orderNo/:format', (req, res) => {
+  const { orderNo, format } = req.params;
+  const order = store.getOrder(orderNo);
+  if (!order) return res.status(404).json({ ok: false, error: '订单不存在' });
+  if (order.status !== 'PAID') {
+    return res.status(402).json({ ok: false, error: '该歌单导入包尚未完成支付（¥0.10）' });
+  }
+
+  const playlist = store.getPlaylist(order.playlistId);
+  if (!playlist) return res.status(404).json({ ok: false, error: '关联歌单不存在' });
+
+  const pkg = order.exportPackage || exportService.generateExportPackage(playlist, order.platform);
+  const fmt = pkg.formats[format];
+  if (!fmt) return res.status(400).json({ ok: false, error: `不支持的导出格式: ${format}` });
+
+  const fileName = `dongting-${order.platform}-${order.orderNo}.${fmt.ext}`;
+  res.setHeader('Content-Type', fmt.mimeType);
+  res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+  return res.send(fmt.content);
+});
+
+router.get('/:id', (req, res) => {
+  const openid = getUserOpenId(req);
+  const playlist = store.getPlaylist(req.params.id);
+  if (!playlist) return res.status(404).json({ ok: false, error: '歌单不存在' });
+
+  const orders = store
+    .listOrdersByUser(openid)
+    .filter((o) => o.playlistId === playlist.id && o.status === 'PAID');
+
+  return res.json({
+    ok: true,
+    playlist,
+    exportPriceFen: config.payment.exportPriceFen,
+    exportPriceYuan: (config.payment.exportPriceFen / 100).toFixed(2),
+    platforms: exportService.getPlatformList(),
+    unlockedPlatforms: orders.map((o) => ({ platform: o.platform, orderNo: o.orderNo, paidAt: o.paidAt })),
+  });
+});
+
+module.exports = router;

@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "懂听 — 我懂！你听...",
+  "short_name": "懂听",
+  "description": "我懂！你听... 深度声学品味分析与跨平台高品质歌单生成",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF9F6",
+  "theme_color": "#FAF9F6",
+  "icons": [
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF9F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="懂听" />
+  <link rel="icon" type="image/png" href="/assets/logo-mark.png" />
+  <link rel="apple-touch-icon" href="/assets/logo-full.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>懂听 — 我懂！你听...</title>
+  <style>
+    :root {
+      --canvas: #FAF9F6;
+      --white: #FFFFFF;
+      --tint: #F3F1EC;
+      --tint-hover: #EAE7DF;
+      --dark: #1D1D1F;
+      --ink: #1D1D1F;
+      --sub: #6E6E73;
+      --muted: #86868B;
+      --blue: #0071E3;
+      --blue-hover: #0077ED;
+      --coral: #FA2D48;
+      --green: #07C160;
+      --line: rgba(29, 29, 31, 0.07);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    button, input, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; }
+    .hidden { display: none !important; }
+
+    .app-container {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--canvas);
+    }
+
+    /* 顶部毛玻璃导航栏 */
+    .glass-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: calc(14px + env(safe-area-inset-top)) 22px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(250, 249, 246, 0.84);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      height: 36px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .brand-sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(29, 29, 31, 0.14);
+    }
+    .nav-slogan { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+    .nav-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--sub);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1px solid var(--line);
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .status-dot.warn { background: #FF9F0A; }
+
+    /* 主内容区（Apple 级留白节奏） */
+    .main {
+      flex: 1;
+      padding: 28px 20px calc(108px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+    .section { display: flex; flex-direction: column; gap: 24px; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); }
+    .eyebrow.coral { color: var(--coral); }
+    .hero-h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; margin-top: 8px; }
+    .hero-p { font-size: 14px; color: var(--sub); line-height: 1.65; margin-top: 10px; }
+
+    /* Bento 卡片 */
+    .card-white {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-shadow: 0 4px 24px rgba(29, 29, 31, 0.035);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card-dark {
+      background: var(--dark);
+      color: #F5F5F7;
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: 0 14px 38px rgba(29, 29, 31, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-h { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .meta { font-size: 12px; color: var(--muted); }
+    .link-blue { font-size: 12px; font-weight: 500; color: var(--blue); }
+
+    /* 分段控制器 */
+    .seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: var(--tint); }
+    .seg-3 button { padding: 8px 6px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--sub); transition: all 0.18s ease; }
+    .seg-3 button.active { background: var(--white); color: var(--ink); font-weight: 600; box-shadow: 0 2px 8px rgba(29,29,31,0.07); }
+
+    /* 上传区 */
+    .drop-zone { display: block; padding: 28px 16px; border-radius: 18px; background: var(--tint); text-align: center; cursor: pointer; }
+    .drop-zone:active { background: var(--tint-hover); }
+    .shot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .shot-box { position: relative; height: 96px; border-radius: 16px; overflow: hidden; background: var(--tint); }
+    .shot-box img { width: 100%; height: 100%; object-fit: cover; }
+    .shot-del { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; background: rgba(29,29,31,0.82); color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+    .shot-add { height: 96px; border-radius: 16px; background: var(--tint); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; color: var(--sub); }
+
+    .input, textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      background: var(--tint);
+      border: 1px solid transparent;
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+    .input:focus, textarea:focus { border-color: rgba(0, 113, 227, 0.45); background: #fff; }
+
+    /* 折叠手风琴 */
+    .acc-item { border-bottom: 1px solid var(--line); }
+    .acc-item:last-child { border-bottom: none; }
+    .acc-trigger { width: 100%; padding: 14px 2px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+    .acc-label { font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+    .acc-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .acc-val { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 185px; }
+    .acc-val.active { color: var(--blue); font-weight: 500; }
+    .acc-arrow { font-size: 16px; color: #B0B0B5; transition: transform 0.2s ease; display: inline-block; }
+    .acc-arrow.open { transform: rotate(90deg); color: var(--ink); }
+    .acc-body { padding: 4px 0 16px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--tint); color: var(--ink); transition: all 0.15s ease; }
+    .chip.active { background: var(--dark); color: #fff; }
+
+    /* 按钮体系（严格居中） */
+    .btn-blue, .btn-dark, .btn-soft {
+      width: 100%;
+      height: 48px;
+      padding: 0 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:active, .btn-dark:active, .btn-soft:active { transform: scale(0.985); }
+    .btn-blue:disabled, .btn-dark:disabled { opacity: 0.55; }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-soft { background: var(--tint); color: var(--ink); height: 44px; font-size: 13px; }
+    .footnote { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+    /* 声学报告数据组件 */
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .stat-box { padding: 13px; border-radius: 16px; background: rgba(255,255,255,0.06); }
+    .freq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .freq-col { height: 92px; border-radius: 16px; background: var(--tint); display: flex; align-items: flex-end; padding: 7px; }
+    .freq-bar { width: 100%; border-radius: 10px; transition: height 0.45s ease; }
+    .bar-track { height: 6px; border-radius: 999px; background: #EFECE5; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s ease; }
+    .seed-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 13px; border-radius: 14px; background: var(--tint); font-size: 12px; }
+
+    /* 歌单列表 */
+    .track-item { padding: 16px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .track-item:last-child { border-bottom: none; }
+    .track-pill { font-size: 11px; padding: 3px 10px; border-radius: 999px; background: var(--tint); color: var(--sub); }
+
+    /* 底部固定双分栏：我懂 | 你听 */
+    .glass-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 560px;
+      z-index: 30;
+      padding: 10px 32px calc(12px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      background: rgba(250, 249, 246, 0.9);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid var(--line);
+    }
+    .tab-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: 11px; font-weight: 500; }
+    .tab-btn.active { color: var(--ink); font-weight: 600; }
+
+    /* 弹窗与底部抽屉 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(29, 29, 31, 0.36);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--white);
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 -16px 48px rgba(29, 29, 31, 0.16);
+    }
+    .plat-card { padding: 14px 16px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--canvas); cursor: pointer; margin-bottom: 10px; }
+    .plat-card.active { border-color: var(--blue); background: #F5F9FF; }
+    pre.code { max-height: 220px; overflow-y: auto; padding: 15px; border-radius: 18px; background: var(--dark); color: #F5F5F7; font-family: Menlo, Consolas, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; line-height: 1.7; }
+
+    .loading-center {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(29, 29, 31, 0.3);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .loading-box {
+      width: 100%;
+      max-width: 290px;
+      background: var(--white);
+      border-radius: 26px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(29, 29, 31, 0.2);
+    }
+    @keyframes logoBreathe {
+      0%, 100% { transform: scale(0.94); opacity: 0.65; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+    .loading-logo {
+      width: 72px;
+      height: auto;
+      display: block;
+      margin: 0 auto 18px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      animation: logoBreathe 1.9s ease-in-out infinite;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: var(--dark);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 10px 30px rgba(29, 29, 31, 0.24);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 顶部毛玻璃栏（左上角融入品牌 Logo） -->
+    <header class="glass-nav">
+      <div class="nav-brand">
+        <img src="/assets/logo-full.png" class="brand-logo" alt="懂听" />
+        <span class="brand-sep"></span>
+        <span class="nav-slogan">我懂！你听...</span>
+      </div>
+      <div class="nav-status" id="engineStatus">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusLabel">连接中...</span>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ==================== 底栏一：我懂 ==================== -->
+      <section id="tabUnderstand" class="section">
+        <div>
+          <div class="eyebrow">01 · 我懂</div>
+          <h1 class="hero-h1">读懂你的音乐基因。</h1>
+          <p class="hero-p">上传歌单文件、音乐截屏或选择偏好的风格与地区。一键解析你的频率、律动与情绪光谱。</p>
+        </div>
+
+        <!-- 卡片 1：导入音乐线索 -->
+        <div class="card-white">
+          <div class="row-between">
+            <span class="card-h">导入音乐线索</span>
+            <span class="meta">支持组合输入</span>
+          </div>
+          <div class="seg-3">
+            <button id="mFileBtn" class="active" onclick="switchInputMode('file')">上传文件</button>
+            <button id="mShotBtn" onclick="switchInputMode('shot')">上传截屏</button>
+            <button id="mTextBtn" onclick="switchInputMode('text')">文本输入</button>
+          </div>
+
+          <div id="mFile" style="display:flex;flex-direction:column;gap:10px;">
+            <label class="drop-zone">
+              <div style="font-size:14px;font-weight:600;">轻点选择歌单文件</div>
+              <div style="font-size:12px;color:var(--sub);margin-top:6px;">支持 .txt · .csv · .m3u8 · .json</div>
+              <input type="file" accept=".txt,.csv,.m3u8,.json,text/plain" class="hidden" onchange="handlePlaylistFile(event)" />
+            </label>
+            <div class="row-between">
+              <span id="fileStat" class="meta">未选择文件</span>
+              <button class="link-blue" onclick="loadSampleFile()">载入示例歌单 ›</button>
+            </div>
+          </div>
+
+          <div id="mShot" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <div id="shotGrid" class="shot-grid"></div>
+            <div class="row-between">
+              <span class="meta">支持网易云 / Apple Music / QQ 歌单截屏</span>
+            </div>
+          </div>
+
+          <div id="mText" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <textarea id="txtIn" rows="4" oninput="refreshClueStrip()" placeholder="每行一首歌或粘贴歌单文本，例如：&#10;My Jinji - 落日飞车&#10;Plastic Love - 竹内まりや&#10;红豆 - 方大同"></textarea>
+            <div class="row-between">
+              <button class="link-blue" onclick="fillSampleTxt()">填入示例曲目 ›</button>
+              <button class="meta" onclick="clearTxt()">清空</button>
+            </div>
+          </div>
+
+          <div id="clueStrip" class="hidden chips" style="padding-top:12px;border-top:1px solid var(--line);"></div>
+        </div>
+
+        <!-- 卡片 2：自主定义品味（Apple 极简折叠手风琴） -->
+        <div class="card-white">
+          <div class="row-between">
+            <span class="card-h">自主定义品味</span>
+            <button id="resetBtn" class="link-blue hidden" onclick="resetChoices()">重置</button>
+            <span id="expandHint" class="meta">点击展开选择</span>
+          </div>
+
+          <div>
+            <div class="acc-item">
+              <button class="acc-trigger" onclick="toggleAcc('styles')">
+                <span class="acc-label">音乐风格</span>
+                <span class="acc-right"><span id="sumStyles" class="acc-val">未选</span><span id="arrStyles" class="acc-arrow">›</span></span>
+              </button>
+              <div id="accStyles" class="acc-body hidden"><div id="cStyles" class="chips"></div></div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger" onclick="toggleAcc('types')">
+                <span class="acc-label">声音类型</span>
+                <span class="acc-right"><span id="sumTypes" class="acc-val">未选</span><span id="arrTypes" class="acc-arrow">›</span></span>
+              </button>
+              <div id="accTypes" class="acc-body hidden"><div id="cTypes" class="chips"></div></div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger" onclick="toggleAcc('regions')">
+                <span class="acc-label">地区与语种</span>
+                <span class="acc-right"><span id="sumRegions" class="acc-val">未选</span><span id="arrRegions" class="acc-arrow">›</span></span>
+              </button>
+              <div id="accRegions" class="acc-body hidden"><div id="cRegions" class="chips"></div></div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger" onclick="toggleAcc('moods')">
+                <span class="acc-label">情绪氛围</span>
+                <span class="acc-right"><span id="sumMoods" class="acc-val">未选</span><span id="arrMoods" class="acc-arrow">›</span></span>
+              </button>
+              <div id="accMoods" class="acc-body hidden"><div id="cMoods" class="chips"></div></div>
+            </div>
+          </div>
+
+          <input id="noteIn" type="text" class="input" placeholder="或用一句话描述此刻想听的画面（可选）" />
+        </div>
+
+        <!-- 一键分析主按钮 -->
+        <div>
+          <button id="analyzeBtn" class="btn-blue" onclick="runAnalyze()">一键分析</button>
+          <div class="footnote">深度解析音乐频率、情绪与风格数据 · 免费查看</div>
+        </div>
+
+        <!-- ==================== 专业音乐声学报告 ==================== -->
+        <div id="reportSection" class="hidden" style="display:flex;flex-direction:column;gap:20px;padding-top:8px;">
+          <div class="row-between">
+            <h2 style="font-size:20px;font-weight:700;letter-spacing:-0.02em;">你的声学画像</h2>
+            <span id="anEngineTag" class="meta"></span>
+          </div>
+
+          <div class="card-dark">
+            <div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:#2997FF;text-transform:uppercase;">DONGTING MUSIC DNA</div>
+              <h3 id="anPersona" style="font-size:22px;font-weight:700;letter-spacing:-0.02em;line-height:1.25;margin-top:8px;"></h3>
+              <p id="anSummary" style="font-size:13px;color:#A1A1A6;line-height:1.65;margin-top:10px;"></p>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-box"><div style="font-size:11px;color:#86868B;">核心律动</div><strong id="anBpm" style="display:block;margin-top:4px;font-size:14px;"></strong></div>
+              <div class="stat-box"><div style="font-size:11px;color:#86868B;">调性色彩</div><strong id="anKey" style="display:block;margin-top:4px;font-size:14px;"></strong></div>
+              <div class="stat-box"><div style="font-size:11px;color:#86868B;">主导风格</div><strong id="anStyle" style="display:block;margin-top:4px;font-size:14px;"></strong></div>
+              <div class="stat-box"><div style="font-size:11px;color:#86868B;">声场质感</div><strong id="anTex" style="display:block;margin-top:4px;font-size:14px;"></strong></div>
+            </div>
+          </div>
+
+          <div class="card-white">
+            <div class="row-between"><span class="card-h">频率响应分布</span><span id="anFreqFocus" class="link-blue"></span></div>
+            <div class="freq-grid">
+              <div>
+                <div class="freq-col"><div id="bLow" class="freq-bar" style="background:var(--dark);height:65%;"></div></div>
+                <div class="row-between" style="font-size:12px;margin-top:8px;"><span style="color:var(--sub);">低频</span><strong id="vLow">65%</strong></div>
+                <div class="meta" style="font-size:11px;">20–250 Hz</div>
+              </div>
+              <div>
+                <div class="freq-col"><div id="bMid" class="freq-bar" style="background:var(--blue);height:86%;"></div></div>
+                <div class="row-between" style="font-size:12px;margin-top:8px;"><span style="color:var(--sub);">中频</span><strong id="vMid">86%</strong></div>
+                <div class="meta" style="font-size:11px;">250–4k Hz</div>
+              </div>
+              <div>
+                <div class="freq-col"><div id="bHigh" class="freq-bar" style="background:var(--coral);height:74%;"></div></div>
+                <div class="row-between" style="font-size:12px;margin-top:8px;"><span style="color:var(--sub);">高频</span><strong id="vHigh">74%</strong></div>
+                <div class="meta" style="font-size:11px;">4k–20k Hz</div>
+              </div>
+            </div>
+            <p id="anFreqNote" style="font-size:12px;color:var(--sub);line-height:1.65;"></p>
+          </div>
+
+          <div class="card-white">
+            <span class="card-h">情绪与审美光谱</span>
+            <div id="anEmotions" style="display:flex;flex-direction:column;gap:14px;"></div>
+            <div id="anTags" class="chips" style="padding-top:12px;border-top:1px solid var(--line);"></div>
+          </div>
+
+          <div id="anSeedsCard" class="card-white hidden">
+            <div class="row-between"><span class="card-h">已解析的参考曲目</span><span id="anSeedsCnt" class="meta"></span></div>
+            <div id="anSeeds" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <button class="btn-dark" onclick="goListen()">前往「你听」生成专属歌单 ›</button>
+        </div>
+      </section>
+
+      <!-- ==================== 底栏二：你听 ==================== -->
+      <section id="tabListen" class="section hidden">
+        <div class="row-between" style="align-items:flex-end;">
+          <div>
+            <div class="eyebrow coral">02 · 你听</div>
+            <h1 class="hero-h1">为你精选的声音。</h1>
+          </div>
+          <button class="nav-status" style="padding:6px 12px;font-size:12px;" onclick="toggleHistoryBox()">
+            导出记录 (<span id="ordCnt">0</span>)
+          </button>
+        </div>
+
+        <div id="needAnCard" class="card-white" style="text-align:center;padding:42px 24px;align-items:center;">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:20px;">♫</div>
+          <strong style="font-size:16px;">等待「我懂」的声学数据</strong>
+          <p style="font-size:13px;color:var(--sub);max-width:290px;">先在「我懂」完成一键分析，我们将严格依据你的频率、节奏与情绪特征筛选高品质歌单。</p>
+          <button class="btn-blue" style="width:200px;margin-top:6px;" onclick="switchBottom('understand')">前往「我懂」分析</button>
+        </div>
+
+        <div id="listenBody" class="hidden" style="display:flex;flex-direction:column;gap:22px;">
+          <div class="card-dark">
+            <div class="row-between">
+              <span style="font-size:12px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,0.12);">在线浏览免费</span>
+              <div style="display:flex;gap:6px;">
+                <button id="c10" onclick="setCount(10)" style="padding:4px 10px;border-radius:999px;font-size:12px;background:rgba(255,255,255,0.1);color:#A1A1A6;">10首</button>
+                <button id="c15" onclick="setCount(15)" style="padding:4px 10px;border-radius:999px;font-size:12px;background:#fff;color:var(--dark);font-weight:600;">15首</button>
+                <button id="c20" onclick="setCount(20)" style="padding:4px 10px;border-radius:999px;font-size:12px;background:rgba(255,255,255,0.1);color:#A1A1A6;">20首</button>
+              </div>
+            </div>
+            <div>
+              <h2 id="plTitle" style="font-size:22px;font-weight:700;letter-spacing:-0.02em;"></h2>
+              <p id="plSub" style="font-size:12px;color:#A1A1A6;margin-top:6px;"></p>
+            </div>
+            <div id="plSnap" class="chips"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <button onclick="curateNow()" style="height:44px;border-radius:999px;background:rgba(255,255,255,0.14);color:#fff;font-size:13px;font-weight:600;">重新优化选曲</button>
+              <button onclick="openExport()" class="btn-blue" style="height:44px;font-size:13px;">一键导出歌单</button>
+            </div>
+          </div>
+
+          <div class="card-white">
+            <div class="row-between" style="padding-bottom:10px;border-bottom:1px solid var(--line);">
+              <span class="card-h">精选曲目（<span id="plCount">0</span> 首）</span>
+              <span class="meta">轻点单曲可复制</span>
+            </div>
+            <div id="plList"></div>
+            <div style="padding-top:10px;">
+              <button class="btn-blue" onclick="openExport()">一键导出到音乐软件</button>
+              <div class="footnote">支持网易云音乐 · Apple Music · QQ音乐 · Spotify 等标准格式</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="historyBox" class="card-white hidden">
+          <div class="row-between"><span class="card-h">最近导出记录</span><button class="link-blue" onclick="toggleHistoryBox()">收起</button></div>
+          <div id="historyList" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted);">暂无导出记录</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部毛玻璃双分栏：我懂 | 你听 -->
+    <nav class="glass-tabbar">
+      <button id="bTabU" class="tab-btn active" onclick="switchBottom('understand')">
+        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h2.5m3-6v12m4-9v6m4-10v14m2.5-7H20"/></svg>
+        <span>我懂</span>
+      </button>
+      <button id="bTabL" class="tab-btn" onclick="switchBottom('listen')">
+        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-2v13M9 19a3 3 0 11-6 0 3 3 0 016 0zm12-2a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>你听</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 加载遮罩（嵌入不带文字的纯图形 Logo） -->
+  <div id="loadMask" class="loading-center hidden">
+    <div class="loading-box">
+      <img src="/assets/logo-mark.png" class="loading-logo" alt="懂听" />
+      <strong style="font-size:15px;letter-spacing:0.04em;">懂听 · 我懂！你听...</strong>
+      <div id="loadTxt" style="font-size:12px;color:var(--sub);margin-top:8px;">正在深度解析你的音乐基因...</div>
+    </div>
+  </div>
+
+  <!-- 导出格式底部抽屉 -->
+  <div id="expMask" class="modal-mask hidden" onclick="closeExport()">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <!-- 步骤 1：选择平台 + 分享转发免费导出 -->
+      <div id="expPickStep" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="row-between" style="align-items:flex-start;">
+          <div>
+            <strong style="font-size:18px;letter-spacing:-0.015em;">导出到音乐软件</strong>
+            <div style="font-size:12px;color:var(--sub);margin-top:4px;">选择目标音乐软件，分享给好友即可免费生成标准导入包</div>
+          </div>
+          <button style="width:30px;height:30px;border-radius:50%;background:var(--tint);color:var(--sub);font-size:16px;" onclick="closeExport()">×</button>
+        </div>
+        <div id="platCards"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <button class="btn-blue" onclick="shareAndExport()">分享懂听给好友 · 免费导出歌单</button>
+          <button class="meta" style="padding:6px 14px;" onclick="directExport()">跳过分享，直接导出 ›</button>
+        </div>
+      </div>
+
+      <!-- 步骤 2：导出交付页 -->
+      <div id="expDoneStep" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="row-between" style="align-items:flex-start;">
+          <div>
+            <span style="display:inline-block;font-size:11px;padding:3px 10px;border-radius:999px;background:#E8F8EF;color:var(--green);font-weight:600;">已为你生成导入歌单</span>
+            <div id="dTitle" style="font-size:17px;font-weight:700;margin-top:8px;"></div>
+            <div id="dSub" style="font-size:12px;color:var(--sub);margin-top:2px;"></div>
+          </div>
+          <button style="width:30px;height:30px;border-radius:50%;background:var(--tint);color:var(--sub);font-size:16px;" onclick="closeExport()">×</button>
+        </div>
+        <div id="dTabs" class="chips"></div>
+        <pre id="dCode" class="code"></pre>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button id="launchAppBtn" class="btn-blue" onclick="copyAndLaunchApp()">一键复制并打开音乐软件</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button class="btn-soft" onclick="copyExp()">仅复制文本</button>
+            <button class="btn-soft" onclick="dlExp()">下载 <span id="dExt">.txt</span> 文件</button>
+          </div>
+          <button id="webTransferBtn" class="hidden btn-soft" style="color:var(--blue);" onclick="openWebTransfer()">
+            打开 TuneMyMusic 在线导入（适配 Apple Music / Spotify）›
+          </button>
+        </div>
+        <div style="padding:14px;border-radius:16px;background:var(--tint);">
+          <strong style="font-size:12px;"><span id="dPlat"></span> 导入指南</strong>
+          <ol id="dSteps" style="padding-left:18px;margin-top:8px;font-size:12px;color:var(--sub);display:flex;flex-direction:column;gap:5px;"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STYLES = ['City Pop', 'R&B / Soul', '独立摇滚', '爵士 Jazz', 'Dream Pop', '民谣 Folk', '电子 Synth', '后摇 Post-Rock', '华语流行', 'Lo-Fi'];
+    const TYPES = ['人声主导', '器乐纯音', '乐队现场感', '原声木吉他', '合成器氛围', '复古黑胶感'];
+    const REGIONS = ['华语', '粤语', '日本', '欧美', '韩国', '北欧'];
+    const MOODS = ['深夜微醺', '专注工作', '雨天治愈', '公路兜风', '慵懒午后', '清晨唤醒'];
+    const PLATFORMS = [
+      { id: 'netease', name: '网易云音乐', shortName: '网易云', tag: '文字一键匹配', desc: '生成标准「歌名 - 歌手」导入文本，网易云一键匹配入库' },
+      { id: 'apple', name: 'Apple Music', shortName: 'Apple Music', tag: 'CSV · M3U8', desc: '提供 UTF-8 CSV、M3U8 与纯文本，适配 iPhone 快捷指令与 Mac 音乐' },
+      { id: 'qqmusic', name: 'QQ音乐', shortName: 'QQ音乐', tag: '文字一键导入', desc: '适配 QQ音乐「导入外部歌单 → 文字导入」规范格式' },
+      { id: 'universal', name: 'Spotify / 酷狗 / 通用格式', shortName: '通用格式', tag: '4种格式', desc: '一次性解锁 CSV / M3U8 / TXT / JSON，适配主流软件与本地播放器' }
+    ];
+
+    const uid = (() => {
+      let id = localStorage.getItem('dt_web_uid');
+      if (!id) { id = 'web_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8); localStorage.setItem('dt_web_uid', id); }
+      return id;
+    })();
+
+    const S = {
+      file: null,
+      shots: [], // { name, previewUrl, base64, mimeType }
+      styles: new Set(), types: new Set(), regions: new Set(), moods: new Set(),
+      openAcc: '',
+      analysis: null,
+      count: 15,
+      playlist: null,
+      platform: 'netease',
+      orders: JSON.parse(localStorage.getItem('dt_h5_exports') || '[]'),
+      activeOrder: null,
+      activeFmt: 'txt',
+      serverInfo: null
+    };
+
+    const $ = id => document.getElementById(id);
+    function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => t.classList.add('hidden'), 2400); }
+
+    async function apiFetch(path, method = 'GET', body = null) {
+      const opts = {
+        method,
+        headers: { 'Content-Type': 'application/json', 'x-openid': uid }
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(path, opts);
+      const data = await res.json();
+      if (!res.ok || data.ok === false) throw new Error(data.error || `请求失败 (${res.status})`);
+      return data;
+    }
+
+    async function checkServerHealth() {
+      try {
+        const h = await apiFetch('/health');
+        S.serverInfo = h;
+        $('statusDot').classList.remove('warn');
+        if (h.hybridRouting) {
+          $('statusLabel').textContent = '双引擎在线';
+        } else if (h.aiConfigured) {
+          $('statusLabel').textContent = 'AI 在线';
+        } else {
+          $('statusLabel').textContent = '演示引擎';
+        }
+      } catch (_e) {
+        $('statusDot').classList.add('warn');
+        $('statusLabel').textContent = '服务连接异常';
+      }
+    }
+
+    function switchBottom(tab) {
+      $('tabUnderstand').classList.toggle('hidden', tab !== 'understand');
+      $('tabListen').classList.toggle('hidden', tab !== 'listen');
+      $('bTabU').classList.toggle('active', tab === 'understand');
+      $('bTabL').classList.toggle('active', tab === 'listen');
+      if (tab === 'listen') renderListenState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchInputMode(m) {
+      $('mFile').classList.toggle('hidden', m !== 'file');
+      $('mShot').classList.toggle('hidden', m !== 'shot');
+      $('mText').classList.toggle('hidden', m !== 'text');
+      $('mFileBtn').classList.toggle('active', m === 'file');
+      $('mShotBtn').classList.toggle('active', m === 'shot');
+      $('mTextBtn').classList.toggle('active', m === 'text');
+    }
+
+    function parsePlaylistText(name, raw) {
+      const ext = (name.split('.').pop() || '').toLowerCase();
+      if (ext === 'json') {
+        try { const o = JSON.parse(raw); const arr = Array.isArray(o) ? o : (o.tracks || []); return arr.map(t => typeof t === 'string' ? t : `${t.title || t.name || ''} - ${t.artist || ''}`).filter(Boolean); } catch (_e) {}
+      }
+      if (ext === 'm3u8' || ext === 'm3u') return raw.split(/\r?\n/).filter(l => l.startsWith('#EXTINF:')).map(l => l.replace(/^#EXTINF:[^,]*,/, '').trim()).filter(Boolean);
+      if (ext === 'csv') {
+        const ls = raw.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+        const st = /title|歌名|song/i.test(ls[0] || '') ? 1 : 0;
+        return ls.slice(st).map(l => { const c = l.split(',').map(x => x.replace(/^"|"$/g, '').trim()); return c[1] ? `${c[0]} - ${c[1]}` : c[0]; }).filter(Boolean);
+      }
+      return raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function handlePlaylistFile(e) {
+      const f = (e.target.files || [])[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const ls = parsePlaylistText(f.name, String(r.result || ''));
+        S.file = { name: f.name, count: ls.length, text: ls.join('\n') };
+        $('fileStat').textContent = `${f.name} · 已解析 ${ls.length} 首`;
+        refreshClueStrip();
+        toast(`已解析 ${ls.length} 首曲目`);
+      };
+      r.readAsText(f, 'utf-8');
+      e.target.value = '';
+    }
+
+    function loadSampleFile() {
+      const ls = ['My Jinji - 落日飞车', 'Midnight Pretenders - 亜蘭知子', '红豆 - 方大同', 'Pink + White - Frank Ocean', '4:00 A.M. - 大貫妙子', '水星记 - 郭顶'];
+      S.file = { name: '深夜私藏歌单.txt', count: ls.length, text: ls.join('\n') };
+      $('fileStat').textContent = `深夜私藏歌单.txt · 已解析 ${ls.length} 首`;
+      refreshClueStrip();
+      toast('已载入示例歌单');
+    }
+
+    // 浏览器端自动压缩手机截屏，确保智谱视觉识歌既清晰又极速
+    function compressImageFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1280;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const ratio = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            resolve({ previewUrl: dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+          };
+          img.onerror = () => {
+            const dataUrl = String(reader.result);
+            resolve({ previewUrl: dataUrl, base64: dataUrl.split(',')[1] || '', mimeType: file.type || 'image/jpeg' });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleShots(e) {
+      const files = Array.from(e.target.files || []).slice(0, 4 - S.shots.length);
+      for (const f of files) {
+        const compressed = await compressImageFile(f);
+        S.shots.push({ name: f.name, ...compressed });
+      }
+      renderShots();
+      refreshClueStrip();
+      e.target.value = '';
+    }
+
+    function delShot(i) { S.shots.splice(i, 1); renderShots(); refreshClueStrip(); }
+
+    function renderShots() {
+      const items = S.shots.map((s, i) => `<div class="shot-box"><img src="${s.previewUrl}" alt="${s.name}"/><button class="shot-del" onclick="delShot(${i})">×</button></div>`).join('');
+      const add = S.shots.length < 4 ? `<label class="shot-add"><span style="font-size:22px;line-height:1;">+</span><span style="margin-top:4px;">添加截屏</span><input type="file" accept="image/*" multiple class="hidden" onchange="handleShots(event)"/></label>` : '';
+      $('shotGrid').innerHTML = items + add;
+    }
+
+    function fillSampleTxt() { $('txtIn').value = 'My Jinji - 落日飞车\nPlastic Love - 竹内まりや\n红豆 - 方大同\nAutumn Leaves - Bill Evans Trio'; refreshClueStrip(); }
+    function clearTxt() { $('txtIn').value = ''; refreshClueStrip(); }
+
+    function toggleAcc(key) {
+      S.openAcc = S.openAcc === key ? '' : key;
+      [['styles','accStyles','arrStyles'],['types','accTypes','arrTypes'],['regions','accRegions','arrRegions'],['moods','accMoods','arrMoods']].forEach(([k, accId, arrId]) => {
+        const open = S.openAcc === k;
+        $(accId).classList.toggle('hidden', !open);
+        $(arrId).classList.toggle('open', open);
+      });
+    }
+
+    function renderChips() {
+      const draw = (id, arr, set, key) => {
+        $(id).innerHTML = arr.map(v => `<button class="chip ${set.has(v) ? 'active' : ''}" onclick="toggleTag('${key}','${v.replace(/'/g, "\\'")}')">${v}</button>`).join('');
+      };
+      draw('cStyles', STYLES, S.styles, 'styles');
+      draw('cTypes', TYPES, S.types, 'types');
+      draw('cRegions', REGIONS, S.regions, 'regions');
+      draw('cMoods', MOODS, S.moods, 'moods');
+
+      const fmt = set => { const a = [...set]; return !a.length ? '未选' : (a.length <= 2 ? a.join(' · ') : `${a.slice(0,2).join(' · ')} +${a.length - 2}`); };
+      [['sumStyles', S.styles], ['sumTypes', S.types], ['sumRegions', S.regions], ['sumMoods', S.moods]].forEach(([id, set]) => {
+        $(id).textContent = fmt(set);
+        $(id).classList.toggle('active', set.size > 0);
+      });
+
+      const hasAny = (S.styles.size + S.types.size + S.regions.size + S.moods.size) > 0;
+      $('resetBtn').classList.toggle('hidden', !hasAny);
+      $('expandHint').classList.toggle('hidden', hasAny);
+    }
+
+    function toggleTag(k, v) { S[k].has(v) ? S[k].delete(v) : S[k].add(v); renderChips(); refreshClueStrip(); }
+
+    function resetChoices() {
+      S.styles.clear(); S.types.clear(); S.regions.clear(); S.moods.clear();
+      S.openAcc = '';
+      ['accStyles','accTypes','accRegions','accMoods'].forEach(id => $(id).classList.add('hidden'));
+      ['arrStyles','arrTypes','arrRegions','arrMoods'].forEach(id => $(id).classList.remove('open'));
+      $('noteIn').value = '';
+      renderChips();
+      refreshClueStrip();
+    }
+
+    function refreshClueStrip() {
+      const arr = [];
+      if (S.file) arr.push(`歌单文件 · ${S.file.count} 首`);
+      if (S.shots.length) arr.push(`截屏 · ${S.shots.length} 张`);
+      if ($('txtIn').value.trim()) arr.push('文本曲目');
+      const tc = S.styles.size + S.types.size + S.regions.size + S.moods.size;
+      if (tc) arr.push(`特征 · ${tc} 项`);
+      $('clueStrip').innerHTML = arr.map(x => `<span class="chip">${x}</span>`).join('');
+      $('clueStrip').classList.toggle('hidden', !arr.length);
+    }
+
+    async function runAnalyze() {
+      const combinedText = [S.file ? S.file.text : '', $('txtIn').value.trim()].filter(Boolean).join('\n');
+      const prompt = $('noteIn').value.trim();
+      const preferences = {
+        styles: [...S.styles],
+        types: [...S.types],
+        regions: [...S.regions],
+        moods: [...S.moods]
+      };
+      const hasTags = preferences.styles.length || preferences.types.length || preferences.regions.length || preferences.moods.length;
+
+      if (!combinedText && !S.shots.length && !hasTags && !prompt) {
+        return toast('请先上传文件/截屏、输入文本或选择音乐特征');
+      }
+
+      $('loadMask').classList.remove('hidden');
+      $('loadTxt').textContent = S.shots.length
+        ? '正在识别截屏歌曲并深度解析音乐基因...'
+        : '正在深度解析你的音乐频率与情绪光谱...';
+      $('analyzeBtn').disabled = true;
+
+      try {
+        const res = await apiFetch('/api/playlist/analyze', 'POST', {
+          prompt,
+          playlistText: combinedText,
+          imagesBase64: S.shots.map(s => ({ base64: s.base64, mimeType: s.mimeType })),
+          preferences
+        });
+        S.analysis = res.analysis;
+        renderReport(res.analysis);
+        $('reportSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        toast('声学基因分析完成');
+      } catch (err) {
+        toast('分析失败：' + err.message);
+      } finally {
+        $('loadMask').classList.add('hidden');
+        $('analyzeBtn').disabled = false;
+      }
+    }
+
+    function renderReport(an) {
+      $('reportSection').classList.remove('hidden');
+      $('anEngineTag').textContent = an.visionRoute ? '视觉识歌 + 声学分析' : '懂听声学引擎';
+      $('anPersona').textContent = an.personaTitle || '';
+      $('anSummary').textContent = an.summary || '';
+      $('anBpm').textContent = an.bpmRange || '';
+      $('anKey').textContent = an.keyColor || '';
+      $('anStyle').textContent = an.mainStyle || '';
+      $('anTex').textContent = an.texture || '';
+
+      const fq = an.frequency || { low: 70, mid: 85, high: 75, focus: '中频主导', note: '' };
+      $('anFreqFocus').textContent = fq.focus || '';
+      $('bLow').style.height = fq.low + '%'; $('vLow').textContent = fq.low + '%';
+      $('bMid').style.height = fq.mid + '%'; $('vMid').textContent = fq.mid + '%';
+      $('bHigh').style.height = fq.high + '%'; $('vHigh').textContent = fq.high + '%';
+      $('anFreqNote').textContent = fq.note || '';
+
+      $('anEmotions').innerHTML = (an.emotions || []).map((em, i) => `
+        <div>
+          <div class="row-between" style="font-size:12px;"><span style="color:var(--sub);">${em.label}</span><strong>${em.value}</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${em.value}%;background:${i === 0 ? 'var(--blue)' : i === 2 ? 'var(--coral)' : 'var(--dark)'};"></div></div>
+        </div>
+      `).join('');
+
+      $('anTags').innerHTML = (an.styleTags || []).map(t => `<span class="chip">${t}</span>`).join('');
+
+      const seeds = an.recognizedSeeds || [];
+      $('anSeedsCard').classList.toggle('hidden', !seeds.length);
+      $('anSeedsCnt').textContent = seeds.length + ' 首';
+      $('anSeeds').innerHTML = seeds.map(s => `<div class="seed-row"><strong style="font-weight:500;">${s.title} · ${s.artist}</strong><span class="meta">${s.source || '已识别'}</span></div>`).join('');
+    }
+
+    function goListen() { switchBottom('listen'); curateNow(); }
+
+    function setCount(n) {
+      S.count = n;
+      [10, 15, 20].forEach(c => {
+        const el = $('c' + c);
+        el.style.background = c === n ? '#fff' : 'rgba(255,255,255,0.1)';
+        el.style.color = c === n ? '#1D1D1F' : '#A1A1A6';
+        el.style.fontWeight = c === n ? '600' : '400';
+      });
+      if (S.analysis) curateNow();
+    }
+
+    function renderListenState() {
+      $('ordCnt').textContent = S.orders.length;
+      if (!S.analysis) {
+        $('needAnCard').classList.remove('hidden');
+        $('listenBody').classList.add('hidden');
+        return;
+      }
+      $('needAnCard').classList.add('hidden');
+      $('listenBody').classList.remove('hidden');
+      $('plSnap').innerHTML = [S.analysis.mainStyle, S.analysis.bpmRange, S.analysis.frequency?.focus]
+        .filter(Boolean)
+        .map(x => `<span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.1);color:#D2D2D7;">${x}</span>`)
+        .join('');
+      if (!S.playlist) curateNow();
+      else renderPlaylist(S.playlist);
+    }
+
+    async function curateNow() {
+      if (!S.analysis) return;
+      $('loadMask').classList.remove('hidden');
+      $('loadTxt').textContent = '正在依据「我懂」声学画像优化选曲...';
+      try {
+        const res = await apiFetch('/api/playlist/curate', 'POST', {
+          analysisId: S.analysis.id,
+          count: S.count
+        });
+        S.playlist = res.playlist;
+        renderPlaylist(res.playlist);
+        toast(`已为你精选 ${res.playlist.tracks.length} 首高品质歌曲`);
+      } catch (err) {
+        toast('选曲失败：' + err.message);
+      } finally {
+        $('loadMask').classList.add('hidden');
+      }
+    }
+
+    function renderPlaylist(pl) {
+      $('plTitle').textContent = pl.playlistTitle || '';
+      $('plSub').textContent = pl.playlistSubtitle || '';
+      const tracks = pl.tracks || [];
+      $('plCount').textContent = tracks.length;
+      $('plList').innerHTML = tracks.map((t, i) => `
+        <div class="track-item" onclick="copyOne('${(t.title + ' - ' + t.artist).replace(/'/g, "\\'")}')">
+          <div style="display:flex;gap:14px;">
+            <span style="width:20px;font-size:12px;font-weight:600;color:var(--muted);padding-top:2px;">${String(i + 1).padStart(2, '0')}</span>
+            <div style="flex:1;min-width:0;">
+              <div class="row-between"><strong style="font-size:15px;">${t.title}</strong><span style="font-size:12px;font-weight:600;color:var(--blue);">${t.matchScore}%</span></div>
+              <div style="font-size:12px;color:var(--sub);margin-top:3px;">${t.artist} · ${t.album}</div>
+              <div class="chips" style="margin-top:8px;">
+                <span class="track-pill">${t.genre || ''}</span>
+                ${t.bpm ? `<span class="track-pill">${t.bpm} BPM</span>` : ''}
+                ${t.freq ? `<span class="track-pill">${t.freq}</span>` : ''}
+              </div>
+              <div style="font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6;">${t.reason || ''}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyOne(txt) {
+      navigator.clipboard?.writeText(txt).then(() => toast('已复制：' + txt)).catch(() => toast(txt));
+    }
+
+    function openExport() {
+      if (!S.playlist) return;
+      $('expMask').classList.remove('hidden');
+      $('expPickStep').classList.remove('hidden');
+      $('expDoneStep').classList.add('hidden');
+      renderPlats();
+    }
+
+    function closeExport() { $('expMask').classList.add('hidden'); }
+
+    function renderPlats() {
+      $('platCards').innerHTML = PLATFORMS.map(p => `
+        <div class="plat-card ${S.platform === p.id ? 'active' : ''}" onclick="pickPlat('${p.id}')">
+          <div class="row-between">
+            <strong style="font-size:14px;">${p.name}</strong>
+            <span style="font-size:11px;padding:3px 9px;border-radius:999px;background:#fff;color:var(--sub);">${p.tag}</span>
+          </div>
+          <div style="font-size:12px;color:var(--sub);margin-top:5px;">${p.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function pickPlat(id) { S.platform = id; renderPlats(); }
+
+    async function shareAndExport() {
+      const shareText = `懂听 · 我懂！你听... 刚测出我的专属音乐歌单「${S.playlist?.playlistTitle || '专属精选'}」，你也来试试：${location.origin}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: '懂听 — 我懂！你听...', text: shareText, url: location.origin });
+        } catch (_e) {}
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareText).catch(() => {});
+        toast('已复制分享链接，快发给好友吧');
+      }
+      await executeExport('share');
+    }
+
+    function directExport() { executeExport('direct'); }
+
+    async function executeExport(via) {
+      if (!S.playlist) return;
+      $('loadMask').classList.remove('hidden');
+      $('loadTxt').textContent = '正在生成可导入歌单包...';
+      try {
+        const res = await apiFetch('/api/playlist/free-export', 'POST', {
+          playlistId: S.playlist.id,
+          platform: S.platform,
+          via
+        });
+        const ord = {
+          orderNo: res.orderNo,
+          playlistTitle: S.playlist.playlistTitle,
+          platformName: res.exportPackage.platform.name,
+          createdAt: new Date().toLocaleString(),
+          exportPackage: res.exportPackage
+        };
+        S.orders.unshift(ord);
+        localStorage.setItem('dt_h5_exports', JSON.stringify(S.orders.slice(0, 20)));
+        $('ordCnt').textContent = S.orders.length;
+        showDone(ord);
+      } catch (err) {
+        toast('导出失败：' + err.message);
+      } finally {
+        $('loadMask').classList.add('hidden');
+      }
+    }
+
+    const APP_LAUNCH_MAP = {
+      netease: {
+        label: '一键复制并打开 网易云音乐',
+        scheme: 'orpheus://',
+        webFallback: 'https://music.163.com/',
+        showWebTransfer: false
+      },
+      apple: {
+        label: '一键复制并打开 Apple Music',
+        scheme: 'music://',
+        webFallback: 'https://music.apple.com/',
+        showWebTransfer: true
+      },
+      qqmusic: {
+        label: '一键复制并打开 QQ音乐',
+        scheme: 'qqmusic://',
+        webFallback: 'https://y.qq.com/',
+        showWebTransfer: false
+      },
+      universal: {
+        label: '一键复制并打开跨平台导入工具',
+        scheme: '',
+        webFallback: 'https://www.tunemymusic.com/zh-cn/transfer',
+        showWebTransfer: true
+      }
+    };
+
+    function isWechatBrowser() {
+      return /MicroMessenger/i.test(navigator.userAgent || '');
+    }
+
+    function showDone(ord) {
+      S.activeOrder = ord;
+      const pkg = ord.exportPackage;
+      S.activeFmt = pkg.platform?.defaultFormat || Object.keys(pkg.formats)[0];
+
+      $('expMask').classList.remove('hidden');
+      $('expPickStep').classList.add('hidden');
+      $('expDoneStep').classList.remove('hidden');
+
+      $('dTitle').textContent = pkg.playlistTitle;
+      $('dSub').textContent = `${pkg.platform.name} · 共 ${pkg.trackCount} 首 · 单号 ${ord.orderNo}`;
+      $('dPlat').textContent = pkg.platform.shortName;
+      $('dSteps').innerHTML = (pkg.platform.steps || []).map(s => `<li>${s}</li>`).join('');
+
+      const launchCfg = APP_LAUNCH_MAP[pkg.platform.id] || APP_LAUNCH_MAP.universal;
+      $('launchAppBtn').textContent = launchCfg.label;
+      $('webTransferBtn').classList.toggle('hidden', !launchCfg.showWebTransfer || pkg.platform.id === 'universal');
+      renderDoneFmt();
+    }
+
+    function renderDoneFmt() {
+      const pkg = S.activeOrder.exportPackage;
+      $('dTabs').innerHTML = Object.values(pkg.formats).map(f => `
+        <button class="chip ${f.key === S.activeFmt ? 'active' : ''}" onclick="setFmt('${f.key}')">${f.label}</button>
+      `).join('');
+      const cur = pkg.formats[S.activeFmt];
+      $('dCode').textContent = cur.content;
+      $('dExt').textContent = '.' + cur.ext;
+    }
+
+    function setFmt(k) { S.activeFmt = k; renderDoneFmt(); }
+
+    async function copyTextReliable(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_e) {}
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    async function copyAndLaunchApp() {
+      if (!S.activeOrder) return;
+      const pkg = S.activeOrder.exportPackage;
+      const cur = pkg.formats[S.activeFmt] || pkg.formats.txt || Object.values(pkg.formats)[0];
+      await copyTextReliable(cur.content);
+
+      const cfg = APP_LAUNCH_MAP[pkg.platform.id] || APP_LAUNCH_MAP.universal;
+
+      if (!cfg.scheme) {
+        toast('歌单已复制，正在打开跨平台导入工具...');
+        setTimeout(() => { window.open(cfg.webFallback, '_blank') || (location.href = cfg.webFallback); }, 350);
+        return;
+      }
+
+      if (isWechatBrowser()) {
+        toast(`歌单已复制！微信内限制跳转，请直接打开${pkg.platform.shortName}粘贴`);
+        return;
+      }
+
+      toast(`歌单已复制，正在拉起${pkg.platform.shortName}...`);
+      const hiddenBefore = document.hidden;
+      location.href = cfg.scheme;
+
+      // 如果设备未安装该 App，1.8 秒后提示用户手动切换
+      setTimeout(() => {
+        if (!document.hidden && !hiddenBefore) {
+          toast(`歌单已在剪贴板中，若未自动打开请手动切至${pkg.platform.shortName}粘贴`);
+        }
+      }, 1800);
+    }
+
+    async function openWebTransfer() {
+      if (!S.activeOrder) return;
+      const pkg = S.activeOrder.exportPackage;
+      const cur = pkg.formats.txt || pkg.formats[S.activeFmt] || Object.values(pkg.formats)[0];
+      await copyTextReliable(cur.content);
+      toast('歌单文本已复制，正在打开 TuneMyMusic...');
+      setTimeout(() => {
+        window.open('https://www.tunemymusic.com/zh-cn/transfer', '_blank') ||
+          (location.href = 'https://www.tunemymusic.com/zh-cn/transfer');
+      }, 300);
+    }
+
+    async function copyExp() {
+      const cur = S.activeOrder.exportPackage.formats[S.activeFmt];
+      const ok = await copyTextReliable(cur.content);
+      toast(ok ? '已复制全部曲目，打开音乐软件粘贴即可' : '复制失败，请长按上方文本复制');
+    }
+
+    function dlExp() {
+      const cur = S.activeOrder.exportPackage.formats[S.activeFmt];
+      const blob = new Blob([cur.content], { type: cur.mimeType || 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `懂听_${S.activeOrder.exportPackage.platform.shortName}_${S.activeOrder.orderNo}.${cur.ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast(`已下载 .${cur.ext} 歌单文件`);
+    }
+
+    function toggleHistoryBox() {
+      $('historyBox').classList.toggle('hidden');
+      $('historyList').innerHTML = S.orders.length
+        ? S.orders.map((o, i) => `
+          <div class="plat-card" style="margin:0;" onclick="showDone(S.orders[${i}])">
+            <div class="row-between"><strong>${o.playlistTitle}</strong><span style="color:var(--green);font-size:11px;font-weight:600;">已导出</span></div>
+            <div class="meta" style="margin-top:4px;">${o.platformName} · ${o.createdAt}</div>
+          </div>
+        `).join('')
+        : '暂无导出记录';
+    }
+
+    renderChips();
+    renderShots();
+    checkServerHealth();
+    $('ordCnt').textContent = S.orders.length;
+
+    // 注册 Service Worker，满足 PWABuilder 一键打包安卓 APK 标准
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

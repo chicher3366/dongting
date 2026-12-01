@@ -1,0 +1,21 @@
+{
+  "name": "dongting-backend",
+  "version": "1.0.0",
+  "description": "懂听 (DongTing) 微信小程序后端服务：Gemini 多模态音乐品味分析、高品质歌单生成、多平台歌单导出与微信支付 0.1 元计费",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/api.test.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

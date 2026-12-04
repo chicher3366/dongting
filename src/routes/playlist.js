@@ -203,6 +203,7 @@ router.post('/analyze', async (req, res) => {
     const saved = store.saveAnalysis(openid, {
       inputPreferences: preferences,
       inputPrompt: String(prompt).slice(0, 200),
+      inputPlaylistText: String(playlistText).slice(0, 600),
       ...analysisData,
     });
 
@@ -213,7 +214,36 @@ router.post('/analyze', async (req, res) => {
     });
   } catch (err) {
     console.error('[playlist/analyze] error:', err);
-    return res.status(500).json({ ok: false, error: err.message || 'Gemini 音乐分析失败' });
+    return res.status(500).json({ ok: false, error: err.message || '音乐分析失败' });
+  }
+});
+
+/**
+ * 单首歌曲全维度深度赏析接口
+ */
+router.post('/analyze-song', async (req, res) => {
+  try {
+    const { songQuery = '', title = '', artist = '', extraContext = '' } = req.body || {};
+    const combined = String(songQuery || `${title}${artist ? ` - ${artist}` : ''}`).trim();
+    if (!combined) {
+      return res.status(400).json({ ok: false, error: '请输入要分析的歌曲名称（建议附带歌手名）' });
+    }
+
+    const songAnalysis = await geminiService.analyzeSingleSong({
+      songQuery: combined,
+      title: String(title || '').trim(),
+      artist: String(artist || '').trim(),
+      extraContext: String(extraContext || '').trim(),
+    });
+
+    return res.json({
+      ok: true,
+      freeReply: true,
+      songAnalysis,
+    });
+  } catch (err) {
+    console.error('[playlist/analyze-song] error:', err);
+    return res.status(500).json({ ok: false, error: err.message || '单曲深度分析失败' });
   }
 });
 

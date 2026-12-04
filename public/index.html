@@ -204,18 +204,129 @@
     }
     .act-sub:active { background: var(--tint-hover); }
 
-    /* 单曲赏析弹窗内部卡片 */
+    /* 单曲赏析动态阅读 & 声波动效 */
+    @keyframes vinylSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes waveDance {
+      0%, 100% { transform: scaleY(0.32); opacity: 0.55; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes chapterReveal {
+      from { opacity: 0; transform: translateY(16px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .vinyl-stage {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .vinyl-disc {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, #FAF9F6 0 7px, #2C2C2E 8px 10px, #121214 11px 19px, #262629 20px 21px, #111113 22px 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      animation: vinylSpin 9s linear infinite;
+      animation-play-state: paused;
+    }
+    .vinyl-disc.playing { animation-play-state: running; }
+    .mini-wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 16px;
+    }
+    .mini-wave span {
+      width: 3px;
+      height: 14px;
+      border-radius: 99px;
+      background: #2997FF;
+      transform: scaleY(0.35);
+      transform-origin: center;
+    }
+    .mini-wave.playing span { animation: waveDance 1.05s ease-in-out infinite; }
+    .mini-wave.playing span:nth-child(2) { animation-delay: 0.18s; background: #FFFFFF; }
+    .mini-wave.playing span:nth-child(3) { animation-delay: 0.36s; background: #FA2D48; }
+    .mini-wave.playing span:nth-child(4) { animation-delay: 0.54s; background: #2997FF; }
+    .mini-wave.playing span:nth-child(5) { animation-delay: 0.72s; background: #FFFFFF; }
+
+    .narrate-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: #F3F1EC;
+      border: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      flex-wrap: wrap;
+    }
+    .narrate-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: var(--dark);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s ease, background 0.2s ease;
+    }
+    .narrate-btn.speaking { background: var(--blue); }
+    .narrate-btn:active { transform: scale(0.97); }
+    .narrate-ctrl {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+    }
+
+    .story-flow { display: flex; flex-direction: column; gap: 14px; }
     .song-sec {
       padding: 16px;
-      border-radius: 18px;
+      border-radius: 20px;
       background: var(--canvas);
-      border: 1px solid var(--line);
+      border: 1.5px solid var(--line);
       display: flex;
       flex-direction: column;
       gap: 10px;
+      transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+      animation: chapterReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      cursor: pointer;
     }
-    .song-sec-h { font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
-    .song-sec-p { font-size: 13px; color: var(--sub); line-height: 1.72; }
+    .story-flow.is-narrating .song-sec { opacity: 0.46; transform: scale(0.985); }
+    .story-flow.is-narrating .song-sec.active-ch {
+      opacity: 1;
+      transform: scale(1);
+      background: var(--white);
+      border-color: rgba(0, 113, 227, 0.38);
+      box-shadow: 0 12px 30px rgba(0, 113, 227, 0.09);
+    }
+    .song-sec-h { font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ch-status { font-size: 11px; font-weight: 600; color: var(--blue); opacity: 0; transition: opacity 0.25s ease; }
+    .song-sec.active-ch .ch-status { opacity: 1; }
+    .song-sec-p { font-size: 13.5px; color: var(--sub); line-height: 1.82; }
+    .sent {
+      transition: color 0.3s ease, background 0.3s ease;
+      border-radius: 6px;
+      padding: 1px 2px;
+    }
+    .sent.reading {
+      color: var(--ink);
+      font-weight: 500;
+      background: rgba(0, 113, 227, 0.11);
+    }
+    .sent.done { color: #48484A; }
     .inst-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border-radius: 12px; background: var(--white); border: 1px solid var(--line); font-size: 12px; }
     .inst-name { font-weight: 600; color: var(--ink); white-space: nowrap; }
     .hl-row { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--ink); line-height: 1.65; }
@@ -632,8 +743,8 @@
             </div>
             <div id="plSnap" class="chips"></div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <button onclick="playFirstTrack()" class="btn-blue" style="height:44px;font-size:13px;">▶ 直接去 App 听歌</button>
-              <button onclick="openExport()" style="height:44px;border-radius:999px;background:rgba(255,255,255,0.14);color:#fff;font-size:13px;font-weight:600;">一键导出整份歌单</button>
+              <button id="heroDirectPlayBtn" onclick="playPlaylistDirect()" class="btn-blue" style="height:44px;font-size:13px;">▶ 免导出直接去听</button>
+              <button onclick="openExport()" style="height:44px;border-radius:999px;background:rgba(255,255,255,0.14);color:#fff;font-size:13px;font-weight:600;">导出歌单</button>
             </div>
           </div>
 
@@ -643,13 +754,16 @@
               <button class="link-blue" onclick="curateNow()">换一批选曲 ›</button>
             </div>
             <div class="player-bar">
-              <span style="font-size:11px;font-weight:600;color:var(--sub);">直达收听 App</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:11px;font-weight:600;color:var(--ink);">直达 App 收听</span>
+                <span id="resolveStatus" style="font-size:11px;color:var(--blue);">免导出直连曲目</span>
+              </div>
               <div id="directPlayerPills" class="player-pills"></div>
             </div>
             <div id="plList"></div>
             <div style="padding-top:10px;">
               <button class="btn-blue" onclick="openExport()">一键导出到音乐软件</button>
-              <div class="footnote">点每首歌的「▶ 直接去听」免导入直达播放，或整份一键导出</div>
+              <div class="footnote">点每首歌的「▶ 直接听」直达音乐 App 播放页（QQ音乐支持顶部一键整单连播）</div>
             </div>
           </div>
         </div>
@@ -683,75 +797,95 @@
     </div>
   </div>
 
-  <!-- 单曲深度赏析底部抽屉 -->
+  <!-- 单曲深度赏析动态阅读抽屉 -->
   <div id="songMask" class="modal-mask hidden" onclick="closeSongModal()">
-    <div class="sheet" onclick="event.stopPropagation()">
+    <div id="songSheetScroll" class="sheet" onclick="event.stopPropagation()">
       <div class="row-between" style="align-items:flex-start;">
         <div>
-          <span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--blue);text-transform:uppercase;">SINGLE TRACK INSIGHT</span>
+          <span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--blue);text-transform:uppercase;">SINGLE TRACK STORY · 娓娓道来</span>
           <h2 id="saTitle" style="font-size:21px;font-weight:700;letter-spacing:-0.02em;margin-top:4px;"></h2>
           <div id="saMeta" style="font-size:12px;color:var(--sub);margin-top:3px;"></div>
         </div>
         <button style="width:32px;height:32px;flex-shrink:0;border-radius:50%;background:var(--tint);color:var(--sub);font-size:18px;" onclick="closeSongModal()">×</button>
       </div>
 
-      <!-- 顶部深炭黑总览卡 -->
+      <!-- 顶部深炭黑动态唱片总览卡 -->
       <div class="card-dark" style="padding:18px 16px;gap:14px;">
-        <p id="saEssence" style="font-size:14px;color:#F5F5F7;line-height:1.65;font-weight:500;"></p>
+        <div class="vinyl-stage">
+          <div id="saVinyl" class="vinyl-disc"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <div id="saWave" class="mini-wave"><span></span><span></span><span></span><span></span><span></span></div>
+              <span id="saVoiceTag" style="font-size:11px;color:#A1A1A6;">轻点下方开启自然语音伴读</span>
+            </div>
+            <p id="saEssence" style="font-size:13.5px;color:#F5F5F7;line-height:1.62;font-weight:500;"></p>
+          </div>
+        </div>
         <div class="stat-grid" style="padding-top:12px;">
           <div class="stat-box"><div style="font-size:11px;color:#86868B;">节奏速度</div><strong id="saBpm" style="display:block;margin-top:3px;font-size:13px;"></strong></div>
           <div class="stat-box"><div style="font-size:11px;color:#86868B;">拍号与律动</div><strong id="saTimeSig" style="display:block;margin-top:3px;font-size:13px;"></strong></div>
           <div class="stat-box"><div style="font-size:11px;color:#86868B;">调性色彩</div><strong id="saKey" style="display:block;margin-top:3px;font-size:13px;"></strong></div>
           <div class="stat-box"><div style="font-size:11px;color:#86868B;">节奏协调度</div><strong id="saRhythmScore" style="display:block;margin-top:3px;font-size:13px;color:#30D158;"></strong></div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <button id="saPlayBtn" class="btn-blue" style="height:42px;font-size:13px;" onclick="playAnalyzedSong()">▶ 直接去音乐 App 收听</button>
+        <div style="display:grid;grid-template-columns:1.25fr 0.85fr;gap:8px;">
+          <button id="saPlayBtn" class="btn-blue" style="height:42px;font-size:12.5px;" onclick="playAnalyzedSong()">▶ 直接去音乐 App 收听</button>
+          <button id="saPreviewBtn" onclick="previewAnalyzedSong()" style="height:42px;border-radius:999px;background:rgba(255,255,255,0.14);color:#fff;font-size:12.5px;font-weight:600;">♪ 试听片段</button>
         </div>
       </div>
 
-      <!-- 1. 创作背景 & 创作人深度背景 -->
-      <div class="song-sec">
-        <div class="song-sec-h">01 · 歌曲创作背景</div>
-        <p id="saBg" class="song-sec-p"></p>
-        <div style="height:1px;background:var(--line);margin:4px 0;"></div>
-        <div class="song-sec-h">02 · 创作人当时的深度背景</div>
-        <p id="saCreator" class="song-sec-p"></p>
-      </div>
-
-      <!-- 2. 故事与情绪内核 + 适合心情 -->
-      <div class="song-sec">
-        <div class="song-sec-h">03 · 讲述的故事与情绪内核</div>
-        <p id="saStory" class="song-sec-p"></p>
-        <div id="saMoods" class="chips" style="margin-top:4px;"></div>
-        <div id="saSceneTip" style="font-size:12px;color:var(--blue);background:#EEF6FF;padding:9px 12px;border-radius:12px;line-height:1.55;"></div>
-      </div>
-
-      <!-- 3. 旋律分析 & 节拍节奏搭配协调度 -->
-      <div class="song-sec">
-        <div class="song-sec-h">04 · 旋律走向与结构分析</div>
-        <p id="saMelody" class="song-sec-p"></p>
-        <div style="height:1px;background:var(--line);margin:4px 0;"></div>
-        <div class="row-between">
-          <div class="song-sec-h">05 · 节拍节奏搭配协调度</div>
-          <strong id="saRhythmBadge" style="font-size:12px;color:var(--blue);"></strong>
+      <!-- 吸顶动态伴读朗读控制条 -->
+      <div class="narrate-bar">
+        <button id="narrateToggleBtn" class="narrate-btn" onclick="toggleNarration()">
+          <span id="narrateBtnText">▶ 娓娓道来朗读</span>
+        </button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="narrate-ctrl" onclick="stepChapter(-1)" title="上一幕">‹</button>
+          <span id="narrateProgress" style="font-size:11px;font-weight:600;color:var(--sub);min-width:52px;text-align:center;">第 1/6 幕</span>
+          <button class="narrate-ctrl" onclick="stepChapter(1)" title="下一幕">›</button>
+          <button id="narrateSpeedBtn" class="narrate-ctrl" onclick="toggleNarrationSpeed()">0.9x 舒缓</button>
         </div>
-        <div class="bar-track" style="margin-top:0;"><div id="saRhythmBar" class="bar-fill" style="width:92%;background:var(--blue);"></div></div>
-        <p id="saRhythm" class="song-sec-p"></p>
       </div>
 
-      <!-- 4. 用到的乐器 & 乐器演奏亮点 -->
-      <div class="song-sec">
-        <div class="song-sec-h">06 · 用到的乐器与配器角色</div>
-        <div id="saInstruments" style="display:flex;flex-direction:column;gap:8px;"></div>
-        <div style="height:1px;background:var(--line);margin:4px 0;"></div>
-        <div class="song-sec-h">07 · 乐器演奏与编曲亮点</div>
-        <p id="saInstHl" class="song-sec-p"></p>
-      </div>
+      <!-- 6 幕动态伴读故事流（点击任意一幕即可从该幕开始朗读聚焦） -->
+      <div id="songStoryFlow" class="story-flow">
+        <div class="song-sec" data-ch="0" style="animation-delay:0.04s;" onclick="jumpToChapter(0)">
+          <div class="song-sec-h"><span>01 · 歌曲创作背景</span><span class="ch-status">正在讲述</span></div>
+          <p id="saBg" class="song-sec-p"></p>
+        </div>
 
-      <!-- 5. 整首歌的核心亮点总结 -->
-      <div class="song-sec">
-        <div class="song-sec-h">08 · 歌曲核心亮点分析</div>
-        <div id="saHighlights" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div class="song-sec" data-ch="1" style="animation-delay:0.12s;" onclick="jumpToChapter(1)">
+          <div class="song-sec-h"><span>02 · 创作人当时的深度背景</span><span class="ch-status">正在讲述</span></div>
+          <p id="saCreator" class="song-sec-p"></p>
+        </div>
+
+        <div class="song-sec" data-ch="2" style="animation-delay:0.20s;" onclick="jumpToChapter(2)">
+          <div class="song-sec-h"><span>03 · 讲述的故事与情绪内核</span><span class="ch-status">正在讲述</span></div>
+          <p id="saStory" class="song-sec-p"></p>
+          <div id="saMoods" class="chips" style="margin-top:4px;"></div>
+          <div id="saSceneTip" style="font-size:12px;color:var(--blue);background:#EEF6FF;padding:9px 12px;border-radius:12px;line-height:1.55;"></div>
+        </div>
+
+        <div class="song-sec" data-ch="3" style="animation-delay:0.28s;" onclick="jumpToChapter(3)">
+          <div class="song-sec-h"><span>04 · 旋律走向与节拍节奏协调度</span><span class="ch-status">正在讲述</span></div>
+          <p id="saMelody" class="song-sec-p"></p>
+          <div class="row-between" style="margin-top:4px;">
+            <span style="font-size:12px;font-weight:600;color:var(--ink);">节拍节奏搭配协调度</span>
+            <strong id="saRhythmBadge" style="font-size:12px;color:var(--blue);"></strong>
+          </div>
+          <div class="bar-track" style="margin-top:0;"><div id="saRhythmBar" class="bar-fill" style="width:92%;background:var(--blue);"></div></div>
+          <p id="saRhythm" class="song-sec-p"></p>
+        </div>
+
+        <div class="song-sec" data-ch="4" style="animation-delay:0.36s;" onclick="jumpToChapter(4)">
+          <div class="song-sec-h"><span>05 · 用到的乐器与演奏亮点</span><span class="ch-status">正在讲述</span></div>
+          <div id="saInstruments" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <p id="saInstHl" class="song-sec-p" style="margin-top:4px;"></p>
+        </div>
+
+        <div class="song-sec" data-ch="5" style="animation-delay:0.44s;" onclick="jumpToChapter(5)">
+          <div class="song-sec-h"><span>06 · 整首歌的核心亮点总结</span><span class="ch-status">正在讲述</span></div>
+          <div id="saHighlights" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -838,6 +972,11 @@
       playlist: null,
       platform: 'netease',
       listenApp: localStorage.getItem('dt_listen_app') || 'netease',
+      trackLinksMap: {},
+      qqPlaylistScheme: '',
+      qqMatchedCount: 0,
+      previewAudio: null,
+      previewingKey: '',
       orders: JSON.parse(localStorage.getItem('dt_h5_exports') || '[]'),
       activeOrder: null,
       activeFmt: 'txt',
@@ -962,8 +1101,229 @@
       }
     }
 
+    const NARRATION = {
+      active: false,
+      runId: 0,
+      chIndex: 0,
+      speed: 0.92,
+      chapters: [],
+      audio: null,
+      sentTimer: null,
+      backendSupportsMinimax: null
+    };
+
+    function splitSentences(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return [];
+      const matches = clean.match(/[^。！？；\n]+[。！？；]?/g) || [clean];
+      return matches.map(s => s.trim()).filter(Boolean);
+    }
+
+    function renderSentenceSpans(elId, text, chIdx, startOffset = 0) {
+      const sents = splitSentences(text);
+      const html = sents.map((s, i) => `<span class="sent" data-ch="${chIdx}" data-si="${startOffset + i}">${s}</span>`).join('');
+      $(elId).innerHTML = html;
+      return sents;
+    }
+
+    function pickWarmChineseVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const zh = voices.filter(v => /zh|cmn|chinese/i.test(v.lang || '') || /中文|普通话|Tingting|Xiaoxiao|Yunxi|Meijia/i.test(v.name || ''));
+      const preferred = zh.find(v => /Xiaoxiao|Yunxi|Tingting|Sinji|Meijia|Enhanced|Premium|Siri/i.test(v.name || ''));
+      return preferred || zh.find(v => /zh-CN|zh_CN/i.test(v.lang || '')) || zh[0] || null;
+    }
+
+    function setNarrationVisuals(isPlaying) {
+      $('saVinyl')?.classList.toggle('playing', isPlaying);
+      $('saWave')?.classList.toggle('playing', isPlaying);
+      $('narrateToggleBtn')?.classList.toggle('speaking', isPlaying);
+      $('songStoryFlow')?.classList.toggle('is-narrating', isPlaying);
+      if ($('narrateBtnText')) $('narrateBtnText').textContent = isPlaying ? '❚❚ 暂停伴读' : '▶ 娓娓道来朗读';
+    }
+
+    function highlightChapter(chIdx, scrollIt = true) {
+      NARRATION.chIndex = chIdx;
+      const total = NARRATION.chapters.length || 6;
+      if ($('narrateProgress')) $('narrateProgress').textContent = `第 ${chIdx + 1}/${total} 幕`;
+      document.querySelectorAll('#songStoryFlow .song-sec').forEach(el => {
+        const idx = Number(el.getAttribute('data-ch'));
+        el.classList.toggle('active-ch', idx === chIdx);
+        if (idx === chIdx && scrollIt) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
+
+    function highlightSentence(chIdx, si) {
+      document.querySelectorAll('#songStoryFlow .sent').forEach(sp => {
+        const c = Number(sp.getAttribute('data-ch'));
+        const i = Number(sp.getAttribute('data-si'));
+        sp.classList.remove('reading', 'done');
+        if (c < chIdx || (c === chIdx && i < si)) sp.classList.add('done');
+        else if (c === chIdx && i === si) sp.classList.add('reading');
+      });
+    }
+
+    function stopNarration() {
+      NARRATION.active = false;
+      NARRATION.runId++;
+      clearTimeout(NARRATION.sentTimer);
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_e) {}
+      }
+      if (NARRATION.audio) {
+        try { NARRATION.audio.pause(); } catch (_e) {}
+      }
+      setNarrationVisuals(false);
+      document.querySelectorAll('#songStoryFlow .sent').forEach(sp => sp.classList.remove('reading', 'done'));
+      document.querySelectorAll('#songStoryFlow .song-sec').forEach(el => el.classList.remove('active-ch'));
+      if ($('saVoiceTag')) $('saVoiceTag').textContent = '轻点下方开启自然语音伴读';
+    }
+
+    function toggleNarration() {
+      if (NARRATION.active) {
+        stopNarration();
+        return;
+      }
+      startNarrationFrom(NARRATION.chIndex || 0);
+    }
+
+    function toggleNarrationSpeed() {
+      NARRATION.speed = NARRATION.speed < 0.96 ? 1.02 : 0.90;
+      $('narrateSpeedBtn').textContent = NARRATION.speed < 0.96 ? '0.9x 舒缓' : '1.0x 标准';
+      if (NARRATION.active) {
+        startNarrationFrom(NARRATION.chIndex);
+      }
+    }
+
+    function stepChapter(delta) {
+      const total = NARRATION.chapters.length || 6;
+      const next = Math.min(total - 1, Math.max(0, (NARRATION.chIndex || 0) + delta));
+      if (NARRATION.active) startNarrationFrom(next);
+      else highlightChapter(next, true);
+    }
+
+    function jumpToChapter(chIdx) {
+      startNarrationFrom(chIdx);
+    }
+
+    async function speakChapter(chIdx, myRunId) {
+      if (!NARRATION.active || myRunId !== NARRATION.runId) return;
+      if (chIdx >= NARRATION.chapters.length) {
+        stopNarration();
+        toast('全曲深度赏析已讲述完毕');
+        return;
+      }
+
+      const ch = NARRATION.chapters[chIdx];
+      highlightChapter(chIdx, true);
+      if ($('saVoiceTag')) $('saVoiceTag').textContent = `正在讲述 · ${ch.label}`;
+
+      // 优先探测后端是否启用了 MiniMax 文艺电台真声（未配置时只探测一次即自动切 0 成本浏览器语音）
+      if (NARRATION.backendSupportsMinimax !== false) {
+        try {
+          const fullText = `${ch.lead}。${ch.sentences.join('')}`;
+          const res = await apiFetch('/api/playlist/song-narrate', 'POST', {
+            text: fullText,
+            speed: NARRATION.speed
+          });
+          if (myRunId !== NARRATION.runId) return;
+          if (res.mode === 'minimax' && res.audioBase64) {
+            NARRATION.backendSupportsMinimax = true;
+            if ($('saVoiceTag')) $('saVoiceTag').textContent = `电台真声讲述 · ${ch.label}`;
+            await playMinimaxChapterAudio(res.audioBase64, chIdx, ch.sentences, myRunId);
+            if (NARRATION.active && myRunId === NARRATION.runId) {
+              NARRATION.sentTimer = setTimeout(() => speakChapter(chIdx + 1, myRunId), 420);
+            }
+            return;
+          } else {
+            NARRATION.backendSupportsMinimax = false;
+          }
+        } catch (_e) {
+          NARRATION.backendSupportsMinimax = false;
+        }
+      }
+
+      // 0 成本自然语音伴读（逐句高亮 + 呼吸停顿）
+      if (!('speechSynthesis' in window)) {
+        // 无语音能力设备自动降级为优雅的动态逐句视觉伴读
+        for (let i = 0; i < ch.sentences.length; i++) {
+          if (!NARRATION.active || myRunId !== NARRATION.runId) return;
+          highlightSentence(chIdx, i);
+          const ms = Math.max(1800, ch.sentences[i].length * 145);
+          await new Promise(r => { NARRATION.sentTimer = setTimeout(r, ms); });
+        }
+        if (NARRATION.active && myRunId === NARRATION.runId) speakChapter(chIdx + 1, myRunId);
+        return;
+      }
+
+      const voice = pickWarmChineseVoice();
+      for (let i = 0; i < ch.sentences.length; i++) {
+        if (!NARRATION.active || myRunId !== NARRATION.runId) return;
+        highlightSentence(chIdx, i);
+        await new Promise((resolve) => {
+          const utt = new SpeechSynthesisUtterance(ch.sentences[i]);
+          utt.lang = 'zh-CN';
+          if (voice) utt.voice = voice;
+          utt.rate = NARRATION.speed;
+          utt.pitch = 0.98;
+          utt.onend = () => resolve();
+          utt.onerror = () => resolve();
+          try {
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utt);
+          } catch (_e) {
+            resolve();
+          }
+        });
+        if (!NARRATION.active || myRunId !== NARRATION.runId) return;
+        await new Promise(r => { NARRATION.sentTimer = setTimeout(r, 240); });
+      }
+      if (NARRATION.active && myRunId === NARRATION.runId) {
+        NARRATION.sentTimer = setTimeout(() => speakChapter(chIdx + 1, myRunId), 480);
+      }
+    }
+
+    function playMinimaxChapterAudio(base64Mp3, chIdx, sentences, myRunId) {
+      return new Promise((resolve) => {
+        if (!NARRATION.audio) NARRATION.audio = new Audio();
+        const a = NARRATION.audio;
+        a.pause();
+        a.src = `data:audio/mpeg;base64,${base64Mp3}`;
+        const totalChars = Math.max(1, sentences.reduce((sum, s) => sum + s.length, 0));
+        a.ontimeupdate = () => {
+          if (myRunId !== NARRATION.runId || !a.duration) return;
+          const ratio = a.currentTime / a.duration;
+          let acc = 0;
+          let activeIdx = 0;
+          for (let i = 0; i < sentences.length; i++) {
+            acc += sentences[i].length / totalChars;
+            if (ratio <= acc) { activeIdx = i; break; }
+            activeIdx = i;
+          }
+          highlightSentence(chIdx, activeIdx);
+        };
+        a.onended = () => resolve();
+        a.onerror = () => resolve();
+        a.play().catch(() => resolve());
+      });
+    }
+
+    function startNarrationFrom(chIdx) {
+      if (S.previewAudio && !S.previewAudio.paused) {
+        S.previewAudio.pause();
+        S.previewingKey = '';
+      }
+      NARRATION.runId++;
+      NARRATION.active = true;
+      setNarrationVisuals(true);
+      speakChapter(chIdx, NARRATION.runId);
+    }
+
     function renderSongModal(sa) {
       if (!sa) return;
+      stopNarration();
       $('saTitle').textContent = sa.songTitle || '单曲赏析';
       $('saMeta').textContent = [sa.artist, sa.album, sa.releaseYear, sa.genre].filter(Boolean).join(' · ');
       $('saEssence').textContent = sa.oneLineEssence || '';
@@ -975,15 +1335,15 @@
       $('saRhythmBadge').textContent = `协调度 ${score} 分`;
       $('saRhythmBar').style.width = `${Math.min(100, Math.max(40, score))}%`;
 
-      $('saBg').textContent = sa.creationBackground || '暂无背景信息';
-      $('saCreator').textContent = sa.creatorDeepContext || '暂无创作人深度背景';
-      $('saStory').textContent = sa.storyAndEmotion || '暂无故事解读';
+      const ch0 = renderSentenceSpans('saBg', sa.creationBackground || '暂无背景信息', 0, 0);
+      const ch1 = renderSentenceSpans('saCreator', sa.creatorDeepContext || '暂无创作人深度背景', 1, 0);
+      const ch2 = renderSentenceSpans('saStory', sa.storyAndEmotion || '暂无故事解读', 2, 0);
       $('saMoods').innerHTML = (sa.suitableMoods || []).map(m => `<span class="chip">${m}</span>`).join('');
       $('saSceneTip').textContent = sa.listeningSceneTip ? `聆听建议：${sa.listeningSceneTip}` : '';
       $('saSceneTip').classList.toggle('hidden', !sa.listeningSceneTip);
 
-      $('saMelody').textContent = sa.melodyAnalysis || '';
-      $('saRhythm').textContent = sa.rhythmHarmony || '';
+      const ch3a = renderSentenceSpans('saMelody', sa.melodyAnalysis || '', 3, 0);
+      const ch3b = renderSentenceSpans('saRhythm', sa.rhythmHarmony || '', 3, ch3a.length);
 
       const insts = Array.isArray(sa.instruments) ? sa.instruments : [];
       $('saInstruments').innerHTML = insts.map(item => {
@@ -991,23 +1351,52 @@
         const role = typeof item === 'string' ? '' : (item.role || '');
         return `<div class="inst-row"><span class="inst-name">${name}</span><span style="color:var(--sub);line-height:1.5;">${role}</span></div>`;
       }).join('') || '<div class="meta">以主旋律与原声编曲为主</div>';
-      $('saInstHl').textContent = sa.instrumentHighlights || '';
+      const ch4 = renderSentenceSpans('saInstHl', sa.instrumentHighlights || '', 4, 0);
 
       const hls = Array.isArray(sa.songHighlights) ? sa.songHighlights : [];
       $('saHighlights').innerHTML = hls.map((h, i) => `
-        <div class="hl-row"><span class="hl-num">${i + 1}</span><span>${h}</span></div>
+        <div class="hl-row"><span class="hl-num">${i + 1}</span><span class="sent" data-ch="5" data-si="${i}">${h}</span></div>
       `).join('');
 
+      NARRATION.chapters = [
+        { label: '创作背景', lead: `先来聊聊《${sa.songTitle || '这首歌'}》的创作背景`, sentences: ch0 },
+        { label: '创作人心境', lead: '再走进创作人当时的心境', sentences: ch1 },
+        { label: '故事与情绪', lead: '听听这首歌想讲的故事', sentences: ch2 },
+        { label: '旋律与节奏', lead: '从旋律与节奏协调度来细品', sentences: [...ch3a, ...ch3b] },
+        { label: '编曲与乐器', lead: '留意编曲里的乐器亮点', sentences: ch4 },
+        { label: '核心亮点', lead: '最后总结这首歌最打动人的亮点', sentences: hls.length ? hls : [sa.oneLineEssence || ''] }
+      ];
+      NARRATION.chIndex = 0;
+      if ($('narrateProgress')) $('narrateProgress').textContent = '第 1/6 幕';
+
       const curApp = DIRECT_PLAYERS.find(p => p.id === S.listenApp) || DIRECT_PLAYERS[0];
-      $('saPlayBtn').textContent = `▶ 直接去 ${curApp.short} 收听这首歌`;
+      $('saPlayBtn').textContent = `▶ 直接去 ${curApp.short} 收听`;
       $('songMask').classList.remove('hidden');
+      if ($('songSheetScroll')) $('songSheetScroll').scrollTop = 0;
+
+      // 后台预解析该单曲直链与 30s 试听片段，点收听/试听零延迟
+      if (sa.songTitle) {
+        apiFetch('/api/playlist/resolve-track', 'POST', { title: sa.songTitle, artist: sa.artist || '' })
+          .then(r => { if (r.links) S.trackLinksMap[trackKey(sa.songTitle, sa.artist || '')] = r.links; })
+          .catch(() => {});
+      }
     }
 
-    function closeSongModal() { $('songMask').classList.add('hidden'); }
+    function closeSongModal() {
+      stopNarration();
+      $('songMask').classList.add('hidden');
+    }
 
     function playAnalyzedSong() {
       if (!S.songAnalysis) return;
+      stopNarration();
       playSongInApp(S.songAnalysis.songTitle || '', S.songAnalysis.artist || '');
+    }
+
+    function previewAnalyzedSong() {
+      if (!S.songAnalysis) return;
+      stopNarration();
+      togglePreviewSong(S.songAnalysis.songTitle || '', S.songAnalysis.artist || '');
     }
 
     function parsePlaylistText(name, raw) {
@@ -1296,84 +1685,185 @@
       }
     }
 
+    function trackKey(title, artist) {
+      return `${String(title || '').trim()} ${String(artist || '').trim()}`.trim().toLowerCase();
+    }
+
+    function updateDirectPlayLabels() {
+      const btn = $('heroDirectPlayBtn');
+      if (!btn) return;
+      if (S.listenApp === 'qqmusic' && S.qqPlaylistScheme) {
+        btn.textContent = `▶ QQ音乐整单连播 (${S.qqMatchedCount}首)`;
+      } else {
+        const cur = DIRECT_PLAYERS.find(p => p.id === S.listenApp) || DIRECT_PLAYERS[0];
+        btn.textContent = `▶ 直接去${cur.short}听歌`;
+      }
+    }
+
+    async function prefetchPlaylistLinks(tracks) {
+      if (!Array.isArray(tracks) || !tracks.length) return;
+      const st = $('resolveStatus');
+      if (st) st.textContent = '正在匹配各 App 直达播放链接...';
+      try {
+        const res = await apiFetch('/api/playlist/resolve-playlist-links', 'POST', {
+          tracks: tracks.map(t => ({ title: t.title, artist: t.artist }))
+        });
+        (res.tracks || []).forEach((item, idx) => {
+          const t = tracks[idx];
+          if (t && item) {
+            S.trackLinksMap[trackKey(t.title, t.artist)] = item;
+          }
+        });
+        S.qqPlaylistScheme = res.qqPlaylistScheme || '';
+        S.qqMatchedCount = res.qqMatchedCount || 0;
+        const matched = Math.max(res.neteaseMatchedCount || 0, res.qqMatchedCount || 0, res.appleMatchedCount || 0);
+        if (st) st.textContent = matched > 0 ? `已直连 ${matched}/${tracks.length} 首曲目` : '免导出直连曲目';
+        updateDirectPlayLabels();
+        if (S.playlist) renderPlaylist(S.playlist, true);
+      } catch (_e) {
+        if (st) st.textContent = '免导出直连曲目';
+      }
+    }
+
     function renderDirectPlayers() {
       const box = $('directPlayerPills');
       if (!box) return;
       box.innerHTML = DIRECT_PLAYERS.map(p => `
-        <button class="p-pill ${S.listenApp === p.id ? 'active' : ''}" onclick="pickListenApp('${p.id}')">${p.short}</button>
+        <button class="p-pill ${S.listenApp === p.id ? 'active' : ''}" onclick="pickListenApp('${p.id}')">${p.id === 'qqmusic' ? 'QQ音乐·连播' : p.short}</button>
       `).join('');
+      updateDirectPlayLabels();
     }
 
     function pickListenApp(id) {
       S.listenApp = id;
       localStorage.setItem('dt_listen_app', id);
       renderDirectPlayers();
-      if (S.playlist) renderPlaylist(S.playlist);
+      if (S.playlist) renderPlaylist(S.playlist, true);
       const cur = DIRECT_PLAYERS.find(p => p.id === id);
-      toast(`已切换直达收听软件：${cur ? cur.name : id}`);
+      toast(id === 'qqmusic'
+        ? '已切至 QQ音乐（支持顶部一键整单免导入连播）'
+        : `已切换直达收听软件：${cur ? cur.name : id}`);
+    }
+
+    function launchSchemeWithFallback(schemeUrl, webUrl, appLabel, songName) {
+      toast(`正在直达 ${appLabel} 播放《${songName}》...`);
+      const hiddenBefore = document.hidden;
+      location.href = schemeUrl;
+      setTimeout(() => {
+        if (!document.hidden && !hiddenBefore && webUrl) {
+          window.open(webUrl, '_blank') || (location.href = webUrl);
+        }
+      }, 1450);
     }
 
     async function playSongInApp(title, artist) {
       const q = `${title || ''} ${artist || ''}`.trim();
       const copyLine = artist ? `${title} - ${artist}` : title;
       if (!q) return;
-      await copyTextReliable(copyLine);
+      copyTextReliable(copyLine);
 
       const appId = S.listenApp || 'netease';
       const encoded = encodeURIComponent(q);
       const cur = DIRECT_PLAYERS.find(p => p.id === appId) || DIRECT_PLAYERS[0];
 
       if (isWechatBrowser()) {
-        toast(`已复制「${copyLine}」，微信内限制直跳，请点右上角用浏览器打开或切到${cur.short}搜索`);
+        toast(`已复制「${copyLine}」，微信内限制直跳，请点右上角用浏览器打开或切到${cur.short}播放`);
         return;
       }
 
+      // 优先使用已预解析好的精准曲目直链（同步触发，iOS Safari / 安卓 APK 100% 放行）
+      let links = S.trackLinksMap[trackKey(title, artist)];
+      if (!links) {
+        try {
+          const r = await apiFetch('/api/playlist/resolve-track', 'POST', { title, artist });
+          if (r.links) {
+            links = r.links;
+            S.trackLinksMap[trackKey(title, artist)] = links;
+          }
+        } catch (_e) {}
+      }
+
       if (appId === 'apple') {
-        const url = `https://music.apple.com/cn/search?term=${encoded}`;
-        toast(`正在拉起 Apple Music 搜索《${title}》...`);
+        const url = links?.apple?.appUrl || `https://music.apple.com/cn/search?term=${encoded}`;
+        toast(`正在直达 Apple Music 播放《${title}》...`);
         window.open(url, '_blank') || (location.href = url);
         return;
       }
       if (appId === 'spotify') {
-        const url = `https://open.spotify.com/search/${encoded}`;
-        toast(`正在拉起 Spotify 搜索《${title}》...`);
+        const url = links?.spotify?.appUrl || `https://open.spotify.com/search/${encoded}`;
+        toast(`正在拉起 Spotify 收听《${title}》...`);
         window.open(url, '_blank') || (location.href = url);
         return;
       }
       if (appId === 'qqmusic') {
-        const webUrl = `https://y.qq.com/n/ryqq/search?w=${encoded}&t=song`;
-        const schemeUrl = `qqmusic://qq.com/ui/openUrl?p=${encodeURIComponent(JSON.stringify({ url: webUrl }))}`;
-        toast(`正在调用 QQ音乐 收听《${title}》...`);
-        const hiddenBefore = document.hidden;
-        location.href = schemeUrl;
-        setTimeout(() => {
-          if (!document.hidden && !hiddenBefore) {
-            window.open(webUrl, '_blank') || (location.href = webUrl);
-          }
-        }, 1400);
-        return;
+        const webUrl = links?.qqmusic?.webUrl || `https://y.qq.com/n/ryqq/search?w=${encoded}&t=song`;
+        const schemeUrl = links?.qqmusic?.schemeUrl || `qqmusic://qq.com/ui/openUrl?p=${encodeURIComponent(JSON.stringify({ url: webUrl }))}`;
+        return launchSchemeWithFallback(schemeUrl, webUrl, 'QQ音乐', title);
       }
 
-      // 默认：网易云音乐直达搜索页
-      const neteaseScheme = `orpheus://search?keyword=${encoded}`;
-      const neteaseWeb = `https://music.163.com/#/search/m/?s=${encoded}&type=1`;
-      toast(`正在调用网易云音乐收听《${title}》...`);
-      const hiddenBefore = document.hidden;
-      location.href = neteaseScheme;
-      setTimeout(() => {
-        if (!document.hidden && !hiddenBefore) {
-          window.open(neteaseWeb, '_blank') || (location.href = neteaseWeb);
-        }
-      }, 1400);
+      // 默认：网易云音乐直达单曲播放页 orpheus://song/<id>
+      const neteaseScheme = links?.netease?.schemeUrl || `orpheus://search?keyword=${encoded}`;
+      const neteaseWeb = links?.netease?.webUrl || `https://music.163.com/#/search/m/?s=${encoded}&type=1`;
+      return launchSchemeWithFallback(neteaseScheme, neteaseWeb, '网易云音乐', title);
     }
 
-    function playFirstTrack() {
+    function playPlaylistDirect() {
       const tracks = S.playlist?.tracks || [];
       if (!tracks.length) return toast('请先生成歌单');
+      if (S.listenApp === 'qqmusic' && S.qqPlaylistScheme) {
+        if (isWechatBrowser()) {
+          return toast('微信内限制拉起 App，请点右上角「用浏览器打开」即可一键在 QQ音乐 连播整份歌单');
+        }
+        const firstWeb = S.trackLinksMap[trackKey(tracks[0].title, tracks[0].artist)]?.qqmusic?.webUrl || 'https://y.qq.com/';
+        return launchSchemeWithFallback(S.qqPlaylistScheme, firstWeb, `QQ音乐（${S.qqMatchedCount}首连播）`, S.playlist.playlistTitle || '专属歌单');
+      }
       playSongInApp(tracks[0].title, tracks[0].artist);
     }
 
-    function renderPlaylist(pl) {
+    async function togglePreviewSong(title, artist) {
+      const key = trackKey(title, artist);
+      if (S.previewAudio && S.previewingKey === key && !S.previewAudio.paused) {
+        S.previewAudio.pause();
+        S.previewingKey = '';
+        if (S.playlist) renderPlaylist(S.playlist, true);
+        return;
+      }
+      let links = S.trackLinksMap[key];
+      if (!links) {
+        toast(`正在加载《${title}》试听片段...`);
+        try {
+          const r = await apiFetch('/api/playlist/resolve-track', 'POST', { title, artist });
+          if (r.links) {
+            links = r.links;
+            S.trackLinksMap[key] = links;
+          }
+        } catch (_e) {}
+      }
+      const url = links?.previewUrl;
+      if (!url) {
+        toast(`该曲暂无页内试听片段，可直接点「▶ 去听」在音乐 App 收听`);
+        return;
+      }
+      if (!S.previewAudio) {
+        S.previewAudio = new Audio();
+        S.previewAudio.onended = () => {
+          S.previewingKey = '';
+          if (S.playlist) renderPlaylist(S.playlist, true);
+        };
+      }
+      S.previewAudio.pause();
+      S.previewAudio.src = url;
+      S.previewingKey = key;
+      S.previewAudio.play().then(() => {
+        toast(`正在试听《${title}》高潮片段`);
+        if (S.playlist) renderPlaylist(S.playlist, true);
+      }).catch(() => {
+        S.previewingKey = '';
+        toast('试听加载失败，请直接点「▶ 去听」在音乐 App 播放');
+      });
+    }
+
+    function renderPlaylist(pl, skipPrefetch) {
       $('plTitle').textContent = pl.playlistTitle || '';
       $('plSub').textContent = pl.playlistSubtitle || '';
       renderDirectPlayers();
@@ -1383,6 +1873,12 @@
       $('plList').innerHTML = tracks.map((t, i) => {
         const safeTitle = String(t.title || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         const safeArtist = String(t.artist || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const k = trackKey(t.title, t.artist);
+        const resolved = S.trackLinksMap[k];
+        const isPlayingPreview = S.previewingKey === k && S.previewAudio && !S.previewAudio.paused;
+        const hasExact = (S.listenApp === 'netease' && resolved?.netease?.matched)
+          || (S.listenApp === 'qqmusic' && resolved?.qqmusic?.matched)
+          || (S.listenApp === 'apple' && resolved?.apple?.matched);
         return `
         <div class="track-item" style="cursor:default;">
           <div style="display:flex;gap:14px;">
@@ -1397,15 +1893,20 @@
               </div>
               <div style="font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6;">${t.reason || ''}</div>
               <div class="track-actions">
-                <button class="act-play" onclick="playSongInApp('${safeTitle}','${safeArtist}')">▶ 去${curApp.short}听</button>
+                <button class="act-play" onclick="playSongInApp('${safeTitle}','${safeArtist}')">▶ 去${curApp.short}${hasExact ? '直播' : '听'}</button>
+                <button class="act-sub" onclick="togglePreviewSong('${safeTitle}','${safeArtist}')">${isPlayingPreview ? '❚❚ 暂停试听' : '♪ 试听'}</button>
                 <button class="act-sub" onclick="runSongAnalysis({title:'${safeTitle}',artist:'${safeArtist}'})">深度赏析</button>
-                <button class="act-sub" style="color:var(--sub);" onclick="copyOne('${safeTitle} - ${safeArtist}')">复制</button>
               </div>
             </div>
           </div>
         </div>
       `;
       }).join('');
+      if (!skipPrefetch) {
+        S.qqPlaylistScheme = '';
+        S.qqMatchedCount = 0;
+        prefetchPlaylistLinks(tracks);
+      }
     }
 
     function copyOne(txt) {

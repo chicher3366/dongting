@@ -154,12 +154,59 @@
     .meta { font-size: 12px; color: var(--muted); }
     .link-blue { font-size: 12px; font-weight: 500; color: var(--blue); }
 
-    /* 分段控制器 */
-    .seg-3, .seg-4 { display: grid; gap: 4px; padding: 4px; border-radius: 999px; background: var(--tint); }
-    .seg-3 { grid-template-columns: repeat(3, 1fr); }
-    .seg-4 { grid-template-columns: repeat(4, 1fr); }
-    .seg-3 button, .seg-4 button { padding: 8px 4px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--sub); transition: all 0.18s ease; white-space: nowrap; }
-    .seg-3 button.active, .seg-4 button.active { background: var(--white); color: var(--ink); font-weight: 600; box-shadow: 0 2px 8px rgba(29,29,31,0.07); }
+    /* 四大入口突出按钮网格（点击后才展开对应输入面板） */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .mode-tile {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 13px 12px;
+      border-radius: 16px;
+      background: var(--white);
+      border: 1.5px solid rgba(29, 29, 31, 0.11);
+      box-shadow: 0 3px 12px rgba(29, 29, 31, 0.055);
+      text-align: left;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mode-tile:active { transform: scale(0.975); }
+    .mode-tile.active {
+      background: #F2F8FF;
+      border-color: var(--blue);
+      box-shadow: 0 6px 18px rgba(0, 113, 227, 0.14);
+    }
+    .mode-ico {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      background: var(--tint);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .mode-tile.active .mode-ico {
+      background: var(--blue);
+      color: #fff;
+    }
+    .mode-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .mode-name { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.2; }
+    .mode-sub { font-size: 11px; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mode-tile.active .mode-name { color: var(--blue); }
+    @keyframes panelExpand {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .mode-panel {
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      animation: panelExpand 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
 
     /* 快速需求胶囊 & 歌曲操作行 */
     .quick-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -534,20 +581,52 @@
           <p class="hero-p">上传歌单文件、音乐截屏或选择偏好的风格与地区。一键解析你的频率、律动与情绪光谱。</p>
         </div>
 
-        <!-- 卡片 1：导入音乐线索 / 说需求 / 赏单曲 -->
+        <!-- 卡片 1：导入音乐线索 / 说需求 / 赏单曲（突出按钮，点击展开对应面板） -->
         <div class="card-white">
           <div class="row-between">
-            <span class="card-h" id="card1Title">导入音乐线索</span>
-            <span class="meta" id="card1Meta">支持组合输入</span>
+            <span class="card-h" id="card1Title">选择分析方式</span>
+            <span class="meta" id="card1Meta">点击按钮展开输入</span>
           </div>
-          <div class="seg-4">
-            <button id="mFileBtn" class="active" onclick="switchInputMode('file')">传文件</button>
-            <button id="mShotBtn" onclick="switchInputMode('shot')">传截屏</button>
-            <button id="mTextBtn" onclick="switchInputMode('text')">需求/歌单</button>
-            <button id="mSongBtn" onclick="switchInputMode('song')">单曲赏析</button>
+          <div class="mode-grid">
+            <button id="mFileBtn" class="mode-tile" onclick="switchInputMode('file')">
+              <span class="mode-ico">
+                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+              </span>
+              <span class="mode-txt">
+                <span class="mode-name">传文件</span>
+                <span class="mode-sub">TXT · CSV · M3U8</span>
+              </span>
+            </button>
+            <button id="mShotBtn" class="mode-tile" onclick="switchInputMode('shot')">
+              <span class="mode-ico">
+                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-4.5-4.5L9 18"/></svg>
+              </span>
+              <span class="mode-txt">
+                <span class="mode-name">传截屏</span>
+                <span class="mode-sub">识图提取歌单</span>
+              </span>
+            </button>
+            <button id="mTextBtn" class="mode-tile" onclick="switchInputMode('text')">
+              <span class="mode-ico">
+                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2h-6l-4 3v-3H5a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>
+              </span>
+              <span class="mode-txt">
+                <span class="mode-name">需求/歌单</span>
+                <span class="mode-sub">说心情或贴曲目</span>
+              </span>
+            </button>
+            <button id="mSongBtn" class="mode-tile" onclick="switchInputMode('song')">
+              <span class="mode-ico">
+                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/></svg>
+              </span>
+              <span class="mode-txt">
+                <span class="mode-name">单曲赏析</span>
+                <span class="mode-sub">背景 · 旋律 · 朗读</span>
+              </span>
+            </button>
           </div>
 
-          <div id="mFile" style="display:flex;flex-direction:column;gap:10px;">
+          <div id="mFile" class="hidden mode-panel" style="display:flex;flex-direction:column;gap:10px;">
             <label class="drop-zone">
               <div style="font-size:14px;font-weight:600;">轻点选择歌单文件</div>
               <div style="font-size:12px;color:var(--sub);margin-top:6px;">支持 .txt · .csv · .m3u8 · .json</div>
@@ -559,14 +638,14 @@
             </div>
           </div>
 
-          <div id="mShot" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div id="mShot" class="hidden mode-panel" style="display:flex;flex-direction:column;gap:10px;">
             <div id="shotGrid" class="shot-grid"></div>
             <div class="row-between">
               <span class="meta">支持网易云 / Apple Music / QQ 歌单截屏</span>
             </div>
           </div>
 
-          <div id="mText" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div id="mText" class="hidden mode-panel" style="display:flex;flex-direction:column;gap:10px;">
             <textarea id="txtIn" rows="3" oninput="refreshClueStrip()" placeholder="输入此刻心情/听歌需求，或粘贴歌单曲目：&#10;例如：我现在很高兴，想听一些欢快愉悦的歌&#10;或每行贴一首歌：My Jinji - 落日飞车"></textarea>
             <div class="row-between" style="flex-wrap:wrap;gap:6px;">
               <div class="quick-pills">
@@ -578,7 +657,7 @@
             </div>
           </div>
 
-          <div id="mSong" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div id="mSong" class="hidden mode-panel" style="display:flex;flex-direction:column;gap:10px;">
             <input id="songIn" type="text" class="input" placeholder="输入想深度分析的歌名（建议附歌手），如：红豆 - 方大同" />
             <input id="songFocusIn" type="text" class="input" placeholder="想重点了解什么？（可选，如：创作背景 / 编曲乐器）" />
             <div class="row-between" style="flex-wrap:wrap;gap:6px;">
@@ -963,7 +1042,7 @@
       file: null,
       shots: [], // { name, previewUrl, base64, mimeType }
       styles: new Set(), types: new Set(), regions: new Set(), moods: new Set(),
-      inputMode: 'file',
+      inputMode: '',
       tasteOpen: false,
       openAcc: '',
       analysis: null,
@@ -1033,23 +1112,28 @@
     }
 
     function switchInputMode(m) {
-      S.inputMode = m;
-      $('mFile').classList.toggle('hidden', m !== 'file');
-      $('mShot').classList.toggle('hidden', m !== 'shot');
-      $('mText').classList.toggle('hidden', m !== 'text');
-      $('mSong').classList.toggle('hidden', m !== 'song');
-      $('mFileBtn').classList.toggle('active', m === 'file');
-      $('mShotBtn').classList.toggle('active', m === 'shot');
-      $('mTextBtn').classList.toggle('active', m === 'text');
-      $('mSongBtn').classList.toggle('active', m === 'song');
+      const next = S.inputMode === m ? '' : m;
+      S.inputMode = next;
+      $('mFile').classList.toggle('hidden', next !== 'file');
+      $('mShot').classList.toggle('hidden', next !== 'shot');
+      $('mText').classList.toggle('hidden', next !== 'text');
+      $('mSong').classList.toggle('hidden', next !== 'song');
+      $('mFileBtn').classList.toggle('active', next === 'file');
+      $('mShotBtn').classList.toggle('active', next === 'shot');
+      $('mTextBtn').classList.toggle('active', next === 'text');
+      $('mSongBtn').classList.toggle('active', next === 'song');
 
-      const isSong = m === 'song';
-      $('card1Title').textContent = isSong ? '单首歌曲深度赏析' : (m === 'text' ? '说听歌需求或贴歌单' : '导入音乐线索');
-      $('card1Meta').textContent = isSong ? '背景 · 旋律 · 节奏 · 乐器 · 亮点' : (m === 'text' ? '支持自然语言描述心情' : '支持组合输入');
+      const isSong = next === 'song';
+      $('card1Title').textContent = isSong
+        ? '单首歌曲深度赏析'
+        : (next === 'text' ? '说听歌需求或贴歌单' : (next ? '导入音乐线索' : '选择分析方式'));
+      $('card1Meta').textContent = isSong
+        ? '背景 · 旋律 · 节奏 · 乐器 · 朗读'
+        : (next === 'text' ? '支持自然语言描述心情' : (next ? '支持组合输入 · 再点可收起' : '点击按钮展开输入'));
       $('tasteCardWrap').classList.toggle('hidden', isSong);
       $('analyzeBtn').textContent = isSong ? '深度赏析这首歌' : '一键分析';
       $('ctaFootnote').textContent = isSong
-        ? '全维度解析创作背景、旋律节奏协调度、编曲乐器与歌曲亮点'
+        ? '动态伴读 + 自然语音娓娓道来 · 0 额外费用'
         : '深度解析音乐频率、情绪与风格数据 · 免费查看';
     }
 
@@ -1692,11 +1776,14 @@
     function updateDirectPlayLabels() {
       const btn = $('heroDirectPlayBtn');
       if (!btn) return;
+      const total = S.playlist?.tracks?.length || 0;
       if (S.listenApp === 'qqmusic' && S.qqPlaylistScheme) {
         btn.textContent = `▶ QQ音乐整单连播 (${S.qqMatchedCount}首)`;
+      } else if (S.listenApp === 'netease') {
+        btn.textContent = total ? `▶ 一键带${total}首歌去网易云` : '▶ 直接去网易云听全单';
       } else {
         const cur = DIRECT_PLAYERS.find(p => p.id === S.listenApp) || DIRECT_PLAYERS[0];
-        btn.textContent = `▶ 直接去${cur.short}听歌`;
+        btn.textContent = total ? `▶ 带全部${total}首歌去${cur.short}` : `▶ 直接去${cur.short}听歌`;
       }
     }
 
@@ -1807,17 +1894,57 @@
       return launchSchemeWithFallback(neteaseScheme, neteaseWeb, '网易云音乐', title);
     }
 
-    function playPlaylistDirect() {
+    async function playPlaylistDirect() {
       const tracks = S.playlist?.tracks || [];
       if (!tracks.length) return toast('请先生成歌单');
-      if (S.listenApp === 'qqmusic' && S.qqPlaylistScheme) {
+      const allLines = tracks.map(t => `${t.title} - ${t.artist}`).join('\n');
+
+      // 1) QQ 音乐：直接把整份歌单送进 QQ 音乐播放器免导入连播（同时复制全曲目作兜底）
+      if (S.listenApp === 'qqmusic') {
+        copyTextReliable(allLines);
         if (isWechatBrowser()) {
-          return toast('微信内限制拉起 App，请点右上角「用浏览器打开」即可一键在 QQ音乐 连播整份歌单');
+          return toast(`已复制全部 ${tracks.length} 首歌！微信内限制直跳，请点右上角用浏览器打开或打开 QQ音乐 导入播放`);
         }
-        const firstWeb = S.trackLinksMap[trackKey(tracks[0].title, tracks[0].artist)]?.qqmusic?.webUrl || 'https://y.qq.com/';
-        return launchSchemeWithFallback(S.qqPlaylistScheme, firstWeb, `QQ音乐（${S.qqMatchedCount}首连播）`, S.playlist.playlistTitle || '专属歌单');
+        if (S.qqPlaylistScheme) {
+          const firstWeb = S.trackLinksMap[trackKey(tracks[0].title, tracks[0].artist)]?.qqmusic?.webUrl || 'https://y.qq.com/';
+          return launchSchemeWithFallback(
+            S.qqPlaylistScheme,
+            firstWeb,
+            `QQ音乐（免导入 ${S.qqMatchedCount} 首整单连播）`,
+            S.playlist.playlistTitle || '专属歌单'
+          );
+        }
+        return launchSchemeWithFallback('qqmusic://', 'https://y.qq.com/', 'QQ音乐', `全部 ${tracks.length} 首歌`);
       }
-      playSongInApp(tracks[0].title, tracks[0].artist);
+
+      // 2) 网易云音乐：跳过导出流程，一键自动复制全部歌单曲目并直接拉起网易云 App（进「我的→歌单→导入外部歌单→文字导入」直接粘贴即听全单）
+      if (S.listenApp === 'netease') {
+        await copyTextReliable(allLines);
+        if (isWechatBrowser()) {
+          return toast(`已复制全部 ${tracks.length} 首歌！打开网易云「我的→歌单→导入外部歌单→文字导入」粘贴即可直接听全单`);
+        }
+        toast(`已复制全部 ${tracks.length} 首歌并拉起网易云！进「导入外部歌单 → 文字导入」粘贴即听全单`);
+        const hiddenBefore = document.hidden;
+        location.href = 'orpheus://';
+        setTimeout(() => {
+          if (!document.hidden && !hiddenBefore) {
+            toast(`全部 ${tracks.length} 首歌已在剪贴板中，打开网易云「文字导入」直接粘贴即可听全单`);
+          }
+        }, 1600);
+        return;
+      }
+
+      // 3) Apple Music / Spotify：复制全曲目并拉起对应 App / 直达页
+      await copyTextReliable(allLines);
+      if (S.listenApp === 'apple') {
+        toast(`已复制全部 ${tracks.length} 首歌，正拉起 Apple Music（也可点单曲直达播放）`);
+        const firstUrl = S.trackLinksMap[trackKey(tracks[0].title, tracks[0].artist)]?.apple?.appUrl || 'https://music.apple.com/';
+        window.open(firstUrl, '_blank') || (location.href = firstUrl);
+        return;
+      }
+      toast(`已复制全部 ${tracks.length} 首歌，正打开 Spotify`);
+      const firstSp = S.trackLinksMap[trackKey(tracks[0].title, tracks[0].artist)]?.spotify?.appUrl || 'https://open.spotify.com/';
+      window.open(firstSp, '_blank') || (location.href = firstSp);
     }
 
     async function togglePreviewSong(title, artist) {

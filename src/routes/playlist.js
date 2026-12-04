@@ -7,6 +7,7 @@ const config = require('../config');
 const store = require('../services/storeService');
 const geminiService = require('../services/geminiService');
 const exportService = require('../services/exportService');
+const musicLinkService = require('../services/musicLinkService');
 
 const router = express.Router();
 
@@ -244,6 +245,91 @@ router.post('/analyze-song', async (req, res) => {
   } catch (err) {
     console.error('[playlist/analyze-song] error:', err);
     return res.status(500).json({ ok: false, error: err.message || '单曲深度分析失败' });
+  }
+});
+
+/**
+ * 免导出直达音乐 App 播放：解析单曲真实 ID / 直链（网易云、QQ音乐、Apple Music、试听流）
+ */
+router.post('/resolve-track', async (req, res) => {
+  try {
+    const { title = '', artist = '' } = req.body || {};
+    if (!String(title).trim() && !String(artist).trim()) {
+      return res.status(400).json({ ok: false, error: '缺少歌名或歌手信息' });
+    }
+    const links = await musicLinkService.resolveTrackLinks(title, artist);
+    return res.json({ ok: true, links });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || '解析歌曲直链失败' });
+  }
+});
+
+/**
+ * 免导出直达音乐 App 播放：批量解析整份歌单的真实直链（QQ音乐支持整份歌单直接连播）
+ */
+router.post('/resolve-playlist-links', async (req, res) => {
+  try {
+    const { tracks = [] } = req.body || {};
+    if (!Array.isArray(tracks) || tracks.length === 0) {
+      return res.status(400).json({ ok: false, error: '缺少歌曲列表' });
+    }
+    const result = await musicLinkService.resolvePlaylistLinks(tracks);
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || '批量解析歌单直链失败' });
+  }
+});
+
+// 单曲电台朗读音频缓存（若配置了 MINIMAX_API_KEY + MINIMAX_GROUP_ID 则启用文艺电台真声朗读；否则自动走 0 成本浏览器自然语音）
+const narrateCache = new Map();
+
+router.post('/song-narrate', async (req, res) => {
+  try {
+    const text = String(req.body?.text || '').trim().slice(0, 600);
+    if (!text) return res.status(400).json({ ok: false, error: '缺少朗读文本' });
+
+    const apiKey = process.env.MINIMAX_API_KEY || '';
+    const groupId = process.env.MINIMAX_GROUP_ID || '';
+    if (!apiKey || !groupId) {
+      return res.json({ ok: true, mode: 'browser_tts' });
+    }
+
+    const voiceId = process.env.MINIMAX_VOICE_ID || 'Chinese (Mandarin)_Radio_Host';
+    const speed = Number(req.body?.speed || 0.96);
+    const cacheKey = `${voiceId}:${speed}:${text}`;
+    if (narrateCache.has(cacheKey)) {
+      return res.json({ ok: true, mode: 'minimax', cached: true, audioBase64: narrateCache.get(cacheKey) });
+    }
+
+    const mmRes = await fetch(`https://api.minimaxi.com/v1/t2a_v2?GroupId=${encodeURIComponent(groupId)}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'speech-02-hd',
+        text,
+        stream: false,
+        voice_setting: { voice_id: voiceId, speed, vol: 1.0, pitch: 0 },
+        audio_setting: { sample_rate: 24000, bitrate: 96000, format: 'mp3', channel: 1 },
+      }),
+    });
+    const mmData = await mmRes.json();
+    const hexAudio = mmData?.data?.audio;
+    if (!mmRes.ok || !hexAudio) {
+      return res.json({ ok: true, mode: 'browser_tts' });
+    }
+
+    const audioBase64 = Buffer.from(hexAudio, 'hex').toString('base64');
+    narrateCache.set(cacheKey, audioBase64);
+    if (narrateCache.size > 120) {
+      const oldest = narrateCache.keys().next().value;
+      narrateCache.delete(oldest);
+    }
+    return res.json({ ok: true, mode: 'minimax', cached: false, audioBase64 });
+  } catch (_err) {
+    return res.json({ ok: true, mode: 'browser_tts' });
   }
 });
 

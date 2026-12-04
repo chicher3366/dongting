@@ -155,9 +155,71 @@
     .link-blue { font-size: 12px; font-weight: 500; color: var(--blue); }
 
     /* 分段控制器 */
-    .seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: var(--tint); }
-    .seg-3 button { padding: 8px 6px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--sub); transition: all 0.18s ease; }
-    .seg-3 button.active { background: var(--white); color: var(--ink); font-weight: 600; box-shadow: 0 2px 8px rgba(29,29,31,0.07); }
+    .seg-3, .seg-4 { display: grid; gap: 4px; padding: 4px; border-radius: 999px; background: var(--tint); }
+    .seg-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-4 { grid-template-columns: repeat(4, 1fr); }
+    .seg-3 button, .seg-4 button { padding: 8px 4px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--sub); transition: all 0.18s ease; white-space: nowrap; }
+    .seg-3 button.active, .seg-4 button.active { background: var(--white); color: var(--ink); font-weight: 600; box-shadow: 0 2px 8px rgba(29,29,31,0.07); }
+
+    /* 快速需求胶囊 & 歌曲操作行 */
+    .quick-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .q-pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; background: var(--tint); color: var(--sub); transition: all 0.15s ease; }
+    .q-pill:active { background: var(--tint-hover); color: var(--ink); }
+    .q-pill.blue { background: #EEF6FF; color: var(--blue); }
+
+    .player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--tint);
+      flex-wrap: wrap;
+    }
+    .player-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .p-pill { padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 500; background: rgba(255,255,255,0.7); color: var(--sub); transition: all 0.15s ease; }
+    .p-pill.active { background: var(--dark); color: #fff; font-weight: 600; }
+
+    .track-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .act-play {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #EEF6FF;
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .act-play:active { background: #DCEEFF; }
+    .act-sub {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--tint);
+      color: var(--ink);
+    }
+    .act-sub:active { background: var(--tint-hover); }
+
+    /* 单曲赏析弹窗内部卡片 */
+    .song-sec {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--canvas);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .song-sec-h { font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+    .song-sec-p { font-size: 13px; color: var(--sub); line-height: 1.72; }
+    .inst-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border-radius: 12px; background: var(--white); border: 1px solid var(--line); font-size: 12px; }
+    .inst-name { font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .hl-row { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--ink); line-height: 1.65; }
+    .hl-num { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; background: var(--dark); color: #fff; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; margin-top: 2px; }
 
     /* 上传区 */
     .drop-zone { display: block; padding: 30px 16px; border-radius: 18px; background: var(--tint); text-align: center; cursor: pointer; }
@@ -361,16 +423,17 @@
           <p class="hero-p">上传歌单文件、音乐截屏或选择偏好的风格与地区。一键解析你的频率、律动与情绪光谱。</p>
         </div>
 
-        <!-- 卡片 1：导入音乐线索 -->
+        <!-- 卡片 1：导入音乐线索 / 说需求 / 赏单曲 -->
         <div class="card-white">
           <div class="row-between">
-            <span class="card-h">导入音乐线索</span>
-            <span class="meta">支持组合输入</span>
+            <span class="card-h" id="card1Title">导入音乐线索</span>
+            <span class="meta" id="card1Meta">支持组合输入</span>
           </div>
-          <div class="seg-3">
-            <button id="mFileBtn" class="active" onclick="switchInputMode('file')">上传文件</button>
-            <button id="mShotBtn" onclick="switchInputMode('shot')">上传截屏</button>
-            <button id="mTextBtn" onclick="switchInputMode('text')">文本输入</button>
+          <div class="seg-4">
+            <button id="mFileBtn" class="active" onclick="switchInputMode('file')">传文件</button>
+            <button id="mShotBtn" onclick="switchInputMode('shot')">传截屏</button>
+            <button id="mTextBtn" onclick="switchInputMode('text')">需求/歌单</button>
+            <button id="mSongBtn" onclick="switchInputMode('song')">单曲赏析</button>
           </div>
 
           <div id="mFile" style="display:flex;flex-direction:column;gap:10px;">
@@ -392,11 +455,28 @@
             </div>
           </div>
 
-          <div id="mText" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-            <textarea id="txtIn" rows="3" oninput="refreshClueStrip()" placeholder="每行一首歌或粘贴歌单文本，例如：&#10;My Jinji - 落日飞车&#10;Plastic Love - 竹内まりや"></textarea>
-            <div class="row-between">
-              <button class="link-blue" onclick="fillSampleTxt()">填入示例曲目 ›</button>
+          <div id="mText" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <textarea id="txtIn" rows="3" oninput="refreshClueStrip()" placeholder="输入此刻心情/听歌需求，或粘贴歌单曲目：&#10;例如：我现在很高兴，想听一些欢快愉悦的歌&#10;或每行贴一首歌：My Jinji - 落日飞车"></textarea>
+            <div class="row-between" style="flex-wrap:wrap;gap:6px;">
+              <div class="quick-pills">
+                <button class="q-pill blue" onclick="fillMoodDemand('我现在很高兴，想听一些欢快愉悦、节奏轻快阳光的歌')">开心欢快</button>
+                <button class="q-pill" onclick="fillMoodDemand('有点累，想听温柔安静、能治愈放松的音乐')">治愈放松</button>
+                <button class="q-pill" onclick="fillSampleTxt()">示例歌单</button>
+              </div>
               <button class="meta" onclick="clearTxt()">清空</button>
+            </div>
+          </div>
+
+          <div id="mSong" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <input id="songIn" type="text" class="input" placeholder="输入想深度分析的歌名（建议附歌手），如：红豆 - 方大同" />
+            <input id="songFocusIn" type="text" class="input" placeholder="想重点了解什么？（可选，如：创作背景 / 编曲乐器）" />
+            <div class="row-between" style="flex-wrap:wrap;gap:6px;">
+              <div class="quick-pills">
+                <button class="q-pill blue" onclick="fillSampleSong('红豆 - 方大同')">红豆 · 方大同</button>
+                <button class="q-pill" onclick="fillSampleSong('夜曲 - 周杰伦')">夜曲 · 周杰伦</button>
+                <button class="q-pill" onclick="fillSampleSong('My Jinji - 落日飞车')">My Jinji</button>
+              </div>
+              <button class="meta" onclick="clearSongIn()">清空</button>
             </div>
           </div>
 
@@ -404,7 +484,7 @@
         </div>
 
         <!-- 卡片 2：自主定义品味（默认整体折叠，一屏直达一键分析） -->
-        <div class="card-white taste-card">
+        <div id="tasteCardWrap" class="card-white taste-card">
           <button class="taste-head-btn" onclick="toggleTasteCard()">
             <span class="card-h">自主定义品味</span>
             <span class="acc-right">
@@ -453,10 +533,10 @@
           </div>
         </div>
 
-        <!-- 一键分析主按钮 -->
+        <!-- 一键分析 / 单曲深度赏析主按钮 -->
         <div class="cta-block">
-          <button id="analyzeBtn" class="btn-blue" onclick="runAnalyze()">一键分析</button>
-          <div class="footnote">深度解析音乐频率、情绪与风格数据 · 免费查看</div>
+          <button id="analyzeBtn" class="btn-blue" onclick="handlePrimaryAction()">一键分析</button>
+          <div id="ctaFootnote" class="footnote">深度解析音乐频率、情绪与风格数据 · 免费查看</div>
         </div>
 
         <!-- ==================== 专业音乐声学报告 ==================== -->
@@ -552,20 +632,24 @@
             </div>
             <div id="plSnap" class="chips"></div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <button onclick="curateNow()" style="height:44px;border-radius:999px;background:rgba(255,255,255,0.14);color:#fff;font-size:13px;font-weight:600;">重新优化选曲</button>
-              <button onclick="openExport()" class="btn-blue" style="height:44px;font-size:13px;">一键导出歌单</button>
+              <button onclick="playFirstTrack()" class="btn-blue" style="height:44px;font-size:13px;">▶ 直接去 App 听歌</button>
+              <button onclick="openExport()" style="height:44px;border-radius:999px;background:rgba(255,255,255,0.14);color:#fff;font-size:13px;font-weight:600;">一键导出整份歌单</button>
             </div>
           </div>
 
           <div class="card-white">
-            <div class="row-between" style="padding-bottom:10px;border-bottom:1px solid var(--line);">
+            <div class="row-between" style="padding-bottom:8px;border-bottom:1px solid var(--line);">
               <span class="card-h">精选曲目（<span id="plCount">0</span> 首）</span>
-              <span class="meta">轻点单曲可复制</span>
+              <button class="link-blue" onclick="curateNow()">换一批选曲 ›</button>
+            </div>
+            <div class="player-bar">
+              <span style="font-size:11px;font-weight:600;color:var(--sub);">直达收听 App</span>
+              <div id="directPlayerPills" class="player-pills"></div>
             </div>
             <div id="plList"></div>
             <div style="padding-top:10px;">
               <button class="btn-blue" onclick="openExport()">一键导出到音乐软件</button>
-              <div class="footnote">支持网易云音乐 · Apple Music · QQ音乐 · Spotify 等标准格式</div>
+              <div class="footnote">点每首歌的「▶ 直接去听」免导入直达播放，或整份一键导出</div>
             </div>
           </div>
         </div>
@@ -596,6 +680,79 @@
       <img src="/assets/logo-mark.png" class="loading-logo" alt="懂听" />
       <strong style="font-size:15px;letter-spacing:0.04em;">懂听 · 我懂！你听...</strong>
       <div id="loadTxt" style="font-size:12px;color:var(--sub);margin-top:8px;">正在深度解析你的音乐基因...</div>
+    </div>
+  </div>
+
+  <!-- 单曲深度赏析底部抽屉 -->
+  <div id="songMask" class="modal-mask hidden" onclick="closeSongModal()">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="row-between" style="align-items:flex-start;">
+        <div>
+          <span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--blue);text-transform:uppercase;">SINGLE TRACK INSIGHT</span>
+          <h2 id="saTitle" style="font-size:21px;font-weight:700;letter-spacing:-0.02em;margin-top:4px;"></h2>
+          <div id="saMeta" style="font-size:12px;color:var(--sub);margin-top:3px;"></div>
+        </div>
+        <button style="width:32px;height:32px;flex-shrink:0;border-radius:50%;background:var(--tint);color:var(--sub);font-size:18px;" onclick="closeSongModal()">×</button>
+      </div>
+
+      <!-- 顶部深炭黑总览卡 -->
+      <div class="card-dark" style="padding:18px 16px;gap:14px;">
+        <p id="saEssence" style="font-size:14px;color:#F5F5F7;line-height:1.65;font-weight:500;"></p>
+        <div class="stat-grid" style="padding-top:12px;">
+          <div class="stat-box"><div style="font-size:11px;color:#86868B;">节奏速度</div><strong id="saBpm" style="display:block;margin-top:3px;font-size:13px;"></strong></div>
+          <div class="stat-box"><div style="font-size:11px;color:#86868B;">拍号与律动</div><strong id="saTimeSig" style="display:block;margin-top:3px;font-size:13px;"></strong></div>
+          <div class="stat-box"><div style="font-size:11px;color:#86868B;">调性色彩</div><strong id="saKey" style="display:block;margin-top:3px;font-size:13px;"></strong></div>
+          <div class="stat-box"><div style="font-size:11px;color:#86868B;">节奏协调度</div><strong id="saRhythmScore" style="display:block;margin-top:3px;font-size:13px;color:#30D158;"></strong></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="saPlayBtn" class="btn-blue" style="height:42px;font-size:13px;" onclick="playAnalyzedSong()">▶ 直接去音乐 App 收听</button>
+        </div>
+      </div>
+
+      <!-- 1. 创作背景 & 创作人深度背景 -->
+      <div class="song-sec">
+        <div class="song-sec-h">01 · 歌曲创作背景</div>
+        <p id="saBg" class="song-sec-p"></p>
+        <div style="height:1px;background:var(--line);margin:4px 0;"></div>
+        <div class="song-sec-h">02 · 创作人当时的深度背景</div>
+        <p id="saCreator" class="song-sec-p"></p>
+      </div>
+
+      <!-- 2. 故事与情绪内核 + 适合心情 -->
+      <div class="song-sec">
+        <div class="song-sec-h">03 · 讲述的故事与情绪内核</div>
+        <p id="saStory" class="song-sec-p"></p>
+        <div id="saMoods" class="chips" style="margin-top:4px;"></div>
+        <div id="saSceneTip" style="font-size:12px;color:var(--blue);background:#EEF6FF;padding:9px 12px;border-radius:12px;line-height:1.55;"></div>
+      </div>
+
+      <!-- 3. 旋律分析 & 节拍节奏搭配协调度 -->
+      <div class="song-sec">
+        <div class="song-sec-h">04 · 旋律走向与结构分析</div>
+        <p id="saMelody" class="song-sec-p"></p>
+        <div style="height:1px;background:var(--line);margin:4px 0;"></div>
+        <div class="row-between">
+          <div class="song-sec-h">05 · 节拍节奏搭配协调度</div>
+          <strong id="saRhythmBadge" style="font-size:12px;color:var(--blue);"></strong>
+        </div>
+        <div class="bar-track" style="margin-top:0;"><div id="saRhythmBar" class="bar-fill" style="width:92%;background:var(--blue);"></div></div>
+        <p id="saRhythm" class="song-sec-p"></p>
+      </div>
+
+      <!-- 4. 用到的乐器 & 乐器演奏亮点 -->
+      <div class="song-sec">
+        <div class="song-sec-h">06 · 用到的乐器与配器角色</div>
+        <div id="saInstruments" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div style="height:1px;background:var(--line);margin:4px 0;"></div>
+        <div class="song-sec-h">07 · 乐器演奏与编曲亮点</div>
+        <p id="saInstHl" class="song-sec-p"></p>
+      </div>
+
+      <!-- 5. 整首歌的核心亮点总结 -->
+      <div class="song-sec">
+        <div class="song-sec-h">08 · 歌曲核心亮点分析</div>
+        <div id="saHighlights" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
     </div>
   </div>
 
@@ -672,17 +829,27 @@
       file: null,
       shots: [], // { name, previewUrl, base64, mimeType }
       styles: new Set(), types: new Set(), regions: new Set(), moods: new Set(),
+      inputMode: 'file',
       tasteOpen: false,
       openAcc: '',
       analysis: null,
+      songAnalysis: null,
       count: 15,
       playlist: null,
       platform: 'netease',
+      listenApp: localStorage.getItem('dt_listen_app') || 'netease',
       orders: JSON.parse(localStorage.getItem('dt_h5_exports') || '[]'),
       activeOrder: null,
       activeFmt: 'txt',
       serverInfo: null
     };
+
+    const DIRECT_PLAYERS = [
+      { id: 'netease', name: '网易云音乐', short: '网易云' },
+      { id: 'qqmusic', name: 'QQ音乐', short: 'QQ音乐' },
+      { id: 'apple', name: 'Apple Music', short: 'Apple Music' },
+      { id: 'spotify', name: 'Spotify', short: 'Spotify' }
+    ];
 
     const $ = id => document.getElementById(id);
     function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => t.classList.add('hidden'), 2400); }
@@ -727,12 +894,120 @@
     }
 
     function switchInputMode(m) {
+      S.inputMode = m;
       $('mFile').classList.toggle('hidden', m !== 'file');
       $('mShot').classList.toggle('hidden', m !== 'shot');
       $('mText').classList.toggle('hidden', m !== 'text');
+      $('mSong').classList.toggle('hidden', m !== 'song');
       $('mFileBtn').classList.toggle('active', m === 'file');
       $('mShotBtn').classList.toggle('active', m === 'shot');
       $('mTextBtn').classList.toggle('active', m === 'text');
+      $('mSongBtn').classList.toggle('active', m === 'song');
+
+      const isSong = m === 'song';
+      $('card1Title').textContent = isSong ? '单首歌曲深度赏析' : (m === 'text' ? '说听歌需求或贴歌单' : '导入音乐线索');
+      $('card1Meta').textContent = isSong ? '背景 · 旋律 · 节奏 · 乐器 · 亮点' : (m === 'text' ? '支持自然语言描述心情' : '支持组合输入');
+      $('tasteCardWrap').classList.toggle('hidden', isSong);
+      $('analyzeBtn').textContent = isSong ? '深度赏析这首歌' : '一键分析';
+      $('ctaFootnote').textContent = isSong
+        ? '全维度解析创作背景、旋律节奏协调度、编曲乐器与歌曲亮点'
+        : '深度解析音乐频率、情绪与风格数据 · 免费查看';
+    }
+
+    function fillMoodDemand(text) {
+      $('txtIn').value = text;
+      refreshClueStrip();
+      toast('已填入听歌需求，点一键分析即可生成专属歌单');
+    }
+
+    function fillSampleSong(q) {
+      $('songIn').value = q;
+    }
+
+    function clearSongIn() {
+      $('songIn').value = '';
+      $('songFocusIn').value = '';
+    }
+
+    function handlePrimaryAction() {
+      if (S.inputMode === 'song') {
+        const q = $('songIn').value.trim();
+        const extra = $('songFocusIn').value.trim();
+        if (!q) return toast('请先输入想分析的歌名（建议附带歌手）');
+        return runSongAnalysis({ songQuery: q, extraContext: extra });
+      }
+      return runAnalyze();
+    }
+
+    async function runSongAnalysis({ songQuery = '', title = '', artist = '', extraContext = '' }) {
+      const display = songQuery || `${title}${artist ? ` - ${artist}` : ''}`;
+      $('loadMask').classList.remove('hidden');
+      $('loadTxt').textContent = `正在深度赏析《${title || display}》的创作背景与编曲亮点...`;
+      $('analyzeBtn').disabled = true;
+      try {
+        const res = await apiFetch('/api/playlist/analyze-song', 'POST', {
+          songQuery,
+          title,
+          artist,
+          extraContext
+        });
+        S.songAnalysis = res.songAnalysis;
+        renderSongModal(res.songAnalysis);
+        toast('单曲深度赏析完成');
+      } catch (err) {
+        toast('赏析失败：' + err.message);
+      } finally {
+        $('loadMask').classList.add('hidden');
+        $('analyzeBtn').disabled = false;
+      }
+    }
+
+    function renderSongModal(sa) {
+      if (!sa) return;
+      $('saTitle').textContent = sa.songTitle || '单曲赏析';
+      $('saMeta').textContent = [sa.artist, sa.album, sa.releaseYear, sa.genre].filter(Boolean).join(' · ');
+      $('saEssence').textContent = sa.oneLineEssence || '';
+      $('saBpm').textContent = sa.bpm || '适中律动';
+      $('saTimeSig').textContent = sa.timeSignature || '4/4 拍';
+      $('saKey').textContent = sa.musicalKey || '自然调性';
+      const score = Number(sa.rhythmScore || 92);
+      $('saRhythmScore').textContent = `${score} / 100`;
+      $('saRhythmBadge').textContent = `协调度 ${score} 分`;
+      $('saRhythmBar').style.width = `${Math.min(100, Math.max(40, score))}%`;
+
+      $('saBg').textContent = sa.creationBackground || '暂无背景信息';
+      $('saCreator').textContent = sa.creatorDeepContext || '暂无创作人深度背景';
+      $('saStory').textContent = sa.storyAndEmotion || '暂无故事解读';
+      $('saMoods').innerHTML = (sa.suitableMoods || []).map(m => `<span class="chip">${m}</span>`).join('');
+      $('saSceneTip').textContent = sa.listeningSceneTip ? `聆听建议：${sa.listeningSceneTip}` : '';
+      $('saSceneTip').classList.toggle('hidden', !sa.listeningSceneTip);
+
+      $('saMelody').textContent = sa.melodyAnalysis || '';
+      $('saRhythm').textContent = sa.rhythmHarmony || '';
+
+      const insts = Array.isArray(sa.instruments) ? sa.instruments : [];
+      $('saInstruments').innerHTML = insts.map(item => {
+        const name = typeof item === 'string' ? item : (item.name || '');
+        const role = typeof item === 'string' ? '' : (item.role || '');
+        return `<div class="inst-row"><span class="inst-name">${name}</span><span style="color:var(--sub);line-height:1.5;">${role}</span></div>`;
+      }).join('') || '<div class="meta">以主旋律与原声编曲为主</div>';
+      $('saInstHl').textContent = sa.instrumentHighlights || '';
+
+      const hls = Array.isArray(sa.songHighlights) ? sa.songHighlights : [];
+      $('saHighlights').innerHTML = hls.map((h, i) => `
+        <div class="hl-row"><span class="hl-num">${i + 1}</span><span>${h}</span></div>
+      `).join('');
+
+      const curApp = DIRECT_PLAYERS.find(p => p.id === S.listenApp) || DIRECT_PLAYERS[0];
+      $('saPlayBtn').textContent = `▶ 直接去 ${curApp.short} 收听这首歌`;
+      $('songMask').classList.remove('hidden');
+    }
+
+    function closeSongModal() { $('songMask').classList.add('hidden'); }
+
+    function playAnalyzedSong() {
+      if (!S.songAnalysis) return;
+      playSongInApp(S.songAnalysis.songTitle || '', S.songAnalysis.artist || '');
     }
 
     function parsePlaylistText(name, raw) {
@@ -892,7 +1167,8 @@
       const arr = [];
       if (S.file) arr.push(`歌单文件 · ${S.file.count} 首`);
       if (S.shots.length) arr.push(`截屏 · ${S.shots.length} 张`);
-      if ($('txtIn').value.trim()) arr.push('文本曲目');
+      const txtVal = $('txtIn').value.trim();
+      if (txtVal) arr.push(/[我想很想现在想要高兴开心快乐愉悦欢快治愈放松]/u.test(txtVal) ? '听歌需求' : '文本曲目');
       const tc = S.styles.size + S.types.size + S.regions.size + S.moods.size;
       if (tc) arr.push(`特征 · ${tc} 项`);
       $('clueStrip').innerHTML = arr.map(x => `<span class="chip">${x}</span>`).join('');
@@ -1020,28 +1296,116 @@
       }
     }
 
+    function renderDirectPlayers() {
+      const box = $('directPlayerPills');
+      if (!box) return;
+      box.innerHTML = DIRECT_PLAYERS.map(p => `
+        <button class="p-pill ${S.listenApp === p.id ? 'active' : ''}" onclick="pickListenApp('${p.id}')">${p.short}</button>
+      `).join('');
+    }
+
+    function pickListenApp(id) {
+      S.listenApp = id;
+      localStorage.setItem('dt_listen_app', id);
+      renderDirectPlayers();
+      if (S.playlist) renderPlaylist(S.playlist);
+      const cur = DIRECT_PLAYERS.find(p => p.id === id);
+      toast(`已切换直达收听软件：${cur ? cur.name : id}`);
+    }
+
+    async function playSongInApp(title, artist) {
+      const q = `${title || ''} ${artist || ''}`.trim();
+      const copyLine = artist ? `${title} - ${artist}` : title;
+      if (!q) return;
+      await copyTextReliable(copyLine);
+
+      const appId = S.listenApp || 'netease';
+      const encoded = encodeURIComponent(q);
+      const cur = DIRECT_PLAYERS.find(p => p.id === appId) || DIRECT_PLAYERS[0];
+
+      if (isWechatBrowser()) {
+        toast(`已复制「${copyLine}」，微信内限制直跳，请点右上角用浏览器打开或切到${cur.short}搜索`);
+        return;
+      }
+
+      if (appId === 'apple') {
+        const url = `https://music.apple.com/cn/search?term=${encoded}`;
+        toast(`正在拉起 Apple Music 搜索《${title}》...`);
+        window.open(url, '_blank') || (location.href = url);
+        return;
+      }
+      if (appId === 'spotify') {
+        const url = `https://open.spotify.com/search/${encoded}`;
+        toast(`正在拉起 Spotify 搜索《${title}》...`);
+        window.open(url, '_blank') || (location.href = url);
+        return;
+      }
+      if (appId === 'qqmusic') {
+        const webUrl = `https://y.qq.com/n/ryqq/search?w=${encoded}&t=song`;
+        const schemeUrl = `qqmusic://qq.com/ui/openUrl?p=${encodeURIComponent(JSON.stringify({ url: webUrl }))}`;
+        toast(`正在调用 QQ音乐 收听《${title}》...`);
+        const hiddenBefore = document.hidden;
+        location.href = schemeUrl;
+        setTimeout(() => {
+          if (!document.hidden && !hiddenBefore) {
+            window.open(webUrl, '_blank') || (location.href = webUrl);
+          }
+        }, 1400);
+        return;
+      }
+
+      // 默认：网易云音乐直达搜索页
+      const neteaseScheme = `orpheus://search?keyword=${encoded}`;
+      const neteaseWeb = `https://music.163.com/#/search/m/?s=${encoded}&type=1`;
+      toast(`正在调用网易云音乐收听《${title}》...`);
+      const hiddenBefore = document.hidden;
+      location.href = neteaseScheme;
+      setTimeout(() => {
+        if (!document.hidden && !hiddenBefore) {
+          window.open(neteaseWeb, '_blank') || (location.href = neteaseWeb);
+        }
+      }, 1400);
+    }
+
+    function playFirstTrack() {
+      const tracks = S.playlist?.tracks || [];
+      if (!tracks.length) return toast('请先生成歌单');
+      playSongInApp(tracks[0].title, tracks[0].artist);
+    }
+
     function renderPlaylist(pl) {
       $('plTitle').textContent = pl.playlistTitle || '';
       $('plSub').textContent = pl.playlistSubtitle || '';
+      renderDirectPlayers();
       const tracks = pl.tracks || [];
+      const curApp = DIRECT_PLAYERS.find(p => p.id === S.listenApp) || DIRECT_PLAYERS[0];
       $('plCount').textContent = tracks.length;
-      $('plList').innerHTML = tracks.map((t, i) => `
-        <div class="track-item" onclick="copyOne('${(t.title + ' - ' + t.artist).replace(/'/g, "\\'")}')">
+      $('plList').innerHTML = tracks.map((t, i) => {
+        const safeTitle = String(t.title || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeArtist = String(t.artist || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `
+        <div class="track-item" style="cursor:default;">
           <div style="display:flex;gap:14px;">
             <span style="width:20px;font-size:12px;font-weight:600;color:var(--muted);padding-top:2px;">${String(i + 1).padStart(2, '0')}</span>
             <div style="flex:1;min-width:0;">
               <div class="row-between"><strong style="font-size:15px;">${t.title}</strong><span style="font-size:12px;font-weight:600;color:var(--blue);">${t.matchScore}%</span></div>
-              <div style="font-size:12px;color:var(--sub);margin-top:3px;">${t.artist} · ${t.album}</div>
+              <div style="font-size:12px;color:var(--sub);margin-top:3px;">${t.artist}${t.album ? ' · ' + t.album : ''}</div>
               <div class="chips" style="margin-top:8px;">
-                <span class="track-pill">${t.genre || ''}</span>
+                ${t.genre ? `<span class="track-pill">${t.genre}</span>` : ''}
                 ${t.bpm ? `<span class="track-pill">${t.bpm} BPM</span>` : ''}
                 ${t.freq ? `<span class="track-pill">${t.freq}</span>` : ''}
               </div>
               <div style="font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6;">${t.reason || ''}</div>
+              <div class="track-actions">
+                <button class="act-play" onclick="playSongInApp('${safeTitle}','${safeArtist}')">▶ 去${curApp.short}听</button>
+                <button class="act-sub" onclick="runSongAnalysis({title:'${safeTitle}',artist:'${safeArtist}'})">深度赏析</button>
+                <button class="act-sub" style="color:var(--sub);" onclick="copyOne('${safeTitle} - ${safeArtist}')">复制</button>
+              </div>
             </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function copyOne(txt) {
@@ -1277,6 +1641,7 @@
 
     renderChips();
     renderShots();
+    renderDirectPlayers();
     checkServerHealth();
     $('ordCnt').textContent = S.orders.length;
 

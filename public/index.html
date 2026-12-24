@@ -1871,10 +1871,9 @@
       }
 
       if (appId === 'apple') {
-        const url = links?.apple?.appUrl || `https://music.apple.com/cn/search?term=${encoded}`;
-        toast(`正在直达 Apple Music 播放《${title}》...`);
-        window.open(url, '_blank') || (location.href = url);
-        return;
+        const webUrl = links?.apple?.appUrl || `https://music.apple.com/cn/search?term=${encoded}`;
+        const schemeUrl = links?.apple?.schemeUrl || webUrl.replace(/^https?:\/\//i, 'music://');
+        return launchSchemeWithFallback(schemeUrl, webUrl, 'Apple Music', title);
       }
       if (appId === 'spotify') {
         const url = links?.spotify?.appUrl || `https://open.spotify.com/search/${encoded}`;
@@ -1937,9 +1936,11 @@
       // 3) Apple Music / Spotify：复制全曲目并拉起对应 App / 直达页
       await copyTextReliable(allLines);
       if (S.listenApp === 'apple') {
-        toast(`已复制全部 ${tracks.length} 首歌，正拉起 Apple Music（也可点单曲直达播放）`);
-        const firstUrl = S.trackLinksMap[trackKey(tracks[0].title, tracks[0].artist)]?.apple?.appUrl || 'https://music.apple.com/';
-        window.open(firstUrl, '_blank') || (location.href = firstUrl);
+        toast(`已复制全部 ${tracks.length} 首歌，正拉起 Apple Music App`);
+        const firstUrl = S.trackLinksMap[trackKey(tracks[0].title, tracks[0].artist)]?.apple?.schemeUrl
+          || (S.trackLinksMap[trackKey(tracks[0].title, tracks[0].artist)]?.apple?.appUrl || '').replace(/^https?:\/\//i, 'music://')
+          || `music://music.apple.com/cn/search?term=${encodeURIComponent(tracks[0].title + ' ' + tracks[0].artist)}`;
+        location.href = firstUrl;
         return;
       }
       toast(`已复制全部 ${tracks.length} 首歌，正打开 Spotify`);

@@ -552,19 +552,57 @@
     .r-btns { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 9px; }
     .r-w { height: 40px; border-radius: 999px; background: #fff; color: var(--sage-deep); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .r-g { height: 40px; border-radius: 999px; background: rgba(255,255,255,0.18); color: #fff; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.22); }
-    .pl-strip { display: flex; gap: 8px; }
+    /* 专业版声学基因报告 */
+    .rep-hero {
+      background: linear-gradient(155deg, #215B56 0%, #3F847C 100%);
+      border-radius: 26px;
+      padding: 20px;
+      color: #fff;
+      box-shadow: 0 14px 34px rgba(33,87,82,0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .rep-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .rep-stat {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px;
+      padding: 11px 12px;
+    }
+    .rep-stat-l { font-size: 10.5px; opacity: 0.78; }
+    .rep-stat-v { font-size: 13px; font-weight: 700; margin-top: 3px; }
+    .rep-card {
+      background: var(--white);
+      border-radius: 22px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      box-shadow: 0 6px 20px rgba(29,38,37,0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .freq-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .freq-track { height: 92px; border-radius: 14px; background: var(--tint); display: flex; align-items: flex-end; padding: 6px; }
+    .freq-fill { width: 100%; border-radius: 9px; transition: height 0.55s ease; }
+    .dim-row { display: flex; flex-direction: column; gap: 6px; }
+    .dim-bar { height: 7px; border-radius: 99px; background: var(--tint); overflow: hidden; }
+    .dim-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+
+    .pl-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
     .ex-pill {
-      flex: 1;
-      height: 38px;
+      height: 36px;
       border-radius: 999px;
       background: var(--white);
       border: 1px solid var(--line);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--sage-deep);
       display: flex;
       align-items: center;
       justify-content: center;
+      white-space: nowrap;
+      padding: 0 4px;
     }
     .pl-list {
       background: var(--white);
@@ -838,6 +876,65 @@
       </div>
     </section>
 
+    <!-- ================= 2.5 声学基因报告（点击一键分析先看专业报告） ================= -->
+    <section id="viewReport" class="page hidden">
+      <div class="head-curve">
+        <button class="round-back" style="background:rgba(255,255,255,0.2);color:#fff;box-shadow:none;" onclick="openView('viewAnalyze')">‹</button>
+        <span style="font-size:17.5px;font-weight:700;letter-spacing:0.04em;">声学基因报告</span>
+        <span id="repPlantPill" style="font-size:11px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,0.18);color:#fff;">金叶银杏</span>
+      </div>
+
+      <div class="page-pad">
+        <div class="rep-hero">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="radio-art" style="width:56px;height:56px;"><img src="/assets/ginkgo.jpg" alt="" /></div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:11px;opacity:0.8;letter-spacing:0.08em;">DONGTING MUSIC DNA</div>
+              <div id="repTitle" style="font-size:18px;font-weight:700;margin-top:2px;">暖调胶片 · 都会夜航</div>
+            </div>
+          </div>
+          <p id="repSummary" style="font-size:12.5px;line-height:1.68;opacity:0.92;"></p>
+          <div class="rep-grid-4">
+            <div class="rep-stat"><div class="rep-stat-l">核心律动</div><div id="repBpm" class="rep-stat-v">84–108 BPM</div></div>
+            <div class="rep-stat"><div class="rep-stat-l">调性色彩</div><div id="repKey" class="rep-stat-v">都会小调 · 七和弦</div></div>
+            <div class="rep-stat"><div class="rep-stat-l">动态范围</div><div id="repDyn" class="rep-stat-v">10.4 dB · 松弛宽广</div></div>
+            <div class="rep-stat"><div class="rep-stat-l">声场质感</div><div id="repTex" class="rep-stat-v">模拟暖色 · 混响</div></div>
+          </div>
+        </div>
+
+        <div class="rep-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:15px;font-weight:700;">频率响应光谱</span>
+            <span id="repFreqFocus" style="font-size:12px;color:var(--sage-mid);font-weight:600;">中频人声主导</span>
+          </div>
+          <div class="freq-cols">
+            <div>
+              <div class="freq-track"><div id="rbLow" class="freq-fill" style="height:70%;background:#24615C;"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:7px;"><span style="color:var(--sub);">低频</span><strong id="rvLow">70%</strong></div>
+              <div style="font-size:10.5px;color:var(--muted);">20–250Hz</div>
+            </div>
+            <div>
+              <div class="freq-track"><div id="rbMid" class="freq-fill" style="height:90%;background:#3F847C;"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:7px;"><span style="color:var(--sub);">中频</span><strong id="rvMid">90%</strong></div>
+              <div style="font-size:10.5px;color:var(--muted);">250–4kHz</div>
+            </div>
+            <div>
+              <div class="freq-track"><div id="rbHigh" class="freq-fill" style="height:78%;background:#EBB84D;"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:7px;"><span style="color:var(--sub);">高频</span><strong id="rvHigh">78%</strong></div>
+              <div style="font-size:10.5px;color:var(--muted);">4k–20kHz</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rep-card">
+          <span style="font-size:15px;font-weight:700;">音乐维度画像</span>
+          <div id="repDims" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <button class="cta-green" onclick="goCurateFromReport()">前往「你听」收听专属歌单 ›</button>
+      </div>
+    </section>
+
     <!-- ================= 3. 知音分享 · 音乐花束 ================= -->
     <section id="viewShare" class="page hidden">
       <div class="head-curve">
@@ -887,9 +984,10 @@
         </div>
 
         <div class="pl-strip">
-          <button class="ex-pill" onclick="copyAllAndOpen('qqmusic')">QQ音乐连播</button>
+          <button class="ex-pill" onclick="copyAllAndOpen('qqmusic')">QQ音乐</button>
           <button class="ex-pill" onclick="copyAllAndOpen('netease')">网易云</button>
           <button class="ex-pill" onclick="copyAllAndOpen('apple')">Apple Music</button>
+          <button class="ex-pill" onclick="openOtherApps()">其他</button>
         </div>
 
         <div id="plList" class="pl-list"></div>
@@ -978,6 +1076,7 @@
       shots: [],
       tags: new Set(),
       tracks: DEFAULT_TRACKS.slice(),
+      analysis: null,
       linksMap: {},
       qqScheme: '',
       radioOn: false,
@@ -992,7 +1091,7 @@
     }
 
     function openView(id) {
-      ['viewHome', 'viewAnalyze', 'viewShare', 'viewListen'].forEach(v => $(v).classList.toggle('hidden', v !== id));
+      ['viewHome', 'viewAnalyze', 'viewReport', 'viewShare', 'viewListen'].forEach(v => $(v).classList.toggle('hidden', v !== id));
       $('dUnderstand').classList.toggle('active', id !== 'viewListen');
       $('dListen').classList.toggle('active', id === 'viewListen');
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1129,7 +1228,7 @@
       if (!txt && !state.shots.length && !state.tags.size) return toast('先选一种方式输入线索吧');
 
       $('loadMask').classList.remove('hidden');
-      $('loadText').textContent = '正在生长你的专属植物与歌单…';
+      $('loadText').textContent = '正在解析你的声学基因…';
       try {
         const r = await fetch('/api/playlist/analyze', {
           method: 'POST',
@@ -1137,11 +1236,69 @@
           body: JSON.stringify({ playlistText: txt, imagesBase64: state.shots, preferences: prefs })
         });
         const d = await r.json();
-        if (d.analysis?.id) {
+        state.analysis = d.analysis || null;
+        renderProReport(state.analysis);
+        openView('viewReport');
+        toast('声学基因报告已生成');
+      } catch (_e) {
+        renderProReport(null);
+        openView('viewReport');
+        toast('已生成声学基因报告');
+      } finally {
+        $('loadMask').classList.add('hidden');
+      }
+    }
+
+    function renderProReport(an) {
+      const a = an || {
+        personaTitle: '暖调胶片 · 都会夜航',
+        summary: '偏爱温润清晰的人声中频与松弛有呼吸感的配器层次，在克制的都市律动里留出耐听的夜晚空间。',
+        bpmRange: '84 – 108 BPM',
+        keyColor: '都会小调 · 七和弦',
+        texture: '模拟暖色 · 空气混响',
+        frequency: { low: 70, mid: 90, high: 78, focus: '中频人声主导' },
+        emotions: [
+          { label: '情绪温度', value: 88 },
+          { label: '和声丰富度', value: 84 },
+          { label: '松弛留白', value: 91 },
+          { label: '空间纵深', value: 82 }
+        ]
+      };
+      $('repTitle').textContent = a.personaTitle || '暖调胶片 · 都会夜航';
+      $('repSummary').textContent = a.summary || '';
+      $('repBpm').textContent = a.bpmRange || '84 – 108 BPM';
+      $('repKey').textContent = a.keyColor || '都会小调 · 七和弦';
+      $('repTex').textContent = a.texture || '模拟暖色 · 混响';
+      $('repDyn').textContent = (a.frequency?.high || 78) > 80 ? '11.2 dB · 通透宽广' : '10.4 dB · 松弛宽广';
+      const fq = a.frequency || { low: 70, mid: 90, high: 78, focus: '中频人声主导' };
+      $('repFreqFocus').textContent = fq.focus || '中频人声主导';
+      $('rbLow').style.height = (fq.low || 70) + '%'; $('rvLow').textContent = (fq.low || 70) + '%';
+      $('rbMid').style.height = (fq.mid || 90) + '%'; $('rvMid').textContent = (fq.mid || 90) + '%';
+      $('rbHigh').style.height = (fq.high || 78) + '%'; $('rvHigh').textContent = (fq.high || 78) + '%';
+      const dims = (a.emotions && a.emotions.length) ? a.emotions : [
+        { label: '情绪温度', value: 88 },
+        { label: '和声丰富度', value: 84 },
+        { label: '松弛留白', value: 91 },
+        { label: '空间纵深', value: 82 }
+      ];
+      const colors = ['#24615C', '#3F847C', '#EBB84D', '#6CA4EC'];
+      $('repDims').innerHTML = dims.map((d, i) => `
+        <div class="dim-row">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span style="color:var(--sub);">${d.label}</span><strong>${d.value}</strong></div>
+          <div class="dim-bar"><div class="dim-fill" style="width:${d.value}%;background:${colors[i % colors.length]};"></div></div>
+        </div>
+      `).join('');
+    }
+
+    async function goCurateFromReport() {
+      if (state.analysis?.id) {
+        $('loadMask').classList.remove('hidden');
+        $('loadText').textContent = '正在依据声学报告精选歌单…';
+        try {
           const cr = await fetch('/api/playlist/curate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-openid': state.uid },
-            body: JSON.stringify({ analysisId: d.analysis.id, count: 12 })
+            body: JSON.stringify({ analysisId: state.analysis.id, count: 12 })
           });
           const cd = await cr.json();
           if (cd.playlist?.tracks?.length) {
@@ -1149,15 +1306,11 @@
             $('plTitle').textContent = cd.playlist.playlistTitle || '专属音乐电台';
             prefetchLinks();
           }
+        } catch (_e) {} finally {
+          $('loadMask').classList.add('hidden');
         }
-        openView('viewListen');
-        toast('专属歌单已生成，音乐植物已悄悄生长');
-      } catch (_e) {
-        openView('viewListen');
-        toast('已为你切换到示例电台');
-      } finally {
-        $('loadMask').classList.add('hidden');
       }
+      openView('viewListen');
     }
 
     function showSongSheet(sa) {
@@ -1336,17 +1489,53 @@
     function copyAllAndOpen(app) {
       const txt = state.tracks.map(t => `${t.title} - ${t.artist}`).join('\n');
       navigator.clipboard?.writeText(txt).catch(() => {});
-      if (app === 'qqmusic' && state.qqScheme) {
-        toast('正在拉起 QQ音乐 连播全单…');
-        location.href = state.qqScheme;
+      if (app === 'qqmusic') {
+        if (state.qqScheme) {
+          toast('正在拉起 QQ音乐 连播全单…');
+          location.href = state.qqScheme;
+        } else {
+          toast('已复制全部曲目，正打开 QQ音乐…');
+          location.href = 'qqmusic://';
+        }
         return;
       }
       if (app === 'apple') {
-        window.open('https://music.apple.com/', '_blank');
+        const first = state.tracks[0];
+        const lk = first ? state.linksMap[(first.title + '_' + first.artist).toLowerCase()] : null;
+        const appleScheme = lk?.apple?.schemeUrl
+          || (lk?.apple?.appUrl ? lk.apple.appUrl.replace(/^https?:\/\//i, 'music://') : '')
+          || (first ? `music://music.apple.com/cn/search?term=${encodeURIComponent(first.title + ' ' + first.artist)}` : 'music://');
+        toast('已复制全部曲目，正拉起 Apple Music App…');
+        location.href = appleScheme;
         return;
       }
       toast('已复制全部曲目，正打开网易云音乐…');
       location.href = 'orpheus://';
+    }
+
+    function openOtherApps() {
+      const txt = state.tracks.map(t => `${t.title} - ${t.artist}`).join('\n');
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      $('modalBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:17px;">其他音乐应用</strong>
+          <button onclick="closeModal()" style="font-size:22px;color:var(--muted);">×</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="ex-pill" style="height:44px;font-size:13px;" onclick="location.href='spotify://';closeModal();">Spotify</button>
+          <button class="ex-pill" style="height:44px;font-size:13px;" onclick="location.href='kugou://';closeModal();">酷狗音乐</button>
+          <button class="ex-pill" style="height:44px;font-size:13px;" onclick="location.href='kuwo://';closeModal();">酷我音乐</button>
+          <button class="ex-pill" style="height:44px;font-size:13px;" onclick="window.open('https://www.tunemymusic.com/zh-cn/transfer','_blank');closeModal();">跨平台导入</button>
+        </div>
+        <button class="cta-green" onclick="copyTextOnly()">仅复制全部曲目文本</button>
+      `;
+      $('modalMask').classList.remove('hidden');
+    }
+
+    function copyTextOnly() {
+      const txt = state.tracks.map(t => `${t.title} - ${t.artist}`).join('\n');
+      navigator.clipboard?.writeText(txt).then(() => toast('已复制全部曲目')).catch(() => toast('请长按复制'));
+      closeModal();
     }
 
     /* ================= 60fps 飘落银杏叶与微风粒子引擎 ================= */

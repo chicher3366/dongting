@@ -56,6 +56,8 @@ const SONG_ANALYSIS_JSON_TEMPLATE = `{
 const ANALYSIS_JSON_TEMPLATE = `{
   "personaTitle": "听觉画像标题（10-16字）",
   "summary": "80-120字专业音乐审美分析摘要",
+  "reportNarration": "90-135字甜美温暖、像贴心音乐闺蜜一样自然朗读给用户听的口语化声学解读（例如：哈喽，刚刚帮你细细听完这份音乐基因啦……）",
+  "plantKey": "最匹配的植物编号，严格从 ginkgo / cedar / tuberose / rose / plumbago 中选一个",
   "mainStyle": "核心主导风格",
   "bpmRange": "如 84 – 108 BPM",
   "keyColor": "如 都会小调 · 爵士七和弦",
@@ -282,24 +284,42 @@ async function callOpenAICompatible({
 }
 
 /**
- * 独立视觉识歌步骤（如：智谱 glm-4v-flash 专职识别音乐软件截屏中的所有歌名、歌手、专辑）
+ * 视觉识图步骤：默认直接由 DeepSeek 视觉模型（deepseek-flash）完成音乐截屏识歌与拍照场景氛围解读，不再优先依赖智谱；
+ * 仅当主视觉接口异常且环境变量仍配置了降级视觉通道时才自动兜底。
  */
 async function extractSongsFromScreenshots(images = []) {
   if (!images.length || !config.vision.enabled) {
     return { tracks: [], visualSummary: '' };
   }
 
-  const visionPrompt = `请仔细查看用户上传的音乐软件截屏（如网易云音乐、Apple Music、QQ音乐、Spotify 歌单列表或播放界面），准确提取图中出现的所有歌曲信息。
-要求：
-1. 尽可能完整识别每一首歌的歌名（title）和歌手（artist），保留原语言（中/英/日/韩）。
-2. 用一句话概括截屏的整体氛围或歌单标题（visualSummary）。
+  const visionPrompt = `请仔细查看用户上传的图片（可能是网易云音乐、Apple Music、QQ音乐、Spotify 歌单截屏，也可能是用户拍摄的当下生活场景/心情照片）：
+1. 若图中是音乐软件歌单或播放界面，请尽可能完整准确提取所有歌名（title）和歌手（artist），保留原语言（中/英/日/韩）。
+2. 若图中是生活风景、街景、咖啡馆、室内光线或人物状态照片，则 tracks 返回空数组 []，并在 visualSummary 中细腻描绘画面光线、色彩、情绪氛围与最适配的音乐气质。
 3. 严格返回合法 JSON，不要输出任何额外解释文字：
 {
-  "visualSummary": "截屏歌单或播放画面的简短概括",
+  "visualSummary": "画面氛围或歌单截屏的细腻概括",
   "tracks": [
     { "title": "歌名", "artist": "歌手", "source": "截屏识别" }
   ]
 }`;
+
+  const runOpenAIVision = async (vCfg) => {
+    const out = await callOpenAICompatible({
+      provider: vCfg.provider,
+      baseUrl: vCfg.baseUrl,
+      apiKey: vCfg.apiKey,
+      model: vCfg.model,
+      systemPrompt: '你是精准的音乐截屏识别与画面氛围解读者，只返回严格合法的 JSON。',
+      userText: visionPrompt,
+      images,
+      temperature: 0.25,
+    });
+    return {
+      tracks: Array.isArray(out.parsed?.tracks) ? out.parsed.tracks : [],
+      visualSummary: out.parsed?.visualSummary || '',
+      route: `${vCfg.provider}:${vCfg.model}`,
+    };
+  };
 
   if (config.vision.provider === 'gemini') {
     const ai = new GoogleGenAI({ apiKey: config.vision.apiKey });
@@ -318,24 +338,19 @@ async function extractSongsFromScreenshots(images = []) {
     return {
       tracks: Array.isArray(parsed.tracks) ? parsed.tracks : [],
       visualSummary: parsed.visualSummary || '',
+      route: `gemini:${config.vision.model}`,
     };
   }
 
-  const out = await callOpenAICompatible({
-    provider: config.vision.provider,
-    baseUrl: config.vision.baseUrl,
-    apiKey: config.vision.apiKey,
-    model: config.vision.model,
-    systemPrompt: '你是精准的音乐截屏 OCR 与曲目识别专家，只返回严格合法的 JSON。',
-    userText: visionPrompt,
-    images,
-    temperature: 0.2,
-  });
-
-  return {
-    tracks: Array.isArray(out.parsed?.tracks) ? out.parsed.tracks : [],
-    visualSummary: out.parsed?.visualSummary || '',
-  };
+  try {
+    return await runOpenAIVision(config.vision);
+  } catch (primaryErr) {
+    console.warn(`[vision] 主视觉通道 (${config.vision.provider}:${config.vision.model}) 失败:`, primaryErr.message);
+    if (config.vision.fallback && config.vision.fallback.apiKey) {
+      return await runOpenAIVision(config.vision.fallback);
+    }
+    throw primaryErr;
+  }
 }
 
 function isMoodDemandSentence(text) {
@@ -385,10 +400,32 @@ function buildFallbackAnalysis({ prompt = '', playlistText = '', preferences = {
   const mid = isAcoustic || types.includes('人声主导') ? 91 : 85;
   const high = isHappyDemand ? 88 : (styles.includes('City Pop') || styles.includes('Dream Pop') ? 81 : 70);
 
+  const plantKey = isHappyDemand
+    ? 'plumbago'
+    : styles.includes('民谣 Folk') || styles.includes('后摇 Post-Rock')
+      ? 'cedar'
+      : styles.includes('R&B / Soul') || moods.includes('温柔治愈') || moods.includes('雨天治愈')
+        ? 'tuberose'
+        : styles.includes('法语') || moods.includes('慵懒午后')
+          ? 'rose'
+          : 'ginkgo';
+
+  const plantNameMap = {
+    ginkgo: '金叶银杏',
+    cedar: '翠绿雪松',
+    tuberose: '晚香玉',
+    rose: '粉白野蔷薇',
+    plumbago: '清晨蓝雪花',
+  };
+
   return {
     isDemo: true,
     provider: 'demo',
     model: 'demo-acoustic-analyzer',
+    plantKey,
+    reportNarration: isHappyDemand
+      ? `哈喽，刚刚帮你听完这份声学报告啦！你此刻的心情亮晶晶的，最契合明朗大调和 110 到 128 BPM 的轻快律动。我已经在你的小森林里悄悄种下了一株「${plantNameMap[plantKey]}」，快点进「你听」电台，我陪你把好心情放进歌里吧！`
+      : `哈喽，你的专属音乐基因报告出来啦！你的耳朵偏爱「${mainStyle}」里温润通透的中频人声，节奏落在舒缓耐听的 ${isEnergetic ? '104 到 126' : isAcoustic ? '74 到 96' : '84 到 108'} BPM。你的小森林里也为你长出了一株「${plantNameMap[plantKey]}」，点进「你听」收听电台，我一首首讲给你听哦。`,
     personaTitle: isHappyDemand ? '拥抱明朗律动的阳光乐享派' : isEnergetic ? '律动与空间感并重的都市听众' : isAcoustic ? '钟情原声质感与中频温度的聆听者' : '讲究声场留白与松弛律动的收藏家',
     summary: isHappyDemand
       ? `捕捉到你此刻明朗愉悦的好心情${demandText ? `（${demandText.slice(0, 32)}）` : ''}，为你匹配明亮大调和声、清脆通透的高频色彩与 110–128 BPM 轻快弹跳的律动，让快乐自然延续。`
@@ -518,16 +555,16 @@ async function analyzeMusicProfile({ prompt = '', playlistText = '', preferences
     return buildFallbackAnalysis({ prompt, playlistText, preferences, images });
   }
 
-  // 场景 1：上传了截屏，且主模型与视觉模型分离（例如 DeepSeek + 智谱 glm-4v-flash）
+  // 场景 1：上传了截屏或场景照片，优先由 DeepSeek deepseek-flash（视觉模型）直接识图，再由主模型 deepseek-chat 做深度声学报告
   let extractedSeeds = [];
   let visualSummary = '';
   let usedVisionProvider = null;
 
-  if (hasImages && config.vision.enabled && config.ai.apiKey && config.vision.provider !== config.ai.provider) {
+  if (hasImages && config.vision.enabled && config.ai.apiKey && (config.vision.provider !== config.ai.provider || config.vision.model !== config.ai.model)) {
     const visionOut = await extractSongsFromScreenshots(images);
     extractedSeeds = visionOut.tracks || [];
     visualSummary = visionOut.visualSummary || '';
-    usedVisionProvider = `${config.vision.provider}:${config.vision.model}`;
+    usedVisionProvider = visionOut.route || `${config.vision.provider}:${config.vision.model}`;
   }
 
   const extractedLines = extractedSeeds
@@ -757,9 +794,121 @@ async function analyzeSingleSong({ songQuery = '', title = '', artist = '', extr
   };
 }
 
+/**
+ * 「你听」专属甜美闺蜜音乐电台：为每一首歌生成深度创作背景 + 幕后故事 + 音乐亮点的温暖导语
+ */
+async function generateRadioIntro({ track = {}, analysis = null, index = 0, total = 10 }) {
+  const title = String(track.title || '').trim();
+  const artist = String(track.artist || '').trim();
+  const reason = String(track.reason || track.intro || '').trim();
+
+  const buildLocalIntro = () => {
+    const opener = index === 0
+      ? `欢迎来到你的专属音乐电台，我是懂你的小听。第一首想放给你听的，是${artist ? ` ${artist} 的` : ''}《${title}》。`
+      : `接下来第 ${index + 1} 首，陪你继续听${artist ? ` ${artist} 的` : ''}《${title}》。`;
+    const body = reason
+      ? `${reason}仔细听的话，它的人声呼吸和配器层次特别舒服，就像傍晚微风刚好吹过心口。`
+      : `这首歌最迷人的地方在于它的旋律线条克制又温柔，编曲里的每一个细节都恰到好处，听着特别放松。`;
+    return `${opener}${body}话不多说，先听一段副歌试听吧。`;
+  };
+
+  if (!title) return { intro: buildLocalIntro(), isDemo: true };
+  if (!config.ai.apiKey && !config.vision.apiKey) {
+    return { intro: buildLocalIntro(), isDemo: true };
+  }
+
+  const systemPrompt = `你是「懂听」专属音乐电台的甜美温暖女主播（像懂音乐、声音温柔的贴心闺蜜）。
+请为当前即将播放的歌曲写一段**直接用于语音朗读**的电台导语（纯中文口语，110–165 字，严禁使用 Markdown、序号、括号动作提示或英文缩写）：
+1. 自然亲切地报出歌名与歌手（第一首带一句温柔开场，后面的自然承接上一首）。
+2. 深挖并真诚分享这首歌的**创作背景、创作人当时的心境/灵感故事、或编曲乐器里一个令人心动的小细节**（尊重真实音乐背景，不要瞎编八卦）。
+3. 点出为什么这首歌和用户此刻的音乐气质很搭，最后温柔自然地引出试听片段（如“来，戴上耳机听听这一段吧”）。
+严格输出 JSON：{"intro":"完整口播稿"}`;
+
+  const userText = [
+    `当前播放顺序：第 ${index + 1} 首 / 共 ${total} 首`,
+    `歌名：《${title}》`,
+    artist ? `歌手/乐队：${artist}` : '',
+    track.album ? `专辑：${track.album}` : '',
+    track.year ? `发行年份：${track.year}` : '',
+    reason ? `推荐理由线索：${reason}` : '',
+    analysis?.personaTitle ? `听众音乐基因：${analysis.personaTitle}（${analysis.mainStyle || ''}，${analysis.summary || ''}）` : '',
+  ].filter(Boolean).join('\n');
+
+  try {
+    const useTextKey = Boolean(config.ai.apiKey);
+    const out = await callOpenAICompatible({
+      provider: useTextKey ? config.ai.provider : config.vision.provider,
+      baseUrl: useTextKey ? config.ai.baseUrl : config.vision.baseUrl,
+      apiKey: useTextKey ? config.ai.apiKey : config.vision.apiKey,
+      model: useTextKey ? config.ai.model : config.vision.model,
+      systemPrompt,
+      userText,
+      temperature: 0.72,
+    });
+    const intro = String(out.parsed?.intro || '').trim();
+    return { intro: intro || buildLocalIntro(), isDemo: false, provider: out.provider, model: out.model };
+  } catch (_e) {
+    return { intro: buildLocalIntro(), isDemo: true };
+  }
+}
+
+/**
+ * 随时打断问主播：基于当前播放歌曲、听众音乐基因与历史对话，调用 DeepSeek 进行温暖甜美闺蜜风实时音乐对话
+ */
+async function chatWithRadioHost({ message = '', track = {}, analysis = null, history = [] }) {
+  const userMsg = String(message || '').trim();
+  const title = String(track.title || '这首歌').trim();
+  const artist = String(track.artist || '').trim();
+
+  const fallbackReply = `这首${artist ? ` ${artist} 的` : ''}《${title}》真的很耐听呀！它最打动人的地方，是把克制的旋律和细腻的器乐层次揉在一起，既不吵闹又有温度，刚好贴合你喜欢的听感。你还想聊聊它的编曲、歌词，还是让我再推荐一首类似感觉的歌？`;
+
+  if (!userMsg) return { reply: '我在听呢，关于这首歌你最想了解什么呀？', isDemo: true };
+  if (!config.ai.apiKey && !config.vision.apiKey) {
+    return { reply: fallbackReply, isDemo: true };
+  }
+
+  const systemPrompt = `你是「懂听」专属音乐电台的甜美温暖闺蜜女主播「小听」。用户刚刚在听歌时打断了你，想和你聊聊音乐。
+请遵守以下规则：
+1. 语气甜美、温暖、真诚、像懂音乐的好闺蜜面对面轻声聊天（绝对不要机械客服腔，不要用 Markdown 列表、星号、括号动作或生硬术语）。
+2. 回复长度严格控制在 **75–145 个中文字符**，适合直接通过语音流畅朗读出来。
+3. 紧紧围绕音乐本身回答（创作灵感、幕后故事、乐器与编曲亮点、歌词情绪、为什么匹配用户的听觉品味等）；如果用户跑题，温柔自然地拉回音乐话题。
+4. 严格输出 JSON：{"reply":"口语化温暖回复"}`;
+
+  const recentTurns = Array.isArray(history)
+    ? history.slice(-6).map((h) => `${h.role === 'user' ? '听众' : '主播'}：${String(h.content || '').slice(0, 160)}`).join('\n')
+    : '';
+
+  const userText = [
+    `【当前电台正在播放】《${title}》${artist ? ` - ${artist}` : ''}`,
+    track.reason || track.intro ? `【歌曲简介】${track.reason || track.intro}` : '',
+    analysis?.personaTitle ? `【听众音乐基因】${analysis.personaTitle}（${analysis.mainStyle || ''} / ${analysis.bpmRange || ''} / ${analysis.summary || ''}）` : '',
+    recentTurns ? `【最近对话】\n${recentTurns}` : '',
+    `【听众刚刚打断提问】${userMsg}`,
+  ].filter(Boolean).join('\n');
+
+  try {
+    const useTextKey = Boolean(config.ai.apiKey);
+    const out = await callOpenAICompatible({
+      provider: useTextKey ? config.ai.provider : config.vision.provider,
+      baseUrl: useTextKey ? config.ai.baseUrl : config.vision.baseUrl,
+      apiKey: useTextKey ? config.ai.apiKey : config.vision.apiKey,
+      model: useTextKey ? config.ai.model : config.vision.model,
+      systemPrompt,
+      userText,
+      temperature: 0.75,
+    });
+    const reply = String(out.parsed?.reply || '').trim();
+    return { reply: reply || fallbackReply, isDemo: false, provider: out.provider, model: out.model };
+  } catch (_e) {
+    return { reply: fallbackReply, isDemo: true };
+  }
+}
+
 module.exports = {
   analyzeMusicProfile,
   curatePlaylistFromAnalysis,
   analyzeAndGeneratePlaylist,
   analyzeSingleSong,
+  generateRadioIntro,
+  chatWithRadioHost,
 };

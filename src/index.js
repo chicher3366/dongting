@@ -55,8 +55,9 @@ function createApp() {
   return app;
 }
 
+const app = createApp();
+
 if (require.main === module) {
-  const app = createApp();
   app.listen(config.port, '0.0.0.0', () => {
     console.log('====================================================');
     console.log('  🎧 懂听 (DongTing) 后端服务已启动');
@@ -78,4 +79,6 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createApp };
+// Vercel Express 运行时要求默认导出 Express app 实例，同时挂载 createApp 兼容本地调用与测试
+app.createApp = createApp;
+module.exports = app;

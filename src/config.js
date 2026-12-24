@@ -24,8 +24,8 @@ const PROVIDER_DEFAULTS = {
   deepseek: {
     baseUrl: 'https://api.deepseek.com/v1',
     model: 'deepseek-chat',
-    visionModel: 'deepseek-chat',
-    supportsVision: false,
+    visionModel: 'deepseek-flash',
+    supportsVision: true,
   },
   gemini: {
     baseUrl: '',
@@ -44,16 +44,22 @@ const PROVIDER_DEFAULTS = {
 const defaults = PROVIDER_DEFAULTS[rawProvider] || PROVIDER_DEFAULTS.deepseek;
 const apiKey = process.env.AI_API_KEY || (rawProvider === 'gemini' ? process.env.GEMINI_API_KEY || '' : '');
 
-// 独立视觉引擎配置（例如：主模型用 DeepSeek，截屏识图自动路由到智谱 glm-4v-flash）
+// 视觉引擎配置：优先直接使用主模型（DeepSeek deepseek-flash 已支持原生读图，无需额外依赖智谱）；
+// 仅当显式配置了 VISION_API_KEY 且主模型不支持视觉，或用作降级兜底时才使用独立视觉通道。
+const forceDedicatedVision = toBool(process.env.FORCE_DEDICATED_VISION, false);
 const visionApiKey = process.env.VISION_API_KEY || '';
-const rawVisionProvider = (
-  process.env.VISION_PROVIDER ||
-  (visionApiKey ? 'zhipu' : rawProvider)
-).toLowerCase();
-const visionDefaults = PROVIDER_DEFAULTS[rawVisionProvider] || PROVIDER_DEFAULTS.zhipu;
+const usePrimaryVision = Boolean(apiKey && defaults.supportsVision && !forceDedicatedVision);
+const rawVisionProvider = usePrimaryVision
+  ? rawProvider
+  : (process.env.VISION_PROVIDER || (visionApiKey ? 'zhipu' : rawProvider)).toLowerCase();
+const visionDefaults = PROVIDER_DEFAULTS[rawVisionProvider] || PROVIDER_DEFAULTS.deepseek;
 
-const effectiveVisionKey = visionApiKey || (defaults.supportsVision ? apiKey : '');
+const effectiveVisionKey = usePrimaryVision ? apiKey : (visionApiKey || (defaults.supportsVision ? apiKey : ''));
 const effectiveSupportsVision = Boolean(effectiveVisionKey && visionDefaults.supportsVision);
+
+// 可选降级视觉通道（仅当 DeepSeek 读图调用异常且仍配置了 VISION_API_KEY 时启用）
+const fallbackVisionProvider = (process.env.VISION_PROVIDER || 'zhipu').toLowerCase();
+const fallbackVisionDefaults = PROVIDER_DEFAULTS[fallbackVisionProvider] || PROVIDER_DEFAULTS.zhipu;
 
 const config = {
   port: Number(process.env.PORT || 3000),
@@ -66,17 +72,33 @@ const config = {
     apiKey,
     baseUrl: (process.env.AI_BASE_URL || defaults.baseUrl).replace(/\/$/, ''),
     model: process.env.AI_MODEL || (rawProvider === 'gemini' ? process.env.GEMINI_MODEL || defaults.model : defaults.model),
-    visionModel: process.env.AI_VISION_MODEL || process.env.AI_MODEL || defaults.visionModel,
+    visionModel: process.env.AI_VISION_MODEL || defaults.visionModel,
     supportsVision: effectiveSupportsVision,
   },
 
   vision: {
-    dedicated: Boolean(visionApiKey),
+    dedicated: !usePrimaryVision && Boolean(visionApiKey),
     provider: rawVisionProvider,
     apiKey: effectiveVisionKey,
-    baseUrl: (process.env.VISION_BASE_URL || visionDefaults.baseUrl).replace(/\/$/, ''),
-    model: process.env.VISION_MODEL || visionDefaults.visionModel,
+    baseUrl: (usePrimaryVision ? (process.env.AI_BASE_URL || defaults.baseUrl) : (process.env.VISION_BASE_URL || visionDefaults.baseUrl)).replace(/\/$/, ''),
+    model: usePrimaryVision ? (process.env.AI_VISION_MODEL || defaults.visionModel) : (process.env.VISION_MODEL || visionDefaults.visionModel),
     enabled: effectiveSupportsVision,
+    fallback: visionApiKey && usePrimaryVision
+      ? {
+          provider: fallbackVisionProvider,
+          apiKey: visionApiKey,
+          baseUrl: (process.env.VISION_BASE_URL || fallbackVisionDefaults.baseUrl).replace(/\/$/, ''),
+          model: process.env.VISION_MODEL || fallbackVisionDefaults.visionModel,
+        }
+      : null,
+  },
+
+  minimax: {
+    apiKey: process.env.MINIMAX_API_KEY || '',
+    groupId: process.env.MINIMAX_GROUP_ID || '',
+    model: process.env.MINIMAX_MODEL || 'speech-02-turbo',
+    // 默认采用 MiniMax 甜美温暖闺蜜女声
+    voiceId: process.env.MINIMAX_VOICE_ID || 'Chinese (Mandarin)_Warm_HeartedGirl',
   },
 
   gemini: {

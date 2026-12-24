@@ -162,6 +162,11 @@ router.get('/meta', (_req, res) => {
     },
     platforms: exportService.getPlatformList(),
     aiConfigured: Boolean(config.gemini.apiKey),
+    aiProvider: config.ai.provider,
+    visionProvider: config.vision.provider,
+    visionModel: config.vision.model,
+    minimaxConfigured: Boolean(config.minimax.apiKey && config.minimax.groupId),
+    minimaxVoice: config.minimax.voiceId,
   });
 });
 
@@ -280,56 +285,106 @@ router.post('/resolve-playlist-links', async (req, res) => {
   }
 });
 
-// 单曲电台朗读音频缓存（若配置了 MINIMAX_API_KEY + MINIMAX_GROUP_ID 则启用文艺电台真声朗读；否则自动走 0 成本浏览器自然语音）
+// 甜美闺蜜温暖语音朗读缓存（默认 MiniMax Chinese (Mandarin)_Warm_HeartedGirl + speech-02-turbo；未配置密钥时自动降级浏览器女声）
 const narrateCache = new Map();
+const radioIntroCache = new Map();
+
+async function synthesizeMiniMaxSpeech(text, { speed = 0.98, voiceId = '' } = {}) {
+  const apiKey = config.minimax.apiKey;
+  const groupId = config.minimax.groupId;
+  if (!apiKey || !groupId) {
+    return { mode: 'browser_tts', voiceId: '' };
+  }
+
+  const targetVoice = voiceId || config.minimax.voiceId || 'Chinese (Mandarin)_Warm_HeartedGirl';
+  const model = config.minimax.model || 'speech-02-turbo';
+  const safeSpeed = Math.min(1.25, Math.max(0.75, Number(speed || 0.98)));
+  const cacheKey = `${model}:${targetVoice}:${safeSpeed}:${text}`;
+  if (narrateCache.has(cacheKey)) {
+    return { mode: 'minimax', cached: true, voiceId: targetVoice, audioBase64: narrateCache.get(cacheKey) };
+  }
+
+  const mmRes = await fetch(`https://api.minimaxi.com/v1/t2a_v2?GroupId=${encodeURIComponent(groupId)}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model,
+      text,
+      stream: false,
+      voice_setting: { voice_id: targetVoice, speed: safeSpeed, vol: 1.0, pitch: 0 },
+      audio_setting: { sample_rate: 24000, bitrate: 96000, format: 'mp3', channel: 1 },
+    }),
+  });
+  const mmData = await mmRes.json();
+  const hexAudio = mmData?.data?.audio;
+  if (!mmRes.ok || !hexAudio) {
+    console.warn('[minimax] TTS failed, fallback to browser_tts:', mmData?.base_resp?.status_msg || mmRes.status);
+    return { mode: 'browser_tts', voiceId: targetVoice };
+  }
+
+  const audioBase64 = Buffer.from(hexAudio, 'hex').toString('base64');
+  narrateCache.set(cacheKey, audioBase64);
+  if (narrateCache.size > 180) {
+    const oldest = narrateCache.keys().next().value;
+    narrateCache.delete(oldest);
+  }
+  return { mode: 'minimax', cached: false, voiceId: targetVoice, audioBase64 };
+}
 
 router.post('/song-narrate', async (req, res) => {
   try {
     const text = String(req.body?.text || '').trim().slice(0, 600);
     if (!text) return res.status(400).json({ ok: false, error: '缺少朗读文本' });
-
-    const apiKey = process.env.MINIMAX_API_KEY || '';
-    const groupId = process.env.MINIMAX_GROUP_ID || '';
-    if (!apiKey || !groupId) {
-      return res.json({ ok: true, mode: 'browser_tts' });
-    }
-
-    const voiceId = process.env.MINIMAX_VOICE_ID || 'Chinese (Mandarin)_Radio_Host';
-    const speed = Number(req.body?.speed || 0.96);
-    const cacheKey = `${voiceId}:${speed}:${text}`;
-    if (narrateCache.has(cacheKey)) {
-      return res.json({ ok: true, mode: 'minimax', cached: true, audioBase64: narrateCache.get(cacheKey) });
-    }
-
-    const mmRes = await fetch(`https://api.minimaxi.com/v1/t2a_v2?GroupId=${encodeURIComponent(groupId)}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'speech-02-hd',
-        text,
-        stream: false,
-        voice_setting: { voice_id: voiceId, speed, vol: 1.0, pitch: 0 },
-        audio_setting: { sample_rate: 24000, bitrate: 96000, format: 'mp3', channel: 1 },
-      }),
-    });
-    const mmData = await mmRes.json();
-    const hexAudio = mmData?.data?.audio;
-    if (!mmRes.ok || !hexAudio) {
-      return res.json({ ok: true, mode: 'browser_tts' });
-    }
-
-    const audioBase64 = Buffer.from(hexAudio, 'hex').toString('base64');
-    narrateCache.set(cacheKey, audioBase64);
-    if (narrateCache.size > 120) {
-      const oldest = narrateCache.keys().next().value;
-      narrateCache.delete(oldest);
-    }
-    return res.json({ ok: true, mode: 'minimax', cached: false, audioBase64 });
+    const speed = Number(req.body?.speed || 0.98);
+    const out = await synthesizeMiniMaxSpeech(text, { speed });
+    return res.json({ ok: true, ...out });
   } catch (_err) {
     return res.json({ ok: true, mode: 'browser_tts' });
+  }
+});
+
+/**
+ * 「你听」专属甜美闺蜜电台：为单首歌曲生成深度创作背景、幕后故事与亮点导语
+ */
+router.post('/radio-intro', async (req, res) => {
+  try {
+    const { track = {}, analysis = null, index = 0, total = 10 } = req.body || {};
+    const title = String(track?.title || '').trim();
+    const artist = String(track?.artist || '').trim();
+    if (!title) return res.status(400).json({ ok: false, error: '缺少歌曲信息' });
+
+    const key = `${title.toLowerCase()}::${artist.toLowerCase()}::${index === 0 ? 'first' : 'next'}`;
+    if (radioIntroCache.has(key)) {
+      return res.json({ ok: true, cached: true, ...radioIntroCache.get(key) });
+    }
+    const result = await geminiService.generateRadioIntro({ track, analysis, index, total });
+    if (!result.isDemo) {
+      radioIntroCache.set(key, result);
+      if (radioIntroCache.size > 200) {
+        const oldest = radioIntroCache.keys().next().value;
+        radioIntroCache.delete(oldest);
+      }
+    }
+    return res.json({ ok: true, cached: false, ...result });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || '电台导语生成失败' });
+  }
+});
+
+/**
+ * 随时打断问主播：基于当前播放歌曲、听众音乐基因与历史对话，实时调用 DeepSeek 回复
+ */
+router.post('/radio-chat', async (req, res) => {
+  try {
+    const { message = '', track = {}, analysis = null, history = [] } = req.body || {};
+    if (!String(message).trim()) return res.status(400).json({ ok: false, error: '请输入想问主播的问题' });
+    const result = await geminiService.chatWithRadioHost({ message, track, analysis, history });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || '主播对话失败' });
   }
 });
 

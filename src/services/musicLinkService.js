@@ -81,10 +81,13 @@ async function resolveQQMusic(query) {
 
 async function resolveAppleMusic(query) {
   const encoded = encodeURIComponent(query);
+  const webFallback = `https://music.apple.com/cn/search?term=${encoded}`;
   const fallback = {
     matched: false,
     trackId: null,
-    appUrl: `https://music.apple.com/cn/search?term=${encoded}`,
+    schemeUrl: `music://music.apple.com/cn/search?term=${encoded}`,
+    appUrl: webFallback,
+    artworkUrl: '',
     previewUrl: '',
   };
 
@@ -100,10 +103,18 @@ async function resolveAppleMusic(query) {
   }
   if (!item) return fallback;
 
+  const webUrl = item.trackViewUrl || webFallback;
+  const schemeUrl = webUrl.replace(/^https?:\/\//i, 'music://');
+  const artworkUrl = item.artworkUrl100
+    ? item.artworkUrl100.replace(/100x100bb\.(jpg|png)/i, '600x600bb.$1')
+    : '';
+
   return {
     matched: true,
     trackId: item.trackId ? String(item.trackId) : null,
-    appUrl: item.trackViewUrl || fallback.appUrl,
+    schemeUrl,
+    appUrl: webUrl,
+    artworkUrl,
     previewUrl: item.previewUrl || '',
   };
 }

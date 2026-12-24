@@ -61,11 +61,20 @@ const effectiveSupportsVision = Boolean(effectiveVisionKey && visionDefaults.sup
 const fallbackVisionProvider = (process.env.VISION_PROVIDER || 'zhipu').toLowerCase();
 const fallbackVisionDefaults = PROVIDER_DEFAULTS[fallbackVisionProvider] || PROVIDER_DEFAULTS.zhipu;
 
+const isVercel = Boolean(process.env.VERCEL);
+const inferredBaseUrl =
+  process.env.BASE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : `http://localhost:${process.env.PORT || 3000}`);
+
 const config = {
   port: Number(process.env.PORT || 3000),
-  baseUrl: (process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`).replace(/\/$/, ''),
-  dataDir: path.resolve(__dirname, '../data'),
-  uploadDir: path.resolve(__dirname, '../uploads'),
+  baseUrl: inferredBaseUrl.replace(/\/$/, ''),
+  dataDir: isVercel ? '/tmp/dongting-data' : path.resolve(__dirname, '../data'),
+  uploadDir: isVercel ? '/tmp/dongting-uploads' : path.resolve(__dirname, '../uploads'),
 
   ai: {
     provider: rawProvider,

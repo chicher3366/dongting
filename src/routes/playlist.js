@@ -403,11 +403,16 @@ router.get('/latest-analysis', (req, res) => {
 router.post('/curate', async (req, res) => {
   try {
     const openid = getUserOpenId(req);
-    const { analysisId, count = 15 } = req.body || {};
+    const { analysisId, analysis: inlineAnalysis = null, count = 15 } = req.body || {};
 
-    const analysis = analysisId
+    let analysis = analysisId
       ? store.getAnalysis(analysisId)
       : store.getLatestAnalysisByUser(openid);
+
+    // 兼容 Vercel Serverless 多实例无状态运行：若本地 /tmp 未命中，则直接使用前端传回的声学分析结果
+    if (!analysis && inlineAnalysis && typeof inlineAnalysis === 'object') {
+      analysis = inlineAnalysis;
+    }
 
     if (!analysis) {
       return res.status(400).json({ ok: false, error: '请先在「我懂」页面完成一次音乐基因分析' });

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#E5EFE9" />
+  <meta name="theme-color" content="#EDF5F1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="懂听" />
@@ -12,19 +12,20 @@
   <title>懂听 — 我懂！你听...</title>
   <style>
     :root {
-      --bg: #F8F9F6;
+      --bg: #F6F8F6;
       --white: #FFFFFF;
       --tint: #EFF3F0;
-      --sage-deep: #24615C;
-      --sage-mid: #3F847C;
-      --sage-tint: #E9F3F0;
+      --sage-deep: #21574B;
+      --sage-mid: #388472;
+      --sage-tint: #ECF5F0;
+      --sage-border: #9CC3B0;
       --amber-tint: #FCF4E3;
       --blush-tint: #FBEEF1;
       --sky-tint: #EDF4FC;
-      --ink: #1D2625;
-      --sub: #64716F;
-      --muted: #8E9B98;
-      --line: rgba(29, 38, 37, 0.07);
+      --ink: #1D2D27;
+      --sub: #60726B;
+      --muted: #8A9B94;
+      --line: rgba(29, 45, 39, 0.07);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -47,7 +48,7 @@
       display: flex;
       flex-direction: column;
       overflow-x: clip;
-      box-shadow: 0 24px 60px rgba(28, 56, 52, 0.12);
+      box-shadow: 0 24px 60px rgba(24, 52, 44, 0.12);
     }
     .page {
       flex: 1;
@@ -56,32 +57,13 @@
       padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
 
-    /* ================= 活体水彩森林摇曳引擎 ================= */
-    @keyframes canopySwayA {
-      0%, 100% { transform: rotate(-2.1deg) skewX(-1.8deg) translateX(-1.5px); }
-      50% { transform: rotate(2.3deg) skewX(2.0deg) translateX(2px); }
-    }
-    @keyframes canopySwayB {
-      0%, 100% { transform: rotate(1.7deg) skewX(1.3deg); }
-      50% { transform: rotate(-1.9deg) skewX(-1.5deg); }
-    }
-    @keyframes flowerNod {
-      0%, 100% { transform: rotate(-2.8deg) translateY(0px); }
-      50% { transform: rotate(2.8deg) translateY(-2px); }
-    }
-    @keyframes sunDrift {
-      0%, 100% { opacity: 0.28; transform: rotate(-4deg) translateX(-8px); }
-      50% { opacity: 0.54; transform: rotate(4deg) translateX(10px); }
+    @keyframes sunBreath {
+      0%   { opacity: 0.60; transform: translateX(-1.5%) translateY(-0.6%); }
+      100% { opacity: 0.96; transform: translateX(1.8%) translateY(0.6%); }
     }
     @keyframes dotPulse {
       0%, 100% { transform: scale(1); opacity: 0.92; }
-      50% { transform: scale(1.28); opacity: 0.5; }
-    }
-    @keyframes gustBurst {
-      0% { transform: rotate(0deg) skewX(0deg); }
-      25% { transform: rotate(4.2deg) skewX(4.0deg); }
-      60% { transform: rotate(-2.8deg) skewX(-2.6deg); }
-      100% { transform: rotate(0deg) skewX(0deg); }
+      50% { transform: scale(1.24); opacity: 0.55; }
     }
     @keyframes waveBar {
       0%, 100% { transform: scaleY(0.32); }
@@ -96,129 +78,116 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .living-stage {
+    /* ================= 自然日光林间活体森林（地面 100% 静止） ================= */
+    .woodland-stage {
       position: relative;
       overflow: hidden;
-      background: #E7EEE8;
+      background: #B8DDF0;
       touch-action: pan-y;
-    }
-    .living-stage img.base-art {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
       user-select: none;
-      -webkit-user-drag: none;
-      pointer-events: none;
     }
-    /* 柔和羽化局部树冠摇动层（无边框无接缝，像宫崎骏电影微风拂过） */
-    .sway-layer {
+    .woodland-stage img.static-bg {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       pointer-events: none;
-      will-change: transform;
-      user-select: none;
+      transform: none !important;
+      animation: none !important;
     }
-    .living-stage.gust .sway-layer {
-      animation-duration: 1.55s !important;
+    .hero-forest {
+      height: 348px;
+      border-bottom-left-radius: 32px;
+      border-bottom-right-radius: 32px;
+      box-shadow: 0 12px 28px rgba(26, 62, 46, 0.14);
     }
-    .sunbeam-layer {
-      position: absolute;
-      inset: -20%;
-      pointer-events: none;
-      background:
-        linear-gradient(122deg, transparent 22%, rgba(255,244,204,0.34) 34%, transparent 45%),
-        linear-gradient(118deg, transparent 52%, rgba(255,248,220,0.28) 62%, transparent 72%);
-      animation: sunDrift 9.5s ease-in-out infinite;
-      mix-blend-mode: screen;
-      z-index: 3;
-    }
-    .breeze-canvas {
-      position: absolute;
+    .hero-forest img.static-bg { object-position: 50% 62%; }
+    .forest-full {
+      position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      z-index: 40;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .forest-full img.static-bg { object-position: 50% 50%; }
+
+    .sunbeams {
+      position: absolute;
+      inset: -12% -18% 18% -10%;
       pointer-events: none;
       z-index: 4;
+      mix-blend-mode: screen;
+      background:
+        linear-gradient(128deg, rgba(255, 250, 218, 0) 18%, rgba(255, 252, 224, 0.16) 31%, rgba(255, 250, 218, 0) 44%),
+        linear-gradient(124deg, rgba(255, 250, 218, 0) 48%, rgba(255, 252, 226, 0.13) 58%, rgba(255, 250, 218, 0) 70%);
+      animation: sunBreath 11s ease-in-out infinite alternate;
     }
-
-    /* 首页顶部森林横幅 */
-    .hero-forest {
-      height: 360px;
-      border-bottom-left-radius: 34px;
-      border-bottom-right-radius: 34px;
-    }
-    .hero-forest img.base-art,
-    .hero-forest .sway-layer {
-      object-position: center 74%;
-    }
-    /* 银杏树冠局部微风羽化层 */
-    .hero-sway-ginkgo {
-      -webkit-mask-image: radial-gradient(ellipse 30% 42% at 30% 52%, #000 38%, transparent 80%);
-      mask-image: radial-gradient(ellipse 30% 42% at 30% 52%, #000 38%, transparent 80%);
-      transform-origin: 30% 80%;
-      animation: canopySwayA 4.8s ease-in-out infinite;
-      z-index: 2;
-    }
-    /* 右侧雪松局部微风羽化层 */
-    .hero-sway-cedar {
-      -webkit-mask-image: radial-gradient(ellipse 20% 34% at 75% 60%, #000 34%, transparent 78%);
-      mask-image: radial-gradient(ellipse 20% 34% at 75% 60%, #000 34%, transparent 78%);
-      transform-origin: 75% 84%;
-      animation: canopySwayB 6.1s ease-in-out infinite;
-      z-index: 2;
-    }
-    /* 前景花草摇动层 */
-    .hero-sway-flora {
-      -webkit-mask-image: radial-gradient(ellipse 46% 24% at 48% 88%, #000 36%, transparent 82%);
-      mask-image: radial-gradient(ellipse 46% 24% at 48% 88%, #000 36%, transparent 82%);
-      transform-origin: 48% 100%;
-      animation: flowerNod 4.1s ease-in-out infinite;
-      z-index: 2;
-    }
-    .hero-top-mist {
+    .forest-canvas {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(226,237,232,0.42) 0%, rgba(255,255,255,0) 38%, rgba(248,249,246,0.14) 100%);
+      width: 100%;
+      height: 100%;
       pointer-events: none;
+      display: block;
       z-index: 3;
     }
+    .particles-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: block;
+      z-index: 5;
+    }
 
-    /* 透明无底 Logo（完美融入天空渐变） */
+    /* 纯净无白底透明 Logo 融入林冠 */
     .hero-brand {
       position: absolute;
       top: calc(14px + env(safe-area-inset-top));
-      left: 22px;
+      left: 20px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      z-index: 6;
+      gap: 7px;
+      z-index: 7;
+      pointer-events: none;
     }
     .brand-mark {
-      width: 34px;
+      width: 36px;
       height: auto;
       display: block;
-      mix-blend-mode: multiply;
-      opacity: 0.9;
-      filter: contrast(1.08);
+      filter: brightness(0) invert(1) drop-shadow(0 2px 7px rgba(14, 34, 20, 0.48));
     }
     .brand-word {
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 700;
-      color: #214B46;
+      color: #FFFFFF;
       letter-spacing: 0.08em;
+      text-shadow: 0 2px 8px rgba(14, 34, 20, 0.45);
     }
 
-    /* 悬浮进入森林胶囊 */
+    .growth-pill-home {
+      position: absolute;
+      top: calc(16px + env(safe-area-inset-top));
+      right: 16px;
+      z-index: 7;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 11px;
+      font-weight: 600;
+      color: #1D4A3A;
+      box-shadow: 0 4px 12px rgba(16, 42, 28, 0.14);
+    }
+
     .forest-pill-btn {
       margin: -24px auto 0;
       position: relative;
       z-index: 8;
-      background: rgba(255,255,255,0.96);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: var(--sage-deep);
@@ -226,8 +195,8 @@
       font-weight: 700;
       padding: 13px 28px;
       border-radius: 999px;
-      box-shadow: 0 12px 30px rgba(32, 68, 63, 0.14);
-      border: 1px solid rgba(255,255,255,0.95);
+      box-shadow: 0 12px 30px rgba(26, 62, 48, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.95);
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -235,19 +204,18 @@
     }
     .forest-pill-btn:active { transform: scale(0.96); }
 
-    /* 首页两大核心模块卡片 */
     .home-body {
-      padding: 26px 20px 18px;
+      padding: 24px 20px 18px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
     .feature-card {
       background: var(--white);
       border-radius: 24px;
       padding: 20px 18px;
       border: 1px solid var(--line);
-      box-shadow: 0 6px 24px rgba(29, 38, 37, 0.045);
+      box-shadow: 0 6px 24px rgba(29, 45, 39, 0.045);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -267,7 +235,7 @@
       flex-shrink: 0;
       overflow: hidden;
     }
-    .fc-ico img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+    .fc-ico img { width: 100%; height: 100%; object-fit: contain; }
     .fc-title { font-size: 18px; font-weight: 700; color: var(--ink); letter-spacing: -0.015em; }
     .fc-cta {
       padding: 10px 18px;
@@ -277,49 +245,13 @@
       white-space: nowrap;
     }
     .fc-cta.solid {
-      background: linear-gradient(135deg, #24615C 0%, #3F847C 100%);
+      background: linear-gradient(135deg, #21574B 0%, #36806E 100%);
       color: #fff;
-      box-shadow: 0 8px 18px rgba(36, 97, 92, 0.24);
+      box-shadow: 0 8px 18px rgba(33, 87, 75, 0.24);
     }
     .fc-cta.soft { background: var(--sage-tint); color: var(--sage-deep); }
 
-    /* ================= 全屏「我的音乐小森林」 ================= */
-    .forest-full {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      max-width: 480px;
-      margin: 0 auto;
-      background: #E2ECE7;
-    }
-    .meadow-sway-ginkgo {
-      -webkit-mask-image: radial-gradient(ellipse 30% 34% at 62% 46%, #000 36%, transparent 78%);
-      mask-image: radial-gradient(ellipse 30% 34% at 62% 46%, #000 36%, transparent 78%);
-      transform-origin: 62% 72%;
-      animation: canopySwayA 5.0s ease-in-out infinite;
-      z-index: 2;
-    }
-    .meadow-sway-cedar {
-      -webkit-mask-image: radial-gradient(ellipse 28% 36% at 28% 38%, #000 34%, transparent 78%);
-      mask-image: radial-gradient(ellipse 28% 36% at 28% 38%, #000 34%, transparent 78%);
-      transform-origin: 28% 68%;
-      animation: canopySwayB 6.6s ease-in-out infinite;
-      z-index: 2;
-    }
-    .meadow-sway-flowers {
-      -webkit-mask-image: radial-gradient(ellipse 42% 22% at 24% 84%, #000 38%, transparent 82%);
-      mask-image: radial-gradient(ellipse 42% 22% at 24% 84%, #000 38%, transparent 82%);
-      transform-origin: 24% 98%;
-      animation: flowerNod 4.2s ease-in-out infinite;
-      z-index: 2;
-    }
-    .meadow-sway-blue {
-      -webkit-mask-image: radial-gradient(ellipse 30% 20% at 84% 86%, #000 38%, transparent 82%);
-      mask-image: radial-gradient(ellipse 30% 20% at 84% 86%, #000 38%, transparent 82%);
-      transform-origin: 84% 98%;
-      animation: flowerNod 3.8s ease-in-out infinite reverse;
-      z-index: 2;
-    }
+    /* 全屏小森林交互 */
     .nav-floating {
       position: absolute;
       top: calc(14px + env(safe-area-inset-top));
@@ -334,7 +266,7 @@
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      background: rgba(255,255,255,0.72);
+      background: rgba(255, 255, 255, 0.78);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: var(--sage-deep);
@@ -342,56 +274,97 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      box-shadow: 0 4px 14px rgba(16, 40, 28, 0.12);
     }
     .nav-title-glass {
-      font-size: 16px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 14px;
       font-weight: 700;
-      color: #214B46;
-      letter-spacing: 0.04em;
+      color: #1A3A2E;
+      box-shadow: 0 4px 12px rgba(16, 40, 28, 0.10);
+    }
+    .stage-badge-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(10px);
+      font-size: 11px;
+      font-weight: 600;
+      color: #1D5543;
+      box-shadow: 0 4px 12px rgba(16, 40, 28, 0.10);
     }
     .pin {
       position: absolute;
       z-index: 10;
+      transform: translate(-50%, -100%);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 13px;
+      gap: 5px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.82);
+      background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.94);
-      box-shadow: 0 6px 18px rgba(32,68,63,0.12);
-      font-size: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 6px 18px rgba(16, 42, 28, 0.18);
+      font-size: 11.5px;
       font-weight: 600;
-      color: #214B46;
-      transition: transform 0.15s ease;
+      color: #1A3A2E;
+      transition: all 0.18s ease;
     }
-    .pin:active { transform: scale(0.95); }
-    .pin-dot { width: 7px; height: 7px; border-radius: 50%; animation: dotPulse 3.2s ease-in-out infinite; }
+    .pin.picked {
+      background: linear-gradient(135deg, #2FB586 0%, #1F936A 100%);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 6px 18px rgba(31, 147, 106, 0.42);
+      transform: translate(-50%, -108%) scale(1.05);
+    }
+    .pin .pin-dot { width: 7px; height: 7px; border-radius: 50%; animation: dotPulse 3.2s ease-in-out infinite; }
+    .pin .pin-chk { display: none; font-size: 11px; font-weight: 700; }
+    .pin.picked .pin-dot { display: none; }
+    .pin.picked .pin-chk { display: inline; }
+    .pin-lv { font-size: 10px; opacity: 0.72; font-weight: 600; }
+
     .forest-bottom-cta {
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
-      bottom: calc(32px + env(safe-area-inset-bottom));
+      bottom: calc(30px + env(safe-area-inset-bottom));
       z-index: 12;
-      padding: 13px 34px;
+      padding: 13px 30px;
       border-radius: 999px;
-      background: rgba(36, 97, 92, 0.92);
+      background: rgba(33, 87, 75, 0.94);
       backdrop-filter: blur(12px);
       color: #fff;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       white-space: nowrap;
-      box-shadow: 0 12px 28px rgba(36, 97, 92, 0.34);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(24, 72, 58, 0.36);
+    }
+    .forest-cta-cnt {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* ================= 音乐基因分析页 & 知音分享页 ================= */
+    /* ================= 音乐基因分析页 ================= */
     .head-curve {
-      background: linear-gradient(155deg, #24615C 0%, #448980 100%);
-      padding: calc(14px + env(safe-area-inset-top)) 18px 26px;
+      background: linear-gradient(155deg, #21574B 0%, #3E8473 100%);
+      padding: calc(14px + env(safe-area-inset-top)) 18px 24px;
       color: #fff;
       border-bottom-left-radius: 30px;
       border-bottom-right-radius: 30px;
@@ -400,18 +373,18 @@
       justify-content: space-between;
     }
     .page-pad {
-      padding: 22px 20px 16px;
+      padding: 20px 18px 16px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
     .clean-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
     .clean-tile {
-      height: 118px;
+      height: 116px;
       background: var(--white);
       border-radius: 22px;
       border: 1.5px solid var(--line);
-      box-shadow: 0 6px 20px rgba(29,38,37,0.045);
+      box-shadow: 0 6px 20px rgba(29, 45, 39, 0.045);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -422,7 +395,7 @@
     .clean-tile.active {
       border-color: var(--sage-mid);
       background: #F4FAF8;
-      box-shadow: 0 8px 24px rgba(63,132,124,0.14);
+      box-shadow: 0 8px 24px rgba(56, 132, 114, 0.14);
     }
     .clean-ico { width: 44px; height: 44px; border-radius: 15px; display: flex; align-items: center; justify-content: center; }
     .clean-name { font-size: 14.5px; font-weight: 600; color: var(--ink); }
@@ -431,7 +404,7 @@
       border-radius: 22px;
       padding: 16px;
       border: 1px solid var(--line);
-      box-shadow: 0 6px 20px rgba(29,38,37,0.04);
+      box-shadow: 0 6px 20px rgba(29, 45, 39, 0.04);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -461,7 +434,7 @@
       border-radius: 20px;
       padding: 0 18px;
       border: 1px solid var(--line);
-      box-shadow: 0 4px 16px rgba(29,38,37,0.03);
+      box-shadow: 0 4px 16px rgba(29, 45, 39, 0.03);
     }
     .fold-btn {
       width: 100%;
@@ -476,7 +449,7 @@
     .chip {
       padding: 7px 14px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 500;
       background: var(--tint);
       color: var(--ink);
@@ -486,87 +459,42 @@
       width: 100%;
       height: 50px;
       border-radius: 999px;
-      background: linear-gradient(135deg, #24615C 0%, #3F847C 100%);
+      background: linear-gradient(135deg, #21574B 0%, #36806E 100%);
       color: #fff;
       font-size: 15px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 24px rgba(36,97,92,0.24);
+      box-shadow: 0 10px 24px rgba(33, 87, 75, 0.24);
     }
     .cta-green:active { transform: scale(0.98); }
 
-    /* 花束卡片 */
-    .bq-card {
-      background: var(--white);
-      border-radius: 26px;
-      padding: 18px;
-      border: 1px solid var(--line);
-      box-shadow: 0 10px 28px rgba(29,38,37,0.055);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-    .bq-img-box {
-      width: 100%;
-      height: 260px;
-      border-radius: 20px;
-      background: #FAF8F3;
+    /* ================= 声学基因报告 + 自动甜美朗读条 ================= */
+    .rep-voice-bar {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 10px 13px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .bq-img-box img { height: 96%; width: auto; mix-blend-mode: multiply; }
-
-    /* ================= 你听（歌单 + 专属电台） ================= */
-    .radio-hero {
-      background: linear-gradient(145deg, #215752 0%, #3B7E76 100%);
-      border-radius: 26px;
-      padding: 20px;
-      color: #fff;
-      box-shadow: 0 14px 34px rgba(33,87,82,0.24);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .radio-row { display: flex; align-items: center; gap: 13px; }
-    .radio-art {
-      width: 60px;
-      height: 60px;
-      border-radius: 17px;
-      background: #FAF6EC;
-      overflow: hidden;
-      flex-shrink: 0;
-      padding: 3px;
-    }
-    .radio-art img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
-    .wave { display: inline-flex; align-items: center; gap: 3px; height: 14px; }
-    .wave span { width: 3px; height: 14px; border-radius: 99px; background: #A9E6D2; transform: scaleY(0.35); }
-    .wave.on span { animation: waveBar 1.0s ease-in-out infinite; }
-    .wave.on span:nth-child(2) { animation-delay: 0.2s; background: #fff; }
-    .wave.on span:nth-child(3) { animation-delay: 0.4s; background: #F7D47C; }
-    .wave.on span:nth-child(4) { animation-delay: 0.6s; }
-    .r-btns { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 9px; }
-    .r-w { height: 40px; border-radius: 999px; background: #fff; color: var(--sage-deep); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-    .r-g { height: 40px; border-radius: 999px; background: rgba(255,255,255,0.18); color: #fff; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.22); }
-    /* 专业版声学基因报告 */
     .rep-hero {
-      background: linear-gradient(155deg, #215B56 0%, #3F847C 100%);
+      background: linear-gradient(155deg, #21574B 0%, #3C8270 100%);
       border-radius: 26px;
       padding: 20px;
       color: #fff;
-      box-shadow: 0 14px 34px rgba(33,87,82,0.22);
+      box-shadow: 0 14px 34px rgba(33, 87, 75, 0.22);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
     .rep-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .rep-stat {
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
       padding: 11px 12px;
     }
@@ -577,17 +505,165 @@
       border-radius: 22px;
       padding: 18px;
       border: 1px solid var(--line);
-      box-shadow: 0 6px 20px rgba(29,38,37,0.04);
+      box-shadow: 0 6px 20px rgba(29, 45, 39, 0.04);
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
     .freq-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .freq-track { height: 92px; border-radius: 14px; background: var(--tint); display: flex; align-items: flex-end; padding: 6px; }
+    .freq-track { height: 90px; border-radius: 14px; background: var(--tint); display: flex; align-items: flex-end; padding: 6px; }
     .freq-fill { width: 100%; border-radius: 9px; transition: height 0.55s ease; }
     .dim-row { display: flex; flex-direction: column; gap: 6px; }
     .dim-bar { height: 7px; border-radius: 99px; background: var(--tint); overflow: hidden; }
     .dim-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+
+    /* ================= 知音分享（Kinfolk 极简杂志审美 + 动态定制花束） ================= */
+    .share-topbar {
+      padding: calc(14px + env(safe-area-inset-top)) 18px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .share-back {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid rgba(28, 49, 40, 0.05);
+      box-shadow: 0 3px 10px rgba(24, 48, 38, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #264236;
+      font-size: 18px;
+    }
+    .editorial-card {
+      background: #FFFFFF;
+      border-radius: 30px;
+      padding: 18px 18px 20px;
+      box-shadow: 0 14px 36px rgba(26, 52, 40, 0.06), 0 2px 6px rgba(26, 52, 40, 0.03);
+      border: 1px solid rgba(28, 49, 40, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .kinfolk-canvas-box {
+      width: 100%;
+      aspect-ratio: 1 / 1.02;
+      border-radius: 22px;
+      background: #F6F4EE;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #bouquetCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #bouquetCanvas.pop { transform: scale(1.03); }
+    .bouquet-poetic-title {
+      margin-top: 18px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #1F352C;
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+    .pill-row {
+      margin-top: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .floral-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1.2px solid #E3E9E5;
+      background: #FAFBF9;
+      color: #677A71;
+      transition: all 0.18s ease;
+    }
+    .floral-pill.active {
+      background: #ECF5F0;
+      border: 1.5px solid #9EC4B2;
+      color: #1D4334;
+      font-weight: 600;
+    }
+    .floral-pill.locked { opacity: 0.45; border-style: dashed; }
+    .note-input {
+      margin-top: 15px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 1px solid #EAEFEA;
+      background: #F7F8F6;
+      font-size: 13.5px;
+      color: #223B31;
+    }
+    .note-input::placeholder { color: #8FA098; }
+
+    /* ================= 你听（甜美闺蜜连播电台 + 歌单） ================= */
+    .radio-hero {
+      background: linear-gradient(145deg, #1E5448 0%, #377D6C 100%);
+      border-radius: 26px;
+      padding: 19px;
+      color: #fff;
+      box-shadow: 0 14px 34px rgba(30, 84, 72, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .radio-row { display: flex; align-items: center; gap: 13px; }
+    .radio-art {
+      width: 58px;
+      height: 58px;
+      border-radius: 17px;
+      background: #FAF6EC;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 4px;
+    }
+    .radio-art img { width: 100%; height: 100%; object-fit: contain; }
+    .wave { display: inline-flex; align-items: center; gap: 3px; height: 14px; }
+    .wave span { width: 3px; height: 14px; border-radius: 99px; background: #A9E6D2; transform: scaleY(0.35); }
+    .wave.on span { animation: waveBar 1.0s ease-in-out infinite; }
+    .wave.on span:nth-child(2) { animation-delay: 0.2s; background: #fff; }
+    .wave.on span:nth-child(3) { animation-delay: 0.4s; background: #F7D47C; }
+    .wave.on span:nth-child(4) { animation-delay: 0.6s; }
+    .radio-caption {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 15px;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.94);
+    }
+    .radio-prog {
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .radio-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: #F6D57A;
+      border-radius: 99px;
+      transition: width 0.25s linear;
+    }
+    .r-btns { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 9px; }
+    .r-w { height: 42px; border-radius: 999px; background: #fff; color: var(--sage-deep); font-size: 13.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .r-g { height: 42px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); color: #fff; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.24); }
 
     .pl-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
     .ex-pill {
@@ -607,24 +683,27 @@
     .pl-list {
       background: var(--white);
       border-radius: 24px;
-      padding: 6px 16px;
+      padding: 6px 14px;
       border: 1px solid var(--line);
-      box-shadow: 0 6px 20px rgba(29,38,37,0.04);
+      box-shadow: 0 6px 20px rgba(29, 45, 39, 0.04);
     }
     .track {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 14px 2px;
+      padding: 13px 6px;
       border-bottom: 1px solid var(--line);
+      border-radius: 14px;
+      transition: background 0.18s ease;
     }
     .track:last-child { border-bottom: none; }
-    .tr-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .track.playing { background: #F0F8F4; }
+    .tr-l { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .tr-idx { font-size: 12px; color: var(--muted); font-weight: 600; width: 20px; flex-shrink: 0; }
+    .track.playing .tr-idx { color: var(--sage-mid); }
     .tr-name { font-size: 14.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tr-art { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .tr-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .tr-btn {
       width: 34px;
       height: 34px;
@@ -636,7 +715,49 @@
       justify-content: center;
       font-size: 11px;
       font-weight: 700;
+      flex-shrink: 0;
     }
+
+    /* 主播实时对话气泡 */
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 38vh;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .bubble.host {
+      align-self: flex-start;
+      background: #EFF7F3;
+      color: #1D3B31;
+      border-bottom-left-radius: 6px;
+    }
+    .bubble.user {
+      align-self: flex-end;
+      background: #21574B;
+      color: #FFFFFF;
+      border-bottom-right-radius: 6px;
+    }
+    .mic-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--sage-tint);
+      color: var(--sage-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mic-btn.rec { background: #E35D6A; color: #FFFFFF; animation: dotPulse 1.1s infinite; }
 
     /* ================= 底部悬浮双栏 + 居中相机圆钮 ================= */
     .dock {
@@ -648,12 +769,12 @@
       max-width: 480px;
       height: calc(70px + env(safe-area-inset-bottom));
       padding: 0 28px env(safe-area-inset-bottom);
-      background: rgba(255,255,255,0.94);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-top-left-radius: 26px;
       border-top-right-radius: 26px;
-      box-shadow: 0 -8px 28px rgba(29,52,48,0.08);
+      box-shadow: 0 -8px 28px rgba(24, 52, 44, 0.08);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -684,16 +805,15 @@
       align-items: center;
       justify-content: center;
       transform: translateY(-18px);
-      box-shadow: 0 10px 24px rgba(63,132,124,0.34), 0 0 0 5px var(--bg);
+      box-shadow: 0 10px 24px rgba(56, 132, 114, 0.34), 0 0 0 5px var(--bg);
     }
     .dock-cam:active { transform: translateY(-18px) scale(0.94); }
 
-    /* 通用弹窗 */
     .mask {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(29, 38, 37, 0.34);
+      background: rgba(20, 38, 32, 0.38);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: flex-end;
@@ -705,12 +825,12 @@
       background: var(--white);
       border-top-left-radius: 28px;
       border-top-right-radius: 28px;
-      padding: 22px 20px calc(26px + env(safe-area-inset-bottom));
+      padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      animation: sheetUp 0.26s ease both;
-      max-height: 82vh;
+      gap: 13px;
+      animation: sheetUp 0.25s ease both;
+      max-height: 84vh;
       overflow-y: auto;
     }
     .toast {
@@ -719,20 +839,20 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 90;
-      background: rgba(29, 38, 37, 0.9);
+      background: rgba(22, 44, 36, 0.92);
       color: #fff;
       font-size: 12.5px;
       padding: 10px 18px;
       border-radius: 999px;
       max-width: calc(100vw - 36px);
       text-align: center;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
     }
     .load-mask {
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(248,249,246,0.75);
+      background: rgba(246, 248, 246, 0.78);
       backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
@@ -743,30 +863,26 @@
       padding: 26px 30px;
       border-radius: 26px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(32,68,63,0.16);
+      box-shadow: 0 20px 50px rgba(24, 58, 46, 0.16);
     }
-    .load-box img { width: 58px; mix-blend-mode: multiply; margin-bottom: 12px; animation: dotPulse 1.8s infinite; }
+    .load-box img { width: 56px; mix-blend-mode: multiply; margin-bottom: 12px; animation: dotPulse 1.8s infinite; }
   </style>
 </head>
 <body>
   <div class="app">
     <!-- ================= 1. 我懂（默认首页） ================= -->
     <section id="viewHome" class="page">
-      <div id="heroForestStage" class="living-stage hero-forest">
-        <img class="base-art" src="/assets/forest-pano.jpg" alt="" />
-        <!-- 羽化局部动态摇曳树冠层（保持油画/水彩细腻感的同时真实随风晃动！） -->
-        <img class="sway-layer hero-sway-ginkgo" src="/assets/forest-pano.jpg" alt="" />
-        <img class="sway-layer hero-sway-cedar" src="/assets/forest-pano.jpg" alt="" />
-        <img class="sway-layer hero-sway-flora" src="/assets/forest-pano.jpg" alt="" />
-        <div class="sunbeam-layer"></div>
-        <canvas id="heroBreezeCanvas" class="breeze-canvas"></canvas>
-        <div class="hero-top-mist"></div>
+      <div id="heroForestStage" class="woodland-stage hero-forest">
+        <img class="static-bg" src="/assets/woodland-home.jpg" alt="" />
+        <canvas id="canvasHome" class="forest-canvas"></canvas>
+        <div class="sunbeams"></div>
+        <canvas id="particlesHome" class="particles-canvas"></canvas>
 
-        <!-- 无白底透明 Logo -->
         <div class="hero-brand">
           <img class="brand-mark" src="/assets/logo-mark.png" alt="懂听" />
           <span class="brand-word">懂听</span>
         </div>
+        <div id="homeGrowthBadge" class="growth-pill-home">萌芽初林 · 2/5 株</div>
       </div>
 
       <button class="forest-pill-btn" onclick="openForest()">
@@ -787,8 +903,8 @@
 
         <div class="feature-card" onclick="openView('viewShare')">
           <div class="fc-left">
-            <div class="fc-ico" style="background:#FAF6EC;">
-              <img src="/assets/bouquet.jpg" alt="" />
+            <div class="fc-ico" style="background:#F6F4EE;padding:4px;">
+              <img src="/assets/wrap-back.png" alt="" />
             </div>
             <span class="fc-title">知音分享</span>
           </div>
@@ -797,7 +913,7 @@
       </div>
     </section>
 
-    <!-- ================= 2. 音乐基因 · 分析界面（纯净无小字注释） ================= -->
+    <!-- ================= 2. 音乐基因 · 分析界面 ================= -->
     <section id="viewAnalyze" class="page hidden">
       <div class="head-curve">
         <button class="round-back" style="background:rgba(255,255,255,0.2);color:#fff;box-shadow:none;" onclick="openView('viewHome')">‹</button>
@@ -833,7 +949,6 @@
           </button>
         </div>
 
-        <!-- 点击才展开对应输入面板 -->
         <div id="pFile" class="panel-box hidden">
           <label class="drop-area">
             <span id="fileTxt">轻点选择歌单文件</span>
@@ -861,13 +976,12 @@
           <input id="songIn" type="text" class="input-clean" placeholder="输入歌名 - 歌手，如：红豆 - 方大同" />
         </div>
 
-        <!-- 自主定义品味偏好（折叠） -->
         <div id="tasteWrap" class="fold-card">
           <button class="fold-btn" onclick="toggleTaste()">
             <span>自主定义品味偏好</span>
             <span id="tasteArr" style="color:var(--muted);font-size:18px;">›</span>
           </button>
-          <div id="tasteBody" class="hidden" style="padding-bottom:16px;display:flex;flex-direction:column;gap:14px;">
+          <div id="tasteBody" class="hidden" style="padding-bottom:16px;">
             <div id="tasteChips" class="chips"></div>
           </div>
         </div>
@@ -876,10 +990,10 @@
       </div>
     </section>
 
-    <!-- ================= 2.5 声学基因报告（点击一键分析先看专业报告） ================= -->
+    <!-- ================= 2.5 声学基因报告（自动甜美闺蜜语音朗读） ================= -->
     <section id="viewReport" class="page hidden">
       <div class="head-curve">
-        <button class="round-back" style="background:rgba(255,255,255,0.2);color:#fff;box-shadow:none;" onclick="openView('viewAnalyze')">‹</button>
+        <button class="round-back" style="background:rgba(255,255,255,0.2);color:#fff;box-shadow:none;" onclick="stopVoice();openView('viewAnalyze')">‹</button>
         <span style="font-size:17.5px;font-weight:700;letter-spacing:0.04em;">声学基因报告</span>
         <span id="repPlantPill" style="font-size:11px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,0.18);color:#fff;">金叶银杏</span>
       </div>
@@ -887,13 +1001,23 @@
       <div class="page-pad">
         <div class="rep-hero">
           <div style="display:flex;align-items:center;gap:12px;">
-            <div class="radio-art" style="width:56px;height:56px;"><img src="/assets/ginkgo.jpg" alt="" /></div>
+            <div class="radio-art" style="width:54px;height:54px;"><img id="repPlantImg" src="/assets/plant-ginkgo.png" alt="" /></div>
             <div style="flex:1;min-width:0;">
-              <div style="font-size:11px;opacity:0.8;letter-spacing:0.08em;">DONGTING MUSIC DNA</div>
+              <div id="repGrowthTip" style="font-size:11px;opacity:0.84;">小森林已为你生长新枝叶</div>
               <div id="repTitle" style="font-size:18px;font-weight:700;margin-top:2px;">暖调胶片 · 都会夜航</div>
             </div>
           </div>
-          <p id="repSummary" style="font-size:12.5px;line-height:1.68;opacity:0.92;"></p>
+
+          <!-- 自动语音播报条（MiniMax 甜美闺蜜声线） -->
+          <div class="rep-voice-bar">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <div id="repWave" class="wave"><span></span><span></span><span></span><span></span></div>
+              <span id="repVoiceStatus" style="font-size:12px;opacity:0.94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">小听正在轻声为你朗读报告…</span>
+            </div>
+            <button id="repVoiceBtn" onclick="toggleReportVoice()" style="padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.22);color:#fff;font-size:11.5px;font-weight:600;flex-shrink:0;">暂停</button>
+          </div>
+
+          <p id="repSummary" style="font-size:12.5px;line-height:1.68;opacity:0.94;"></p>
           <div class="rep-grid-4">
             <div class="rep-stat"><div class="rep-stat-l">核心律动</div><div id="repBpm" class="rep-stat-v">84–108 BPM</div></div>
             <div class="rep-stat"><div class="rep-stat-l">调性色彩</div><div id="repKey" class="rep-stat-v">都会小调 · 七和弦</div></div>
@@ -909,12 +1033,12 @@
           </div>
           <div class="freq-cols">
             <div>
-              <div class="freq-track"><div id="rbLow" class="freq-fill" style="height:70%;background:#24615C;"></div></div>
+              <div class="freq-track"><div id="rbLow" class="freq-fill" style="height:70%;background:#21574B;"></div></div>
               <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:7px;"><span style="color:var(--sub);">低频</span><strong id="rvLow">70%</strong></div>
               <div style="font-size:10.5px;color:var(--muted);">20–250Hz</div>
             </div>
             <div>
-              <div class="freq-track"><div id="rbMid" class="freq-fill" style="height:90%;background:#3F847C;"></div></div>
+              <div class="freq-track"><div id="rbMid" class="freq-fill" style="height:90%;background:#388472;"></div></div>
               <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:7px;"><span style="color:var(--sub);">中频</span><strong id="rvMid">90%</strong></div>
               <div style="font-size:10.5px;color:var(--muted);">250–4kHz</div>
             </div>
@@ -935,51 +1059,58 @@
       </div>
     </section>
 
-    <!-- ================= 3. 知音分享 · 音乐花束 ================= -->
+    <!-- ================= 3. 知音分享（Kinfolk 审美 + 按所选植物动态定制花束） ================= -->
     <section id="viewShare" class="page hidden">
-      <div class="head-curve">
-        <button class="round-back" style="background:rgba(255,255,255,0.2);color:#fff;box-shadow:none;" onclick="openView('viewHome')">‹</button>
-        <span style="font-size:17.5px;font-weight:700;letter-spacing:0.04em;">知音分享</span>
+      <div class="share-topbar">
+        <button class="share-back" onclick="openView('viewHome')">‹</button>
+        <span style="font-size:17px;font-weight:700;color:#203A2F;letter-spacing:0.02em;">知音分享</span>
         <span style="width:38px;"></span>
       </div>
-      <div class="page-pad">
-        <div class="bq-card">
-          <div class="bq-img-box"><img src="/assets/bouquet.jpg" alt="音乐花束" /></div>
-          <div style="font-size:18px;font-weight:700;">微醺与雪松</div>
-          <div class="chips" id="bqChips">
-            <button class="chip on" onclick="this.classList.toggle('on')">金叶银杏</button>
-            <button class="chip on" onclick="this.classList.toggle('on')">晚香玉</button>
-            <button class="chip" onclick="this.classList.toggle('on')">雾林雪松</button>
-            <button class="chip" onclick="this.classList.toggle('on')">蓝雪花</button>
+
+      <div class="page-pad" style="padding-top:10px;">
+        <div class="editorial-card">
+          <div class="kinfolk-canvas-box">
+            <canvas id="bouquetCanvas"></canvas>
+            <div id="bqEmptyHint" class="hidden" style="position:absolute;text-align:center;color:#93A098;font-size:13px;line-height:1.6;">轻点下方已长出的植物标签<br/>即可扎出你的专属音乐花束</div>
           </div>
-          <input id="bqMsg" type="text" class="input-clean" placeholder="写一句送给朋友的话…" />
+
+          <div id="bouquetTitle" class="bouquet-poetic-title">银杏与晚风</div>
+          <div id="bqPillRow" class="pill-row"></div>
+          <input id="bqMsg" type="text" class="note-input" placeholder="写一句送给朋友的话..." />
         </div>
-        <button class="cta-green" onclick="shareBouquet()">生成花束送给友人</button>
+
+        <button id="bqShareBtn" class="cta-green" onclick="shareBouquet()">生成花束送给友人</button>
       </div>
     </section>
 
-    <!-- ================= 4. 你听（歌单 + 专属深夜电台） ================= -->
+    <!-- ================= 4. 你听（甜美闺蜜连播电台 + 歌单） ================= -->
     <section id="viewListen" class="page hidden">
       <div style="padding:calc(16px + env(safe-area-inset-top)) 20px 10px;display:flex;align-items:center;justify-content:space-between;">
         <h1 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">你听</h1>
-        <button class="chip on" style="background:var(--sage-tint);color:var(--sage-deep);font-weight:600;" onclick="copyAllAndOpen('netease')">导出</button>
+        <button class="chip" style="background:var(--sage-tint);color:var(--sage-deep);font-weight:600;" onclick="copyAllAndOpen('netease')">导出</button>
       </div>
 
       <div class="page-pad" style="padding-top:8px;">
         <div class="radio-hero">
           <div class="radio-row">
-            <div class="radio-art"><img src="/assets/ginkgo.jpg" alt="" /></div>
+            <div class="radio-art"><img id="radioArtImg" src="/assets/plant-ginkgo.png" alt="" /></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;">
                 <div id="radioWave" class="wave"><span></span><span></span><span></span><span></span></div>
-                <span id="radioState" style="font-size:11.5px;opacity:0.88;">专属深夜电台</span>
+                <span id="radioState" style="font-size:11.5px;opacity:0.9;">专属音乐电台 · 待机</span>
               </div>
-              <div id="plTitle" style="font-size:17px;font-weight:700;">金叶银杏 · 微醺夜航</div>
+              <div id="plTitle" style="font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">金叶银杏 · 微醺夜航</div>
             </div>
           </div>
+
+          <div id="radioCaptionBox" class="radio-caption hidden">
+            <div id="radioCaptionText"></div>
+            <div class="radio-prog"><div id="radioProgFill" class="radio-prog-fill"></div></div>
+          </div>
+
           <div class="r-btns">
             <button id="radioPlayBtn" class="r-w" onclick="toggleRadio()">▶ 收听电台</button>
-            <button class="r-g" onclick="openChatSheet()">打断问主播</button>
+            <button class="r-g" onclick="interruptAndAskHost()">打断问主播</button>
           </div>
         </div>
 
@@ -994,43 +1125,29 @@
       </div>
     </section>
 
-    <!-- ================= 5. 全屏活体「我的音乐小森林」 ================= -->
-    <div id="viewForest" class="living-stage forest-full hidden">
-      <img class="base-art" src="/assets/forest-meadow.jpg" alt="" />
-      <!-- 4 组独立羽化随风摇曳层（银杏/雪松/晚香玉/蓝雪花各有不同风频） -->
-      <img class="sway-layer meadow-sway-ginkgo" src="/assets/forest-meadow.jpg" alt="" />
-      <img class="sway-layer meadow-sway-cedar" src="/assets/forest-meadow.jpg" alt="" />
-      <img class="sway-layer meadow-sway-flowers" src="/assets/forest-meadow.jpg" alt="" />
-      <img class="sway-layer meadow-sway-blue" src="/assets/forest-meadow.jpg" alt="" />
-      <div class="sunbeam-layer"></div>
-      <canvas id="meadowBreezeCanvas" class="breeze-canvas"></canvas>
+    <!-- ================= 5. 全屏成长型「我的音乐小森林」 ================= -->
+    <div id="viewForest" class="woodland-stage forest-full hidden">
+      <img class="static-bg" src="/assets/woodland-full.jpg" alt="" />
+      <canvas id="canvasFull" class="forest-canvas"></canvas>
+      <div class="sunbeams"></div>
+      <canvas id="particlesFull" class="particles-canvas"></canvas>
 
       <div class="nav-floating">
         <button class="round-back" onclick="closeForest()">‹</button>
         <span class="nav-title-glass">我的音乐小森林</span>
-        <span style="width:38px;"></span>
+        <button id="forestStageBtn" class="stage-badge-btn" onclick="openGrowthModal()">萌芽 · 2/5</button>
       </div>
 
-      <button class="pin" style="top:30%;right:8%;" onclick="openPlantInfo('金叶银杏', 'City Pop · 暖调微醺', 0)">
-        <span class="pin-dot" style="background:#EBB84D;"></span><span>金叶银杏</span>
-      </button>
-      <button class="pin" style="top:24%;left:7%;" onclick="openPlantInfo('雾林雪松', '后摇 · 深夜独处', 1)">
-        <span class="pin-dot" style="background:#4D8F87;animation-delay:0.8s;"></span><span>雾林雪松</span>
-      </button>
-      <button class="pin" style="bottom:27%;left:7%;" onclick="openPlantInfo('晚香玉', 'R&B · 温柔治愈', 2)">
-        <span class="pin-dot" style="background:#E598A8;animation-delay:1.5s;"></span><span>晚香玉</span>
-      </button>
-      <button class="pin" style="bottom:19%;right:7%;" onclick="openPlantInfo('蓝雪花', '民谣 · 清晨漫步', 3)">
-        <span class="pin-dot" style="background:#6CA4EC;animation-delay:2.2s;"></span><span>蓝雪花</span>
-      </button>
+      <div id="forestPinsLayer"></div>
 
-      <button class="forest-bottom-cta" onclick="closeForest();openView('viewShare');">扎花束送友</button>
+      <button class="forest-bottom-cta" onclick="closeForest();openView('viewShare');">
+        <span>扎花束送友</span>
+        <span id="forestPickCnt" class="forest-cta-cnt">2</span>
+      </button>
     </div>
 
-    <!-- 隐藏的拍照识场景文件选择（兼容手机直接调摄像头或相册） -->
     <input id="camInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="onCameraScene(event)" />
 
-    <!-- 底部双栏 + 居中悬浮薄荷相机圆钮 -->
     <nav id="bottomDock" class="dock">
       <button id="dUnderstand" class="dock-tab active" onclick="openView('viewHome')">
         <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h2.5m3-6v12m4-9v6m4-10v14m2.5-7H20"/></svg>
@@ -1046,7 +1163,6 @@
     </nav>
   </div>
 
-  <!-- 通用底部弹层 -->
   <div id="modalMask" class="mask hidden" onclick="closeModal()">
     <div id="modalBody" class="sheet" onclick="event.stopPropagation()"></div>
   </div>
@@ -1061,14 +1177,105 @@
   <script>
     const $ = id => document.getElementById(id);
     const TAGS = ['City Pop', 'R&B', '爵士', '民谣', '后摇', '华语', '日系', '欧美', '深夜微醺', '温柔治愈', '晴朗欢快'];
+
+    const SPECIES = {
+      ginkgo:   { key: 'ginkgo',   name: '金叶银杏', mood: 'City Pop · 都市暖风', dot: '#E6AE1A', plantSrc: '/assets/plant-ginkgo.png',   sprigSrc: '/assets/sprig-ginkgo.png',   pinFull: { left: '34%', top: '31%' } },
+      cedar:    { key: 'cedar',    name: '翠绿雪松', mood: '民谣 · 林间独处',    dot: '#38A169', plantSrc: '/assets/plant-cedar.png',    sprigSrc: '/assets/sprig-cedar.png',    pinFull: { left: '73%', top: '32%' } },
+      tuberose: { key: 'tuberose', name: '晚香玉',   mood: 'R&B · 治愈晚安',     dot: '#E8B3BC', plantSrc: '/assets/plant-tuberose.png', sprigSrc: '/assets/plant-tuberose.png', pinFull: { left: '19%', top: '59%' } },
+      rose:     { key: 'rose',     name: '野蔷薇',   mood: '浪漫 · 午后微光',    dot: '#EE99AD', plantSrc: '/assets/plant-rose.png',     sprigSrc: '/assets/sprig-rose.png',     pinFull: { left: '25%', top: '73%' } },
+      plumbago: { key: 'plumbago', name: '蓝雪花',   mood: '晴空 · 欢快轻盈',    dot: '#4E9BF5', plantSrc: '/assets/plant-plumbago.png', sprigSrc: '/assets/sprig-plumbago.png', pinFull: { left: '80%', top: '68%' } }
+    };
+    const SPECIES_ORDER = ['ginkgo', 'cedar', 'tuberose', 'rose', 'plumbago'];
+
     const DEFAULT_TRACKS = [
-      { title: 'My Jinji', artist: '落日飞车', intro: '模拟合成器与萨克斯铺开暖调夜色，像晚风拂过金叶银杏。' },
-      { title: 'Midnight Pretenders', artist: '亜蘭知子', intro: '丝滑电钢琴与都会贝斯线交错，适合在微醺的夜晚静静听完。' },
-      { title: '红豆', artist: '方大同', intro: '温柔的爵士吉他与克制转音，把熟悉的故事唱出崭新的温度。' },
-      { title: '4:00 A.M.', artist: '大貫妙子', intro: '坂本龙一精妙的和声留白，让凌晨四点的安静变得格外迷人。' },
-      { title: 'Pink + White', artist: 'Frank Ocean', intro: '轻盈摇摆的律动与温柔弦乐，像夏日黄昏留下的胶片。' },
-      { title: 'Show Me How', artist: 'Men I Trust', intro: '松弛的贝斯与耳语般的人声，最适合一个人慢慢放空。' }
+      { title: 'My Jinji', artist: '落日飞车', reason: '模拟合成器与萨克斯铺开暖调夜色，像晚风拂过金叶银杏。' },
+      { title: 'Midnight Pretenders', artist: '亜蘭知子', reason: '丝滑电钢琴与都会贝斯线交错，适合在微醺的夜晚静静听完。' },
+      { title: '红豆', artist: '方大同', reason: '温柔的爵士吉他与克制转音，把熟悉的故事唱出崭新的温度。' },
+      { title: '4:00 A.M.', artist: '大貫妙子', reason: '坂本龙一精妙的和声留白，让凌晨四点的安静变得格外迷人。' },
+      { title: 'Pink + White', artist: 'Frank Ocean', reason: '轻盈摇摆的律动与温柔弦乐，像夏日黄昏留下的胶片。' },
+      { title: 'Show Me How', artist: 'Men I Trust', reason: '松弛的贝斯与耳语般的人声，最适合一个人慢慢放空。' }
     ];
+
+    /* ================= 随使用逐渐茂密长大的小森林状态（持久化） ================= */
+    const FOREST_STORAGE_KEY = 'dt_forest_growth_v2';
+    function loadForestState() {
+      try {
+        const raw = localStorage.getItem(FOREST_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.plants && typeof parsed.analysesCount === 'number') return parsed;
+        }
+      } catch (_e) {}
+      // 首次使用：萌芽初林（1 株幼年银杏 + 1 株幼苗晚香玉），随每次听歌分析逐渐长出更多品种并变得茂密高大！
+      return {
+        analysesCount: 1,
+        plants: {
+          ginkgo:   { level: 1, songs: 8 },
+          tuberose: { level: 1, songs: 6 }
+        },
+        picked: ['ginkgo', 'tuberose']
+      };
+    }
+
+    const forestStore = loadForestState();
+    function saveForestState() {
+      try { localStorage.setItem(FOREST_STORAGE_KEY, JSON.stringify(forestStore)); } catch (_e) {}
+    }
+
+    function getForestStageInfo() {
+      const unlocked = SPECIES_ORDER.filter(k => forestStore.plants[k]);
+      const totalLv = unlocked.reduce((a, k) => a + (forestStore.plants[k]?.level || 1), 0);
+      let label = '萌芽初林';
+      if (unlocked.length >= 5 && totalLv >= 11) label = '繁花秘境';
+      else if (unlocked.length >= 4 || totalLv >= 8) label = '青葱林间';
+      else if (unlocked.length >= 3 || totalLv >= 4) label = '晨光幼林';
+      return { label, unlocked, totalLv };
+    }
+
+    // 根据本次分析结果自动匹配植物：未解锁则新长出一株，已解锁则向上成长更茂密！
+    function matchPlantFromAnalysis(analysis) {
+      if (analysis?.plantKey && SPECIES[analysis.plantKey]) return analysis.plantKey;
+      const text = `${analysis?.mainStyle || ''} ${analysis?.summary || ''} ${(analysis?.styleTags || []).join(' ')}`;
+      if (/[欢快愉悦晴朗阳光轻快流行日音]/u.test(text)) return 'plumbago';
+      if (/[民谣后摇摇滚原声森林安静木吉他]/u.test(text)) return 'cedar';
+      if (/[浪漫法语蔷薇甜美恋爱午后]/u.test(text)) return 'rose';
+      if (/[R&B|Soul|治愈|晚安|温柔|抒情|雨天]/iu.test(text)) return 'tuberose';
+      return 'ginkgo';
+    }
+
+    function growForestFromAnalysis(analysis, addSongs = 8) {
+      let key = matchPlantFromAnalysis(analysis);
+      const locked = SPECIES_ORDER.filter(k => !forestStore.plants[k]);
+      // 如果命中的植物已经 Lv.2+ 且森林里还有未解锁品种，优先让小森林自然长出新品种变得丰富！
+      if (forestStore.plants[key] && forestStore.plants[key].level >= 2 && locked.length > 0) {
+        key = locked[0];
+      }
+      forestStore.analysesCount = (forestStore.analysesCount || 0) + 1;
+      let isNew = false;
+      if (!forestStore.plants[key]) {
+        forestStore.plants[key] = { level: 1, songs: addSongs };
+        isNew = true;
+        if (!forestStore.picked.includes(key)) forestStore.picked.push(key);
+      } else {
+        forestStore.plants[key].level = Math.min(4, (forestStore.plants[key].level || 1) + 1);
+        forestStore.plants[key].songs = (forestStore.plants[key].songs || 6) + addSongs;
+      }
+      saveForestState();
+      syncForestUI();
+      return { key, isNew, level: forestStore.plants[key].level };
+    }
+
+    // 供用户体验森林随使用逐渐长大的快捷演示（仅在点击顶部成长进度胶囊时出现）
+    function simulateOneGrowth() {
+      const locked = SPECIES_ORDER.filter(k => !forestStore.plants[k]);
+      const nextKey = locked.length ? locked[0] : SPECIES_ORDER[forestStore.analysesCount % SPECIES_ORDER.length];
+      const res = growForestFromAnalysis({ plantKey: nextKey }, 6);
+      triggerGust(1.2);
+      closeModal();
+      toast(res.isNew
+        ? `小森林新长出一株「${SPECIES[res.key].name}」🌱`
+        : `「${SPECIES[res.key].name}」长高更茂密了（Lv.${res.level}）`);
+    }
 
     const state = {
       mode: '',
@@ -1077,37 +1284,176 @@
       tags: new Set(),
       tracks: DEFAULT_TRACKS.slice(),
       analysis: null,
+      reportNarration: '',
       linksMap: {},
       qqScheme: '',
+      introCache: {},
+      // 电台自动连播 & 打断对话状态
       radioOn: false,
+      radioToken: 0,
       radioIdx: 0,
-      audio: new Audio(),
-      uid: 'v2_' + (localStorage.getItem('dt_web_uid') || Math.random().toString(36).slice(2, 10))
+      radioPhase: 'idle', // idle | speaking | preview | paused_for_chat
+      resumeAfterChat: false,
+      hostHistory: [],
+      voiceAudio: new Audio(),
+      previewAudio: new Audio(),
+      voiceSpeaking: false,
+      reportSpeaking: false,
+      uid: 'v2_' + (localStorage.getItem('dt_web_uid') || (() => { const u = Math.random().toString(36).slice(2, 10); localStorage.setItem('dt_web_uid', u); return u; })())
     };
+    state.voiceAudio.playsInline = true;
+    state.previewAudio.playsInline = true;
 
     function toast(msg) {
       const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
-      clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2400);
+      clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
     function openView(id) {
+      if (id !== 'viewReport' && state.reportSpeaking) stopVoice();
       ['viewHome', 'viewAnalyze', 'viewReport', 'viewShare', 'viewListen'].forEach(v => $(v).classList.toggle('hidden', v !== id));
       $('dUnderstand').classList.toggle('active', id !== 'viewListen');
       $('dListen').classList.toggle('active', id === 'viewListen');
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (id === 'viewListen') renderPlaylist();
+      if (id === 'viewShare') { syncBouquetUI(false); setTimeout(renderKinfolkBouquet, 40); }
     }
 
     function openForest() {
       $('viewForest').classList.remove('hidden');
       $('bottomDock').classList.add('hidden');
-      resizeCanvases();
+      syncForestUI();
+      resizeAllCanvases();
     }
     function closeForest() {
       $('viewForest').classList.add('hidden');
       $('bottomDock').classList.remove('hidden');
     }
 
+    /* ================= MiniMax 甜美闺蜜温暖语音引擎 ================= */
+    let activeVoiceResolve = null;
+    function stopVoice() {
+      try { state.voiceAudio.pause(); state.voiceAudio.currentTime = 0; } catch (_e) {}
+      try { window.speechSynthesis?.cancel(); } catch (_e) {}
+      state.voiceSpeaking = false;
+      state.reportSpeaking = false;
+      $('repWave')?.classList.remove('on');
+      if (activeVoiceResolve) { const r = activeVoiceResolve; activeVoiceResolve = null; r('stopped'); }
+    }
+
+    function pickSweetBrowserVoice() {
+      const list = window.speechSynthesis?.getVoices?.() || [];
+      return list.find(v => /zh/i.test(v.lang) && /Tingting|Xiaoxiao|Meijia|Yaoyao|Female|女/i.test(v.name))
+        || list.find(v => /zh-CN/i.test(v.lang))
+        || null;
+    }
+
+    async function speakBestieVoice(text, { onStart, onEnd, speed = 0.98 } = {}) {
+      stopVoice();
+      const clean = String(text || '').replace(/[*#`>\[\]]/g, '').trim();
+      if (!clean) return 'empty';
+      state.voiceSpeaking = true;
+      if (onStart) onStart();
+
+      try {
+        const res = await fetch('/api/playlist/song-narrate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: clean, speed })
+        });
+        const data = await res.json();
+        if (data?.mode === 'minimax' && data.audioBase64) {
+          return await new Promise(resolve => {
+            activeVoiceResolve = resolve;
+            state.voiceAudio.src = `data:audio/mp3;base64,${data.audioBase64}`;
+            state.voiceAudio.onended = () => {
+              state.voiceSpeaking = false;
+              activeVoiceResolve = null;
+              if (onEnd) onEnd('ended');
+              resolve('ended');
+            };
+            state.voiceAudio.onerror = () => {
+              state.voiceSpeaking = false;
+              activeVoiceResolve = null;
+              if (onEnd) onEnd('error');
+              resolve('error');
+            };
+            state.voiceAudio.play().catch(() => {
+              // 移动端未触发用户手势时的自动播放限制
+              state.voiceSpeaking = false;
+              activeVoiceResolve = null;
+              if (onEnd) onEnd('blocked');
+              resolve('blocked');
+            });
+          });
+        }
+      } catch (_e) {}
+
+      // 自动平滑降级为浏览器中文女声（仅当未配置 MiniMax 密钥或网络异常）
+      return await new Promise(resolve => {
+        activeVoiceResolve = resolve;
+        if (!('speechSynthesis' in window)) {
+          state.voiceSpeaking = false;
+          activeVoiceResolve = null;
+          if (onEnd) onEnd('unsupported');
+          return resolve('unsupported');
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = 'zh-CN';
+          u.rate = 0.98;
+          u.pitch = 1.08;
+          const v = pickSweetBrowserVoice();
+          if (v) u.voice = v;
+          u.onend = () => { state.voiceSpeaking = false; activeVoiceResolve = null; if (onEnd) onEnd('ended'); resolve('ended'); };
+          u.onerror = () => { state.voiceSpeaking = false; activeVoiceResolve = null; if (onEnd) onEnd('error'); resolve('error'); };
+          window.speechSynthesis.speak(u);
+        } catch (_err) {
+          state.voiceSpeaking = false;
+          activeVoiceResolve = null;
+          if (onEnd) onEnd('error');
+          resolve('error');
+        }
+      });
+    }
+
+    async function playReportNarration() {
+      if (!state.reportNarration) return;
+      state.reportSpeaking = true;
+      $('repWave').classList.add('on');
+      $('repVoiceStatus').textContent = '小听正在为你轻声解读报告…';
+      $('repVoiceBtn').textContent = '暂停';
+      const status = await speakBestieVoice(state.reportNarration, {
+        onEnd: (st) => {
+          state.reportSpeaking = false;
+          $('repWave').classList.remove('on');
+          if (st === 'blocked') {
+            $('repVoiceStatus').textContent = '轻点右侧，听小听为你温暖解读';
+            $('repVoiceBtn').textContent = '▶ 朗读';
+          } else {
+            $('repVoiceStatus').textContent = '报告解读已完成';
+            $('repVoiceBtn').textContent = '重听';
+          }
+        }
+      });
+      if (status === 'blocked') {
+        $('repVoiceStatus').textContent = '轻点右侧，听小听为你温暖解读';
+        $('repVoiceBtn').textContent = '▶ 朗读';
+      }
+    }
+
+    function toggleReportVoice() {
+      if (state.reportSpeaking || state.voiceSpeaking) {
+        stopVoice();
+        $('repVoiceStatus').textContent = '已暂停报告朗读';
+        $('repVoiceBtn').textContent = '继续听';
+      } else {
+        playReportNarration();
+      }
+    }
+
+    /* ================= 输入与 DeepSeek 分析 ================= */
     function toggleMode(m) {
       state.mode = state.mode === m ? '' : m;
       [['file','tFile','pFile'],['shot','tShot','pShot'],['mood','tMood','pMood'],['song','tSong','pSong']].forEach(([k,b,p]) => {
@@ -1117,21 +1463,17 @@
       $('tasteWrap').classList.toggle('hidden', state.mode === 'song');
       $('goBtn').textContent = state.mode === 'song' ? '深度赏析' : '一键分析';
     }
-
     function toggleTaste() {
       const b = $('tasteBody');
       const open = b.classList.contains('hidden');
       b.classList.toggle('hidden', !open);
       $('tasteArr').textContent = open ? '⌄' : '›';
     }
-
     function renderTasteChips() {
       $('tasteChips').innerHTML = TAGS.map(t => `<button class="chip ${state.tags.has(t)?'on':''}" onclick="toggleTag('${t}')">${t}</button>`).join('');
     }
-    function toggleTag(t) {
-      state.tags.has(t) ? state.tags.delete(t) : state.tags.add(t);
-      renderTasteChips();
-    }
+    function toggleTag(t) { state.tags.has(t) ? state.tags.delete(t) : state.tags.add(t); renderTasteChips(); }
+    function fillMood(t) { $('moodIn').value = t; }
 
     function onFile(e) {
       const f = (e.target.files || [])[0]; if (!f) return;
@@ -1150,8 +1492,7 @@
             if (w > max || h > max) { const k = Math.min(max/w, max/h); w = Math.round(w*k); h = Math.round(h*k); }
             const c = document.createElement('canvas'); c.width = w; c.height = h;
             c.getContext('2d').drawImage(img, 0, 0, w, h);
-            const url = c.toDataURL('image/jpeg', 0.72);
-            res({ base64: url.split(',')[1], mimeType: 'image/jpeg' });
+            res({ base64: c.toDataURL('image/jpeg', 0.72).split(',')[1], mimeType: 'image/jpeg' });
           };
           img.src = r.result;
         };
@@ -1164,42 +1505,34 @@
       for (const f of fs) state.shots.push(await compressImg(f));
       $('shotTxt').textContent = `已添加 ${state.shots.length} 张截屏`;
     }
+
     async function onCameraScene(e) {
       const f = (e.target.files || [])[0]; if (!f) return;
       const img = await compressImg(f);
       e.target.value = '';
       $('loadMask').classList.remove('hidden');
-      $('loadText').textContent = '正在读取此刻画面氛围…';
+      $('loadText').textContent = 'DeepSeek 正在读取此刻画面氛围…';
       try {
         const r = await fetch('/api/playlist/analyze', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-openid': state.uid },
-          body: JSON.stringify({ prompt: '请根据这张照片的环境氛围、光线和情绪状态，为我匹配最契合的歌单。', imagesBase64: [img] })
+          body: JSON.stringify({ prompt: '请根据这张照片的环境氛围、光线和情绪状态，为我分析声学基因并匹配最契合的植物与歌单。', imagesBase64: [img] })
         });
         const d = await r.json();
-        if (d.analysis?.id) {
-          const cr = await fetch('/api/playlist/curate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-openid': state.uid },
-            body: JSON.stringify({ analysisId: d.analysis.id, count: 10 })
-          });
-          const cd = await cr.json();
-          if (cd.playlist?.tracks?.length) {
-            state.tracks = cd.playlist.tracks;
-            $('plTitle').textContent = cd.playlist.playlistTitle || '此刻氛围电台';
-          }
-        }
-        openView('viewListen');
-        toast('已按此刻画面生成专属歌单');
+        state.analysis = d.analysis || null;
+        const grown = growForestFromAnalysis(state.analysis, 10);
+        renderProReport(state.analysis, grown);
+        openView('viewReport');
+        playReportNarration();
       } catch (_err) {
-        openView('viewListen');
-        toast('已为你准备此刻氛围歌单');
+        const grown = growForestFromAnalysis(null, 8);
+        renderProReport(null, grown);
+        openView('viewReport');
+        playReportNarration();
       } finally {
         $('loadMask').classList.add('hidden');
       }
     }
-
-    function fillMood(t) { $('moodIn').value = t; }
 
     async function runAction() {
       if (state.mode === 'song') {
@@ -1214,6 +1547,7 @@
             body: JSON.stringify({ songQuery: q })
           });
           const d = await r.json();
+          growForestFromAnalysis({ mainStyle: d.songAnalysis?.genre || '' }, 3);
           showSongSheet(d.songAnalysis || { songTitle: q, oneLineEssence: '克制而耐听的旋律层次，值得在深夜戴上耳机细品。', creationBackground: '作品以温柔克制的编曲勾勒情绪轮廓。' });
         } catch (_e) {
           toast('赏析暂时不可用，请稍后再试');
@@ -1228,7 +1562,7 @@
       if (!txt && !state.shots.length && !state.tags.size) return toast('先选一种方式输入线索吧');
 
       $('loadMask').classList.remove('hidden');
-      $('loadText').textContent = '正在解析你的声学基因…';
+      $('loadText').textContent = state.shots.length ? 'DeepSeek 正在识图并解析声学基因…' : '正在解析你的声学基因…';
       try {
         const r = await fetch('/api/playlist/analyze', {
           method: 'POST',
@@ -1237,19 +1571,22 @@
         });
         const d = await r.json();
         state.analysis = d.analysis || null;
-        renderProReport(state.analysis);
+        const grown = growForestFromAnalysis(state.analysis, 10);
+        renderProReport(state.analysis, grown);
         openView('viewReport');
-        toast('声学基因报告已生成');
+        // 生成报告后立刻使用 MiniMax 甜美闺蜜语音自动朗读！
+        playReportNarration();
       } catch (_e) {
-        renderProReport(null);
+        const grown = growForestFromAnalysis(null, 8);
+        renderProReport(null, grown);
         openView('viewReport');
-        toast('已生成声学基因报告');
+        playReportNarration();
       } finally {
         $('loadMask').classList.add('hidden');
       }
     }
 
-    function renderProReport(an) {
+    function renderProReport(an, grown) {
       const a = an || {
         personaTitle: '暖调胶片 · 都会夜航',
         summary: '偏爱温润清晰的人声中频与松弛有呼吸感的配器层次，在克制的都市律动里留出耐听的夜晚空间。',
@@ -1264,45 +1601,60 @@
           { label: '空间纵深', value: 82 }
         ]
       };
+      const sp = SPECIES[grown?.key || 'ginkgo'];
+      $('repPlantPill').textContent = sp.name;
+      $('repPlantImg').src = sp.plantSrc;
+      $('radioArtImg').src = sp.plantSrc;
+      $('repGrowthTip').textContent = grown?.isNew
+        ? `小森林新长出一株「${sp.name}」`
+        : `小森林的「${sp.name}」长高更茂密了（Lv.${grown?.level || 1}）`;
+
       $('repTitle').textContent = a.personaTitle || '暖调胶片 · 都会夜航';
       $('repSummary').textContent = a.summary || '';
       $('repBpm').textContent = a.bpmRange || '84 – 108 BPM';
       $('repKey').textContent = a.keyColor || '都会小调 · 七和弦';
       $('repTex').textContent = a.texture || '模拟暖色 · 混响';
       $('repDyn').textContent = (a.frequency?.high || 78) > 80 ? '11.2 dB · 通透宽广' : '10.4 dB · 松弛宽广';
+
       const fq = a.frequency || { low: 70, mid: 90, high: 78, focus: '中频人声主导' };
       $('repFreqFocus').textContent = fq.focus || '中频人声主导';
       $('rbLow').style.height = (fq.low || 70) + '%'; $('rvLow').textContent = (fq.low || 70) + '%';
       $('rbMid').style.height = (fq.mid || 90) + '%'; $('rvMid').textContent = (fq.mid || 90) + '%';
       $('rbHigh').style.height = (fq.high || 78) + '%'; $('rvHigh').textContent = (fq.high || 78) + '%';
+
       const dims = (a.emotions && a.emotions.length) ? a.emotions : [
         { label: '情绪温度', value: 88 },
         { label: '和声丰富度', value: 84 },
         { label: '松弛留白', value: 91 },
         { label: '空间纵深', value: 82 }
       ];
-      const colors = ['#24615C', '#3F847C', '#EBB84D', '#6CA4EC'];
+      const colors = ['#21574B', '#388472', '#EBB84D', '#6CA4EC'];
       $('repDims').innerHTML = dims.map((d, i) => `
         <div class="dim-row">
           <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span style="color:var(--sub);">${d.label}</span><strong>${d.value}</strong></div>
           <div class="dim-bar"><div class="dim-fill" style="width:${d.value}%;background:${colors[i % colors.length]};"></div></div>
         </div>
       `).join('');
+
+      state.reportNarration = a.reportNarration || `哈喽，刚刚帮你读完这份声学基因报告啦！你的听觉画像是「${a.personaTitle}」，${a.summary}。你的小森林里也为你养大了「${sp.name}」，点进下方「你听」收听电台，我一首一首讲给你听吧！`;
     }
 
     async function goCurateFromReport() {
+      stopVoice();
       if (state.analysis?.id) {
         $('loadMask').classList.remove('hidden');
-        $('loadText').textContent = '正在依据声学报告精选歌单…';
+        $('loadText').textContent = '正在为你精选专属歌单…';
         try {
           const cr = await fetch('/api/playlist/curate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-openid': state.uid },
-            body: JSON.stringify({ analysisId: state.analysis.id, count: 12 })
+            body: JSON.stringify({ analysisId: state.analysis.id, count: 10 })
           });
           const cd = await cr.json();
           if (cd.playlist?.tracks?.length) {
             state.tracks = cd.playlist.tracks;
+            state.radioIdx = 0;
+            state.introCache = {};
             $('plTitle').textContent = cd.playlist.playlistTitle || '专属音乐电台';
             prefetchLinks();
           }
@@ -1314,81 +1666,23 @@
     }
 
     function showSongSheet(sa) {
+      const readText = `${sa.oneLineEssence || ''}${sa.creationBackground || ''}${sa.creatorDeepContext || ''}`;
       $('modalBody').innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong style="font-size:19px;">${sa.songTitle || ''}</strong>
-          <button onclick="closeModal()" style="font-size:22px;color:var(--muted);">×</button>
+          <button onclick="stopVoice();closeModal();" style="font-size:22px;color:var(--muted);">×</button>
         </div>
         <div style="font-size:13.5px;color:var(--sage-deep);font-weight:600;line-height:1.6;">${sa.oneLineEssence || ''}</div>
         <div style="font-size:13px;color:var(--sub);line-height:1.75;">${sa.creationBackground || ''}</div>
-        <div style="font-size:13px;color:var(--sub);line-height:1.75;">${sa.storyAndEmotion || ''}</div>
-        <button class="cta-green" onclick="speakText('${(sa.oneLineEssence || '') + (sa.creationBackground || '')}')">▶ 娓娓道来朗读</button>
+        <div style="font-size:13px;color:var(--sub);line-height:1.75;">${sa.creatorDeepContext || sa.storyAndEmotion || ''}</div>
+        <button class="cta-green" id="songSpeakBtn">▶ 听小听轻声讲给你听</button>
       `;
+      $('songSpeakBtn').onclick = () => speakBestieVoice(readText);
       $('modalMask').classList.remove('hidden');
+      speakBestieVoice(readText);
     }
 
-    function openPlantInfo(name, mood) {
-      $('modalBody').innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div style="font-size:19px;font-weight:700;color:var(--sage-deep);">${name}</div>
-            <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">${mood}</div>
-          </div>
-          <button onclick="closeModal()" style="font-size:22px;color:var(--muted);">×</button>
-        </div>
-        <button class="cta-green" onclick="closeModal();closeForest();openView('viewListen');toggleRadio(true);">▶ 收听这株植物的电台</button>
-      `;
-      $('modalMask').classList.remove('hidden');
-    }
-
-    function openChatSheet() {
-      $('modalBody').innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:17px;">问问深夜女主播</strong>
-          <button onclick="closeModal()" style="font-size:22px;color:var(--muted);">×</button>
-        </div>
-        <div class="chips">
-          <button class="chip" onclick="askHost('这首歌创作时有什么灵感？')">创作灵感？</button>
-          <button class="chip" onclick="askHost('为什么这首歌适合我？')">为什么匹配我？</button>
-          <button class="chip" onclick="askHost('这首歌用了什么乐器表达什么情绪？')">乐器与情绪？</button>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <input id="hostIn" class="input-clean" placeholder="想和主播聊什么…" />
-          <button class="fc-cta solid" onclick="askHost($('hostIn').value)">发送</button>
-        </div>
-        <div id="hostReply" style="font-size:13px;color:var(--sub);line-height:1.7;"></div>
-      `;
-      $('modalMask').classList.remove('hidden');
-    }
-
-    async function askHost(q) {
-      if (!q || !q.trim()) return;
-      const t = state.tracks[state.radioIdx] || state.tracks[0];
-      $('hostReply').textContent = '主播正在轻声思考…';
-      try {
-        const r = await fetch('/api/playlist/analyze-song', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title: t.title, artist: t.artist, extraContext: q })
-        });
-        const d = await r.json();
-        const ans = d.songAnalysis?.creatorDeepContext || d.songAnalysis?.oneLineEssence || '这首歌最打动人的地方，在于它克制又真实的呼吸感。';
-        $('hostReply').textContent = ans;
-        speakText(ans);
-      } catch (_e) {
-        $('hostReply').textContent = '这首歌像一盏暖黄的灯，在你安静的时候轻轻陪着你。';
-      }
-    }
-
-    function closeModal() { $('modalMask').classList.add('hidden'); }
-
-    function shareBouquet() {
-      const msg = $('bqMsg').value.trim() || '送你一束我森林里的音乐，点开听听吧。';
-      const txt = `懂听 · 音乐花束\n${msg}\n${location.origin}/v2.html`;
-      if (navigator.share) navigator.share({ title: '懂听 · 音乐花束', text: msg, url: location.origin + '/v2.html' }).catch(() => {});
-      else navigator.clipboard?.writeText(txt).then(() => toast('已复制花束分享语，发给朋友吧'));
-    }
-
+    /* ================= 「你听」甜美闺蜜自动连播电台 + 随时打断实时对话 ================= */
     async function prefetchLinks() {
       try {
         const r = await fetch('/api/playlist/resolve-playlist-links', {
@@ -1405,98 +1699,304 @@
       } catch (_e) {}
     }
 
-    function renderPlaylist() {
-      $('plList').innerHTML = state.tracks.map((t, i) => `
-        <div class="track">
-          <div class="tr-l">
-            <span class="tr-idx">${String(i+1).padStart(2,'0')}</span>
-            <div style="min-width:0;">
-              <div class="tr-name">${t.title}</div>
-              <div class="tr-art">${t.artist}</div>
-            </div>
-          </div>
-          <div class="tr-actions">
-            <button class="tr-btn" onclick="playSingle(${i})">▶</button>
-          </div>
-        </div>
-      `).join('');
+    async function ensureTrackLink(track) {
+      const k = (track.title + '_' + track.artist).toLowerCase();
+      if (state.linksMap[k]) return state.linksMap[k];
+      try {
+        const r = await fetch('/api/playlist/resolve-track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: track.title, artist: track.artist })
+        });
+        const d = await r.json();
+        if (d.links) state.linksMap[k] = d.links;
+        return d.links || null;
+      } catch (_e) { return null; }
     }
 
-    function speakText(text) {
-      return new Promise(res => {
-        if (!('speechSynthesis' in window) || !text) return res();
-        try {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'zh-CN';
-          u.rate = 0.94;
-          u.onend = () => res();
-          u.onerror = () => res();
-          window.speechSynthesis.speak(u);
-        } catch (_e) { res(); }
+    async function fetchRadioIntro(idx) {
+      const tr = state.tracks[idx];
+      if (!tr) return '';
+      const k = `${idx}:${tr.title}:${tr.artist}`;
+      if (state.introCache[k]) return state.introCache[k];
+      try {
+        const r = await fetch('/api/playlist/radio-intro', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ track: tr, analysis: state.analysis, index: idx, total: state.tracks.length })
+        });
+        const d = await r.json();
+        const intro = d.intro || tr.reason || `接下来放给你听的是 ${tr.artist} 的《${tr.title}》。`;
+        state.introCache[k] = intro;
+        return intro;
+      } catch (_e) {
+        return tr.reason || `接下来这首是 ${tr.artist} 的《${tr.title}》，来听听看吧。`;
+      }
+    }
+
+    function playPreviewPromise(previewUrl, token) {
+      return new Promise(resolve => {
+        if (!previewUrl) return resolve('no_preview');
+        const au = state.previewAudio;
+        let done = false;
+        const finish = (reason) => {
+          if (done) return;
+          done = true;
+          au.onended = null;
+          au.onerror = null;
+          au.ontimeupdate = null;
+          $('radioProgFill').style.width = '0%';
+          resolve(reason);
+        };
+        au.src = previewUrl;
+        au.ontimeupdate = () => {
+          if (token !== state.radioToken) { au.pause(); return finish('stopped'); }
+          const pct = au.duration ? Math.min(100, (au.currentTime / au.duration) * 100) : 0;
+          $('radioProgFill').style.width = pct.toFixed(1) + '%';
+        };
+        au.onended = () => finish('ended');
+        au.onerror = () => finish('error');
+        au.play().catch(() => finish('blocked'));
       });
     }
 
-    async function playSingle(idx) {
-      state.radioIdx = idx;
-      const t = state.tracks[idx];
-      if (!t) return;
-      const k = (t.title + '_' + t.artist).toLowerCase();
-      let lk = state.linksMap[k];
-      if (!lk) {
-        try {
-          const r = await fetch('/api/playlist/resolve-track', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title: t.title, artist: t.artist })
-          });
-          const d = await r.json();
-          lk = d.links;
-          if (lk) state.linksMap[k] = lk;
-        } catch (_e) {}
-      }
-      if (lk?.previewUrl) {
-        state.audio.src = lk.previewUrl;
-        state.audio.play().catch(() => {});
-        toast(`正在试听 · ${t.title}`);
-      } else {
-        toast(`已复制《${t.title}》，点上方按钮可去音乐 App 听全曲`);
-        navigator.clipboard?.writeText(`${t.title} - ${t.artist}`).catch(() => {});
-      }
+    function stopRadioAll() {
+      state.radioOn = false;
+      state.radioToken++;
+      state.radioPhase = 'idle';
+      stopVoice();
+      try { state.previewAudio.pause(); state.previewAudio.currentTime = 0; } catch (_e) {}
+      $('radioWave').classList.remove('on');
+      $('radioPlayBtn').textContent = '▶ 收听电台';
+      $('radioState').textContent = '专属音乐电台 · 已暂停';
+      $('radioProgFill').style.width = '0%';
+      renderPlaylist();
     }
 
-    async function toggleRadio(forceOn) {
-      if (state.radioOn && !forceOn) {
-        state.radioOn = false;
-        state.audio.pause();
-        window.speechSynthesis?.cancel();
-        $('radioWave').classList.remove('on');
-        $('radioPlayBtn').textContent = '▶ 收听电台';
-        $('radioState').textContent = '专属深夜电台';
-        return;
-      }
+    async function runRadioSequence(startIdx) {
+      const token = ++state.radioToken;
       state.radioOn = true;
       $('radioWave').classList.add('on');
       $('radioPlayBtn').textContent = '❚❚ 暂停电台';
-      const t = state.tracks[state.radioIdx] || state.tracks[0];
-      $('radioState').textContent = `正在讲述 · ${t.title}`;
-      await speakText(t.intro || t.reason || `接下来这首是 ${t.artist} 的《${t.title}》。`);
-      if (!state.radioOn) return;
-      $('radioState').textContent = `正在试听 · ${t.title}`;
-      await playSingle(state.radioIdx);
+      $('radioCaptionBox').classList.remove('hidden');
+
+      for (let i = startIdx; i < state.tracks.length; i++) {
+        if (!state.radioOn || token !== state.radioToken) return;
+        state.radioIdx = i;
+        const tr = state.tracks[i];
+        renderPlaylist();
+
+        // 1. 获取深度创作背景导语 + 并行预加载试听链接与下一首导语
+        state.radioPhase = 'speaking';
+        $('radioState').textContent = `正在为你讲述 (${i + 1}/${state.tracks.length}) · ${tr.title}`;
+        $('radioCaptionText').textContent = `小听正在准备《${tr.title}》的创作故事…`;
+        $('radioProgFill').style.width = '0%';
+
+        const [intro, link] = await Promise.all([
+          fetchRadioIntro(i),
+          ensureTrackLink(tr)
+        ]);
+        if (i + 1 < state.tracks.length) {
+          fetchRadioIntro(i + 1);
+          ensureTrackLink(state.tracks[i + 1]);
+        }
+        if (!state.radioOn || token !== state.radioToken) return;
+
+        // 2. MiniMax 甜美闺蜜声音讲述歌曲创作背景与深挖信息
+        $('radioCaptionText').textContent = intro;
+        await speakBestieVoice(intro);
+        if (!state.radioOn || token !== state.radioToken) return;
+
+        // 3. 自动衔接播放该曲试听片段
+        state.radioPhase = 'preview';
+        if (link?.previewUrl) {
+          $('radioState').textContent = `试听片段 (${i + 1}/${state.tracks.length}) · ${tr.title}`;
+          await playPreviewPromise(link.previewUrl, token);
+        } else {
+          $('radioState').textContent = `暂无试听流 · 即将进入下一首`;
+          await new Promise(r => setTimeout(r, 1500));
+        }
+        if (!state.radioOn || token !== state.radioToken) return;
+      }
+
+      if (token === state.radioToken) {
+        state.radioOn = false;
+        state.radioPhase = 'idle';
+        $('radioWave').classList.remove('on');
+        $('radioPlayBtn').textContent = '▶ 重新收听';
+        $('radioState').textContent = '本轮电台已播完';
+        renderPlaylist();
+      }
+    }
+
+    function toggleRadio(forceStart) {
+      if (state.radioOn && !forceStart) {
+        stopRadioAll();
+      } else {
+        runRadioSequence(state.radioIdx >= state.tracks.length ? 0 : state.radioIdx);
+      }
+    }
+
+    function playSingle(idx) {
+      runRadioSequence(idx);
+    }
+
+    /* ================= 随时打断问主播（甜美闺蜜声 + DeepSeek 实时对话） ================= */
+    let speechRec = null;
+    function interruptAndAskHost() {
+      state.resumeAfterChat = state.radioOn;
+      if (state.radioOn) {
+        state.radioOn = false;
+        state.radioToken++;
+        state.radioPhase = 'paused_for_chat';
+        stopVoice();
+        try { state.previewAudio.pause(); } catch (_e) {}
+        $('radioWave').classList.remove('on');
+        $('radioPlayBtn').textContent = '▶ 继续电台';
+        $('radioState').textContent = '电台已暂停 · 正在与小听聊天';
+      }
+
+      const cur = state.tracks[state.radioIdx] || state.tracks[0];
+      if (!state.hostHistory.length) {
+        state.hostHistory.push({
+          role: 'host',
+          content: `嗨，我在听呢！关于这首《${cur.title}》，你想知道创作灵感、用到的乐器，还是为什么它和你这么搭呀？`
+        });
+      }
+
+      $('modalBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong style="font-size:17px;">与主播小听实时聊音乐</strong>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">当前曲目：《${cur.title}》${cur.artist ? ' - ' + cur.artist : ''}</div>
+          </div>
+          <button onclick="closeHostChat()" style="font-size:22px;color:var(--muted);">×</button>
+        </div>
+        <div id="hostChatLog" class="chat-log"></div>
+        <div class="chips">
+          <button class="chip" onclick="sendHostQuestion('这首歌创作时作者有什么灵感？')">创作灵感？</button>
+          <button class="chip" onclick="sendHostQuestion('为什么这首歌和我匹配？')">为什么匹配我？</button>
+          <button class="chip" onclick="sendHostQuestion('这首歌用到了什么乐器，想表达什么情绪？')">乐器与情绪？</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="micBtn" class="mic-btn" title="语音提问" onclick="toggleVoiceInput()">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path stroke-linecap="round" d="M5 10a7 7 0 0014 0M12 19v3"/></svg>
+          </button>
+          <input id="hostIn" class="input-clean" placeholder="直接打字或点左侧麦克风问小听…" onkeydown="if(event.key==='Enter')sendHostQuestion(this.value)" />
+          <button class="fc-cta solid" style="padding:11px 16px;" onclick="sendHostQuestion($('hostIn').value)">发送</button>
+        </div>
+        <button class="ex-pill" style="height:40px;font-size:13px;" onclick="closeHostChat(true)">继续收听电台 ›</button>
+      `;
+      renderHostChatLog();
+      $('modalMask').classList.remove('hidden');
+    }
+
+    function renderHostChatLog() {
+      const box = $('hostChatLog');
+      if (!box) return;
+      box.innerHTML = state.hostHistory.map(m => `<div class="bubble ${m.role === 'user' ? 'user' : 'host'}">${m.content}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toggleVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast('当前浏览器暂不支持语音转文字，请直接打字提问');
+      if (speechRec) {
+        try { speechRec.stop(); } catch (_e) {}
+        speechRec = null;
+        $('micBtn')?.classList.remove('rec');
+        return;
+      }
+      stopVoice();
+      speechRec = new SR();
+      speechRec.lang = 'zh-CN';
+      speechRec.interimResults = false;
+      $('micBtn')?.classList.add('rec');
+      toast('正在聆听你的提问…');
+      speechRec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || '';
+        $('micBtn')?.classList.remove('rec');
+        speechRec = null;
+        if (transcript) {
+          if ($('hostIn')) $('hostIn').value = transcript;
+          sendHostQuestion(transcript);
+        }
+      };
+      speechRec.onerror = () => { $('micBtn')?.classList.remove('rec'); speechRec = null; };
+      speechRec.onend = () => { $('micBtn')?.classList.remove('rec'); speechRec = null; };
+      speechRec.start();
+    }
+
+    async function sendHostQuestion(q) {
+      const text = String(q || '').trim();
+      if (!text) return;
+      if ($('hostIn')) $('hostIn').value = '';
+      stopVoice();
+
+      state.hostHistory.push({ role: 'user', content: text });
+      state.hostHistory.push({ role: 'host', content: '小听正在轻声思考…' });
+      renderHostChatLog();
+
+      const cur = state.tracks[state.radioIdx] || state.tracks[0];
+      try {
+        const r = await fetch('/api/playlist/radio-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            track: cur,
+            analysis: state.analysis,
+            history: state.hostHistory.slice(0, -1)
+          })
+        });
+        const d = await r.json();
+        const reply = d.reply || '这首歌最打动人的地方，在于它克制又真实的呼吸感。';
+        state.hostHistory[state.hostHistory.length - 1].content = reply;
+        renderHostChatLog();
+        // 使用同款 MiniMax 甜美闺蜜温暖女声朗读实时回复！
+        speakBestieVoice(reply);
+      } catch (_e) {
+        const fallback = '这首歌像一盏暖黄的小灯，安静听的时候特别治愈。';
+        state.hostHistory[state.hostHistory.length - 1].content = fallback;
+        renderHostChatLog();
+        speakBestieVoice(fallback);
+      }
+    }
+
+    function closeHostChat(resumeNow = false) {
+      stopVoice();
+      if (speechRec) { try { speechRec.stop(); } catch (_e) {} speechRec = null; }
+      closeModal();
+      if (resumeNow || state.resumeAfterChat) {
+        state.resumeAfterChat = false;
+        runRadioSequence(state.radioIdx);
+      }
+    }
+
+    function renderPlaylist() {
+      $('plList').innerHTML = state.tracks.map((t, i) => {
+        const active = state.radioOn && state.radioIdx === i;
+        return `
+          <div class="track ${active ? 'playing' : ''}" onclick="playSingle(${i})">
+            <div class="tr-l">
+              <span class="tr-idx">${active ? '♪' : String(i + 1).padStart(2, '0')}</span>
+              <div style="min-width:0;">
+                <div class="tr-name">${t.title}</div>
+                <div class="tr-art">${t.artist}</div>
+              </div>
+            </div>
+            <button class="tr-btn" onclick="event.stopPropagation();playSingle(${i})">${active ? '❚❚' : '▶'}</button>
+          </div>
+        `;
+      }).join('');
     }
 
     function copyAllAndOpen(app) {
       const txt = state.tracks.map(t => `${t.title} - ${t.artist}`).join('\n');
       navigator.clipboard?.writeText(txt).catch(() => {});
       if (app === 'qqmusic') {
-        if (state.qqScheme) {
-          toast('正在拉起 QQ音乐 连播全单…');
-          location.href = state.qqScheme;
-        } else {
-          toast('已复制全部曲目，正打开 QQ音乐…');
-          location.href = 'qqmusic://';
-        }
+        if (state.qqScheme) { toast('正在拉起 QQ音乐 连播全单…'); location.href = state.qqScheme; }
+        else { toast('已复制全部曲目，正打开 QQ音乐…'); location.href = 'qqmusic://'; }
         return;
       }
       if (app === 'apple') {
@@ -1531,123 +2031,443 @@
       `;
       $('modalMask').classList.remove('hidden');
     }
-
     function copyTextOnly() {
       const txt = state.tracks.map(t => `${t.title} - ${t.artist}`).join('\n');
       navigator.clipboard?.writeText(txt).then(() => toast('已复制全部曲目')).catch(() => toast('请长按复制'));
       closeModal();
     }
+    function closeModal() { $('modalMask').classList.add('hidden'); }
 
-    /* ================= 60fps 飘落银杏叶与微风粒子引擎 ================= */
-    const breezeSystems = [];
-    function initBreezeCanvas(canvasId, stageId, leafCount) {
-      const canvas = $(canvasId);
-      const stage = $(stageId);
-      if (!canvas || !stage) return;
-      const ctx = canvas.getContext('2d');
-      const particles = [];
-      let windBoost = 0;
+    /* ================= 成长小森林 + Kinfolk 自由组合花束 ================= */
+    function loadImg(src, cb) { const im = new Image(); if (cb) im.onload = cb; im.src = src; return im; }
+    const plantImgs = {};
+    const sprigImgs = {};
+    let bouquetKitLoaded = 0;
+    const onKitReady = () => { bouquetKitLoaded++; if (bouquetKitLoaded >= 7) renderKinfolkBouquet(); };
+    SPECIES_ORDER.forEach(k => {
+      plantImgs[k] = loadImg(SPECIES[k].plantSrc);
+      sprigImgs[k] = loadImg(SPECIES[k].sprigSrc, onKitReady);
+    });
+    const wrapBackImg  = loadImg('/assets/wrap-back.png', onKitReady);
+    const wrapFrontImg = loadImg('/assets/wrap-front.png', onKitReady);
 
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = stage.clientWidth || 390;
-        const h = stage.clientHeight || 360;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    function togglePickPlant(k, fromShare = false) {
+      if (!forestStore.plants[k]) {
+        return toast(`完成更多音乐分析后，「${SPECIES[k].name}」就会在你的小森林里长出哦`);
       }
-
-      for (let i = 0; i < leafCount; i++) {
-        particles.push({
-          type: i % 3 === 0 ? 'mote' : (i % 4 === 0 ? 'petal' : 'ginkgo'),
-          x: Math.random() * 440,
-          y: Math.random() * 640,
-          vx: 0.25 + Math.random() * 0.55,
-          vy: 0.18 + Math.random() * 0.42,
-          size: 4 + Math.random() * 6,
-          rot: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 0.025,
-          phase: Math.random() * Math.PI * 2,
-          alpha: 0.45 + Math.random() * 0.4
-        });
+      const idx = forestStore.picked.indexOf(k);
+      if (idx >= 0) {
+        forestStore.picked.splice(idx, 1);
+        if (!fromShare) toast(`已从花束移出「${SPECIES[k].name}」`);
+      } else {
+        forestStore.picked.push(k);
+        triggerGust(0.75);
+        if (!fromShare) toast(`已采摘「${SPECIES[k].name}」进花束`);
       }
-
-      // 轻点或滑动森林触发一阵温柔的微风！
-      const triggerGust = () => {
-        windBoost = 2.6;
-        stage.classList.add('gust');
-        clearTimeout(stage._gt);
-        stage._gt = setTimeout(() => stage.classList.remove('gust'), 1600);
-      };
-      stage.addEventListener('pointerdown', triggerGust, { passive: true });
-
-      function drawGinkgoLeaf(x, y, s, rot, a) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(rot);
-        ctx.globalAlpha = a;
-        ctx.fillStyle = '#EBB94E';
-        ctx.beginPath();
-        ctx.moveTo(0, s * 0.6);
-        ctx.bezierCurveTo(-s, 0, -s * 0.9, -s * 0.9, 0, -s * 0.55);
-        ctx.bezierCurveTo(s * 0.9, -s * 0.9, s, 0, 0, s * 0.6);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function tick(ts) {
-        const w = stage.clientWidth || 390;
-        const h = stage.clientHeight || 360;
-        if (w === 0 || h === 0) { requestAnimationFrame(tick); return; }
-        ctx.clearRect(0, 0, w, h);
-        windBoost *= 0.965;
-        const gust = 1 + windBoost;
-
-        for (const p of particles) {
-          p.x += (p.vx + Math.sin(ts * 0.001 + p.phase) * 0.28) * gust;
-          p.y += (p.vy + Math.cos(ts * 0.0012 + p.phase) * 0.14) * (0.85 + windBoost * 0.2);
-          p.rot += p.vr * gust;
-          if (p.x > w + 24) p.x = -18;
-          if (p.y > h + 24) { p.y = -18; p.x = Math.random() * w; }
-
-          if (p.type === 'ginkgo') {
-            drawGinkgoLeaf(p.x, p.y, p.size, p.rot, p.alpha);
-          } else if (p.type === 'petal') {
-            ctx.save();
-            ctx.translate(p.x, p.y);
-            ctx.rotate(p.rot);
-            ctx.globalAlpha = p.alpha * 0.78;
-            ctx.fillStyle = '#F5C4CE';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.size * 0.7, p.size * 0.42, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          } else {
-            ctx.save();
-            ctx.globalAlpha = p.alpha * (0.45 + 0.45 * Math.sin(ts * 0.002 + p.phase));
-            ctx.fillStyle = '#FFF3C4';
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size * 0.36, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-        }
-        requestAnimationFrame(tick);
-      }
-
-      resize();
-      requestAnimationFrame(tick);
-      breezeSystems.push(resize);
+      saveForestState();
+      syncForestUI();
+      syncBouquetUI(true);
     }
 
-    function resizeCanvases() { breezeSystems.forEach(fn => fn()); }
-    window.addEventListener('resize', resizeCanvases);
+    function openGrowthModal() {
+      const info = getForestStageInfo();
+      $('modalBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong style="font-size:18px;color:var(--sage-deep);">${info.label}</strong>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">累计聆听分析 ${forestStore.analysesCount} 次 · 已长出 ${info.unlocked.length}/5 种植物</div>
+          </div>
+          <button onclick="closeModal()" style="font-size:22px;color:var(--muted);">×</button>
+        </div>
+        <div style="font-size:13px;color:var(--sub);line-height:1.7;">每次在「音乐基因」分析歌单、拍下此刻场景或深度赏析单曲，小森林都会自动长出对应音乐气质的新植物，或让已有植物拔高变茂密。</div>
+        <div style="display:flex;gap:10px;">
+          <button class="ex-pill" style="flex:1;height:44px;font-size:13px;" onclick="simulateOneGrowth()">模拟一次分析成长 +1</button>
+          <button class="cta-green" style="flex:1;height:44px;font-size:13.5px;" onclick="closeModal();closeForest();openView('viewAnalyze');">去做一次音乐分析</button>
+        </div>
+      `;
+      $('modalMask').classList.remove('hidden');
+    }
+
+    function syncForestUI() {
+      const info = getForestStageInfo();
+      $('homeGrowthBadge').textContent = `${info.label} · ${info.unlocked.length}/5 株`;
+      $('forestStageBtn').textContent = `${info.label} · ${info.unlocked.length}/5`;
+      $('forestPickCnt').textContent = String(forestStore.picked.length);
+
+      // 仅渲染已经长出来的植物标签，点击即采摘进花束！
+      $('forestPinsLayer').innerHTML = info.unlocked.map(k => {
+        const sp = SPECIES[k];
+        const lv = forestStore.plants[k].level || 1;
+        const isPicked = forestStore.picked.includes(k);
+        return `
+          <button class="pin ${isPicked ? 'picked' : ''}" style="left:${sp.pinFull.left};top:${sp.pinFull.top};" onclick="event.stopPropagation();togglePickPlant('${k}', false)">
+            <span class="pin-dot" style="background:${sp.dot};"></span>
+            <span class="pin-chk">✓</span>
+            <span>${sp.name}</span>
+            <span class="pin-lv">Lv.${lv}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getPoeticTitle(list) {
+      if (!list.length) return '轻点下方植物搭配花束';
+      const key = list.join('+');
+      const map = {
+        'ginkgo': '银杏与晚风',
+        'cedar': '晨雾与雪松',
+        'tuberose': '月色晚香玉',
+        'rose': '柔粉野蔷薇',
+        'plumbago': '晴空蓝雪花',
+        'ginkgo+tuberose': '微醺与晚风',
+        'ginkgo+cedar+tuberose+plumbago': '微醺与雪松',
+        'ginkgo+plumbago': '金叶与晴空',
+        'rose+tuberose': '温柔与晚安',
+        'cedar+rose+tuberose': '林间粉雾',
+        'ginkgo+cedar': '秋光与松语',
+        'ginkgo+cedar+tuberose+rose+plumbago': '四季听觉盛束'
+      };
+      if (map[key]) return map[key];
+      if (list.includes('cedar') && list.includes('ginkgo')) return '微醺与雪松';
+      if (list.includes('rose') && list.includes('plumbago')) return '晴空与蔷薇';
+      if (list.includes('ginkgo') && list.includes('rose')) return '暖阳与蔷薇';
+      return list.slice(0, 2).map(k => SPECIES[k].name.slice(-2)).join('与');
+    }
+
+    function syncBouquetUI(pop = false) {
+      const list = SPECIES_ORDER.filter(k => forestStore.picked.includes(k) && forestStore.plants[k]);
+      $('bqEmptyHint').classList.toggle('hidden', list.length > 0);
+      $('bouquetTitle').textContent = getPoeticTitle(list);
+      const totalSongs = list.reduce((a, k) => a + (forestStore.plants[k]?.songs || 8), 0);
+      const btn = $('bqShareBtn');
+      btn.disabled = list.length === 0;
+      btn.style.opacity = list.length ? '1' : '0.45';
+      btn.textContent = list.length ? `生成花束送给友人 · 含 ${totalSongs} 首` : '请先选择已长出的植物';
+
+      $('bqPillRow').innerHTML = SPECIES_ORDER.map(k => {
+        const unlocked = Boolean(forestStore.plants[k]);
+        const active = unlocked && forestStore.picked.includes(k);
+        return `<button class="floral-pill ${active ? 'active' : ''} ${unlocked ? '' : 'locked'}" onclick="togglePickPlant('${k}', true)">${SPECIES[k].name}</button>`;
+      }).join('');
+
+      renderKinfolkBouquet();
+      if (pop) {
+        const c = $('bouquetCanvas');
+        c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+        setTimeout(() => c.classList.remove('pop'), 220);
+      }
+    }
+
+    function drawSprig(ctx, im, bx, by, dh, deg, flipX = false) {
+      if (!im || !im.complete || im.naturalWidth === 0) return;
+      const dw = dh * (im.naturalWidth / im.naturalHeight);
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(deg * Math.PI / 180);
+      if (flipX) ctx.scale(-1, 1);
+      ctx.drawImage(im, -dw * 0.5, -dh, dw, dh);
+      ctx.restore();
+    }
+
+    function renderKinfolkBouquet() {
+      const canvas = $('bouquetCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = rect.width, H = rect.height;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const list = SPECIES_ORDER.filter(k => forestStore.picked.includes(k) && forestStore.plants[k]);
+      if (!list.length || !wrapBackImg.complete || wrapBackImg.naturalWidth === 0) return;
+
+      const wH = H * 0.84;
+      const wW = wH * (wrapBackImg.naturalWidth / wrapBackImg.naturalHeight);
+      const cx = W * 0.5, topY = H * 0.11, pocketY = topY + wH * 0.48;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(72, 62, 48, 0.12)';
+      ctx.shadowBlur = 16; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 6;
+      ctx.drawImage(wrapBackImg, cx - wW * 0.5, topY, wW, wH);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, topY + wH * 0.30);
+      ctx.lineTo(cx + wW * 0.34, topY + wH * 0.33);
+      ctx.lineTo(cx + wW * 0.16, topY + wH * 0.52);
+      ctx.lineTo(cx - wW * 0.16, topY + wH * 0.52);
+      ctx.lineTo(cx - wW * 0.34, topY + wH * 0.33);
+      ctx.lineTo(0, topY + wH * 0.30);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.shadowColor = 'rgba(54, 48, 36, 0.11)';
+      ctx.shadowBlur = 5; ctx.shadowOffsetX = 1.5; ctx.shadowOffsetY = 2;
+
+      const has = k => list.includes(k);
+      const n = list.length;
+      if (n === 1) {
+        const k = list[0], im = sprigImgs[k];
+        const hm = k === 'rose' ? wH * 0.42 : wH * 0.46;
+        drawSprig(ctx, im, cx - wW * 0.13, pocketY - wH * 0.02, hm * 0.92, -20, false);
+        drawSprig(ctx, im, cx + wW * 0.13, pocketY - wH * 0.02, hm * 0.92,  20, true);
+        drawSprig(ctx, im, cx,             pocketY - wH * 0.04, hm * 1.00,   1, false);
+      } else {
+        if (has('ginkgo')) {
+          const gx = has('cedar') ? -0.11 : -0.14;
+          drawSprig(ctx, sprigImgs.ginkgo, cx + wW * gx, pocketY - wH * 0.03, wH * 0.44, -18, false);
+          if (n <= 3) drawSprig(ctx, sprigImgs.ginkgo, cx + wW * (gx + 0.08), pocketY - wH * 0.06, wH * 0.39, -3, true);
+        }
+        if (has('cedar')) {
+          const cxOff = has('ginkgo') ? 0.14 : -0.12;
+          drawSprig(ctx, sprigImgs.cedar, cx + wW * cxOff, pocketY - wH * 0.01, wH * 0.39, has('ginkgo') ? 25 : -22, false);
+          if (!has('ginkgo') || n <= 3) drawSprig(ctx, sprigImgs.cedar, cx - wW * 0.12, pocketY - wH * 0.02, wH * 0.37, -23, true);
+        }
+        if (has('plumbago')) {
+          const px = has('ginkgo') ? 0.09 : 0.11;
+          drawSprig(ctx, sprigImgs.plumbago, cx + wW * px, pocketY - wH * 0.04, wH * 0.42, 11, false);
+          if (n <= 3 || !has('rose')) drawSprig(ctx, sprigImgs.plumbago, cx + wW * 0.05, pocketY + wH * 0.01, wH * 0.30, 20, true);
+        }
+        if (has('tuberose')) {
+          drawSprig(ctx, sprigImgs.tuberose, cx + wW * (has('rose') ? -0.05 : -0.02), pocketY - wH * 0.01, wH * 0.40, -4, false);
+        }
+        if (has('rose')) {
+          const rx = has('plumbago') ? -0.08 : 0.03;
+          drawSprig(ctx, sprigImgs.rose, cx + wW * rx, pocketY + wH * 0.01, wH * 0.37, has('plumbago') ? -10 : 6, false);
+          if (n <= 3) drawSprig(ctx, sprigImgs.rose, cx + wW * (rx + 0.14), pocketY + wH * 0.02, wH * 0.31, 16, true);
+        }
+      }
+      ctx.restore();
+      ctx.drawImage(wrapFrontImg, cx - wW * 0.5, topY, wW, wH);
+    }
+
+    function shareBouquet() {
+      const list = SPECIES_ORDER.filter(k => forestStore.picked.includes(k) && forestStore.plants[k]);
+      const title = getPoeticTitle(list);
+      const msg = $('bqMsg').value.trim() || `送你一束「${title}」，里面藏着我森林里的专属歌单。`;
+      const txt = `懂听 · 音乐花束「${title}」（${list.map(k => SPECIES[k].name).join(' + ')}）\n${msg}\n${location.origin}/v2.html`;
+      if (navigator.share) navigator.share({ title: `懂听 · ${title}`, text: msg, url: location.origin + '/v2.html' }).catch(() => {});
+      else navigator.clipboard?.writeText(txt).then(() => toast(`已复制「${title}」花束分享语，发给朋友吧`));
+    }
+
+    /* ================= 100% 静止土地 + 自然轻柔成长林间动画引擎 ================= */
+    let gustImpulse = 0.0, gustTime = -10.0;
+    function triggerGust(str = 1.1) { gustImpulse = Math.min(2.0, gustImpulse * 0.35 + str); gustTime = performance.now() / 1000; }
+
+    function sampleWind(t, u, freq, phase) {
+      const base = Math.sin(t * freq + phase) * 0.52 + Math.sin(t * (freq * 1.63) + phase * 1.7 - u * 1.4) * 0.28 + Math.sin(t * (freq * 0.51) + u * 0.8) * 0.20;
+      let gust = 0;
+      const el = t - gustTime - u * 0.55;
+      if (el > 0 && el < 3.8 && gustImpulse > 0.01) {
+        gust = gustImpulse * (Math.sin(Math.min(Math.PI, el * 1.15)) * Math.exp(-el * 0.95) - 0.18 * Math.sin(el * 2.6) * Math.exp(-el * 1.2));
+      }
+      return base + gust;
+    }
+
+    function makeCoverMapper(srcW, srcH, cw, ch, posY) {
+      const sr = srcW / srcH, dr = cw / ch;
+      let dw, dh, ox, oy;
+      if (dr > sr) { dw = cw; dh = cw / sr; ox = 0; oy = (ch - dh) * posY; }
+      else { dh = ch; dw = ch * sr; ox = (cw - dw) * 0.5; oy = 0; }
+      return { x: u => ox + u * dw, y: v => oy + v * dh, h: f => f * dh, w: f => f * dw };
+    }
+
+    function drawForestShadow(ctx, x, y, rx, ry, alpha) {
+      ctx.save();
+      const g = ctx.createRadialGradient(x, y, rx * 0.05, x, y, rx);
+      g.addColorStop(0, `rgba(22, 42, 16, ${alpha})`);
+      g.addColorStop(0.55, `rgba(28, 52, 20, ${alpha * 0.45})`);
+      g.addColorStop(1, 'rgba(28, 52, 20, 0)');
+      ctx.translate(x, y); ctx.scale(1, ry / rx);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWildRootGrass(ctx, x, y, span, scale, windVal, t, seed) {
+      ctx.save(); ctx.lineCap = 'round';
+      const cols = ['#2F4F20', '#3E652A', '#557E34', '#6E9541'];
+      for (let i = 0; i < 11; i++) {
+        const f = i / 10 - 0.5;
+        const bx = x + f * span, by = y + (Math.abs(f) * 2.4 + ((i * 5 + seed) % 3)) * scale;
+        const bh = (6.0 + ((i * 11 + seed) % 7)) * scale;
+        const sw = (windVal * 0.65 + Math.sin(t * 1.9 + i * 0.8 + seed) * 0.25) * 1.8 * scale;
+        ctx.strokeStyle = cols[(i + seed) % cols.length];
+        ctx.lineWidth = Math.max(0.95, 1.3 * scale);
+        ctx.beginPath(); ctx.moveTo(bx, by);
+        ctx.quadraticCurveTo(bx + f * 3.2 * scale + sw * 0.3, by - bh * 0.55, bx + f * 5.6 * scale + sw, by - bh);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function makeParticles(n) {
+      return Array.from({ length: n }, (_, i) => ({
+        u: (i * 0.237) % 1, v: 0.08 + ((i * 0.371) % 0.78),
+        vx: 0.006 + (i % 4) * 0.0028,
+        vy: i < 5 ? (0.009 + (i % 3) * 0.003) : (0.002 - (i % 3) * 0.002),
+        rot: i * 1.3, vrot: (i % 2 === 0 ? 1 : -1) * (0.45 + (i % 3) * 0.25),
+        size: i < 5 ? (3.0 + (i % 3) * 0.7) : (1.1 + (i % 3) * 0.45),
+        phase: i * 2.1, kind: i < 3 ? 'ginkgo' : (i < 5 ? 'petal' : 'mote')
+      }));
+    }
+
+    // 成长缩放因子：Lv.1 幼苗 0.68x -> Lv.2 0.84x -> Lv.3 1.00x -> Lv.4 繁茂 1.12x
+    function levelScale(lv) { return [0.68, 0.84, 1.0, 1.12][Math.min(3, Math.max(0, (lv || 1) - 1))]; }
+
+    const forestScenes = [
+      {
+        stageId: 'heroForestStage', canvasId: 'canvasHome', pCanvasId: 'particlesHome',
+        srcW: 960, srcH: 720, posY: 0.62, showPickedRing: false, particles: makeParticles(11),
+        plants: [
+          { key: 'cedar',    u: 0.66, v: 0.625, hf: 0.44, maxDeg: 0.72, freq: 0.82, phase: 1.5, shRx: 0.068, shRy: 0.018, shAlpha: 0.36, grassSpan: 24, grassScale: 0.85, seed: 5 },
+          { key: 'ginkgo',   u: 0.37, v: 0.685, hf: 0.56, maxDeg: 0.92, freq: 0.94, phase: 0.3, shRx: 0.088, shRy: 0.022, shAlpha: 0.40, grassSpan: 28, grassScale: 0.95, seed: 11 },
+          { key: 'tuberose', u: 0.21, v: 0.790, hf: 0.25, maxDeg: 1.35, skewMax: 0.75, freq: 1.18, phase: 2.1, shRx: 0.046, shRy: 0.016, shAlpha: 0.36, grassSpan: 26, grassScale: 0.95, seed: 17 },
+          { key: 'rose',     u: 0.30, v: 0.865, hf: 0.175, maxDeg: 0.55, breathAmp: 0.008, freq: 1.05, phase: 0.9, shRx: 0.078, shRy: 0.022, shAlpha: 0.44, grassSpan: 56, grassScale: 1.0, seed: 23 },
+          { key: 'plumbago', u: 0.75, v: 0.855, hf: 0.185, maxDeg: 0.55, breathAmp: 0.008, freq: 1.12, phase: 2.7, shRx: 0.084, shRy: 0.022, shAlpha: 0.44, grassSpan: 60, grassScale: 1.0, seed: 29 }
+        ]
+      },
+      {
+        stageId: 'viewForest', canvasId: 'canvasFull', pCanvasId: 'particlesFull',
+        srcW: 630, srcH: 1120, posY: 0.50, showPickedRing: true, particles: makeParticles(15),
+        plants: [
+          { key: 'cedar',    u: 0.73, v: 0.615, hf: 0.31, maxDeg: 0.72, freq: 0.80, phase: 1.4, shRx: 0.100, shRy: 0.014, shAlpha: 0.38, grassSpan: 28, grassScale: 0.95, seed: 7 },
+          { key: 'ginkgo',   u: 0.34, v: 0.645, hf: 0.34, maxDeg: 0.90, freq: 0.92, phase: 0.2, shRx: 0.118, shRy: 0.016, shAlpha: 0.42, grassSpan: 32, grassScale: 1.05, seed: 13 },
+          { key: 'tuberose', u: 0.19, v: 0.765, hf: 0.175, maxDeg: 1.45, skewMax: 0.80, freq: 1.22, phase: 2.3, shRx: 0.068, shRy: 0.011, shAlpha: 0.38, grassSpan: 30, grassScale: 1.10, seed: 19 },
+          { key: 'plumbago', u: 0.79, v: 0.815, hf: 0.135, maxDeg: 0.52, breathAmp: 0.008, freq: 1.08, phase: 2.8, shRx: 0.125, shRy: 0.016, shAlpha: 0.46, grassSpan: 68, grassScale: 1.15, seed: 31 },
+          { key: 'rose',     u: 0.25, v: 0.865, hf: 0.135, maxDeg: 0.52, breathAmp: 0.008, freq: 1.02, phase: 0.8, shRx: 0.122, shRy: 0.016, shAlpha: 0.46, grassSpan: 68, grassScale: 1.15, seed: 37 }
+        ]
+      }
+    ];
+
+    $('heroForestStage').addEventListener('click', () => triggerGust(1.15));
+    $('viewForest').addEventListener('click', (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+      const hits = [
+        { key: 'ginkgo', u: 0.34, v: 0.48, rad: 0.14 },
+        { key: 'cedar', u: 0.73, v: 0.46, rad: 0.13 },
+        { key: 'tuberose', u: 0.19, v: 0.67, rad: 0.10 },
+        { key: 'rose', u: 0.25, v: 0.80, rad: 0.12 },
+        { key: 'plumbago', u: 0.79, v: 0.76, rad: 0.12 }
+      ];
+      let hit = null, best = 9;
+      hits.forEach(p => {
+        if (!forestStore.plants[p.key]) return;
+        const d = Math.hypot(u - p.u, (v - p.v) * 1.45);
+        if (d < p.rad && d < best) { best = d; hit = p.key; }
+      });
+      if (hit) togglePickPlant(hit, false);
+      else triggerGust(1.15);
+    });
+
+    function resizeAllCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      forestScenes.forEach(sc => {
+        const st = $(sc.stageId), c1 = $(sc.canvasId), c2 = $(sc.pCanvasId);
+        if (!st || !c1 || !c2) return;
+        const w = st.clientWidth, h = st.clientHeight;
+        if (!w || !h) return;
+        sc.cw = w; sc.ch = h;
+        [c1, c2].forEach(c => { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); });
+        sc.ctx = c1.getContext('2d'); sc.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sc.pCtx = c2.getContext('2d'); sc.pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+      renderKinfolkBouquet();
+    }
+    window.addEventListener('resize', resizeAllCanvases);
+
+    let lastTs = performance.now();
+    function tickForest(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const t = now / 1000;
+
+      forestScenes.forEach(sc => {
+        if (!sc.ctx || !sc.cw || !sc.ch) return;
+        const { ctx, pCtx, cw, ch, srcW, srcH, posY, plants, particles, showPickedRing } = sc;
+        ctx.clearRect(0, 0, cw, ch);
+        const map = makeCoverMapper(srcW, srcH, cw, ch, posY);
+
+        plants.forEach(pl => {
+          const grown = forestStore.plants[pl.key];
+          if (!grown) return; // 未长出的植物不渲染，随不断使用逐渐长出变茂密！
+          const im = plantImgs[pl.key];
+          if (!im || !im.complete || im.naturalWidth === 0) return;
+
+          const scLv = levelScale(grown.level);
+          const rx = map.x(pl.u), ry = map.y(pl.v);
+          const dh = map.h(pl.hf) * scLv;
+          const dw = dh * (im.naturalWidth / im.naturalHeight);
+          const wVal = sampleWind(t, pl.u, pl.freq, pl.phase);
+          const ang = (wVal * pl.maxDeg) * Math.PI / 180;
+          const breath = 1 + Math.sin(t * (pl.freq * 1.25) + pl.phase + 0.9) * (pl.breathAmp || 0.005);
+
+          drawForestShadow(ctx, rx - dw * 0.04, ry + 1.5, map.w(pl.shRx) * scLv, map.h(pl.shRy) * scLv, pl.shAlpha);
+          if (showPickedRing && forestStore.picked.includes(pl.key)) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(130, 245, 198, 0.72)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(rx, ry + 1, map.w(pl.shRx) * scLv * 0.82, map.h(pl.shRy) * scLv * 0.95, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.translate(rx, ry);
+          ctx.rotate(ang);
+          if (pl.skewMax) ctx.transform(1, 0, Math.tan((wVal * pl.skewMax) * Math.PI / 180), breath, 0, 0);
+          else ctx.scale(1 / Math.sqrt(breath), breath);
+          ctx.drawImage(im, -dw * 0.5, -dh, dw, dh);
+          ctx.restore();
+          drawWildRootGrass(ctx, rx, ry + 1, pl.grassSpan * scLv, pl.grassScale * Math.max(0.85, scLv), wVal, t, pl.seed);
+        });
+
+        pCtx.clearRect(0, 0, cw, ch);
+        const wb = Math.max(0, sampleWind(t, 0.5, 0.7, 0));
+        particles.forEach(p => {
+          p.u += (p.vx + wb * 0.009) * dt;
+          p.v += p.vy * dt;
+          p.rot += p.vrot * dt;
+          if (p.u > 1.05) { p.u = -0.05; p.v = 0.08 + ((p.phase * 0.17) % 0.65); }
+          if (p.v > 0.96) { p.v = 0.06; p.u = (p.phase * 0.23) % 0.85; }
+          const x = p.u * cw, y = p.v * ch + Math.sin(t * 1.2 + p.phase) * 3.0;
+          if (p.kind === 'ginkgo') {
+            pCtx.save(); pCtx.translate(x, y); pCtx.rotate(p.rot);
+            pCtx.fillStyle = 'rgba(244, 198, 56, 0.86)';
+            pCtx.beginPath(); pCtx.moveTo(0, p.size * 0.4);
+            pCtx.quadraticCurveTo(-p.size, -p.size * 0.2, -p.size * 0.55, -p.size * 0.78);
+            pCtx.quadraticCurveTo(0, -p.size * 0.45, p.size * 0.55, -p.size * 0.78);
+            pCtx.quadraticCurveTo(p.size, -p.size * 0.2, 0, p.size * 0.4);
+            pCtx.fill(); pCtx.restore();
+          } else if (p.kind === 'petal') {
+            pCtx.save(); pCtx.translate(x, y); pCtx.rotate(p.rot);
+            pCtx.fillStyle = 'rgba(255, 226, 234, 0.82)';
+            pCtx.beginPath(); pCtx.ellipse(0, 0, p.size * 0.85, p.size * 0.48, 0, 0, Math.PI * 2);
+            pCtx.fill(); pCtx.restore();
+          } else {
+            const tw = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.4 + p.phase));
+            pCtx.fillStyle = `rgba(255, 253, 232, ${tw.toFixed(2)})`;
+            pCtx.beginPath(); pCtx.arc(x, y, p.size, 0, Math.PI * 2); pCtx.fill();
+          }
+        });
+      });
+
+      requestAnimationFrame(tickForest);
+    }
 
     renderTasteChips();
     renderPlaylist();
+    syncForestUI();
+    syncBouquetUI(false);
+    resizeAllCanvases();
     prefetchLinks();
-    initBreezeCanvas('heroBreezeCanvas', 'heroForestStage', 18);
-    initBreezeCanvas('meadowBreezeCanvas', 'viewForest', 28);
+    requestAnimationFrame(tickForest);
   </script>
 </body>
 </html>

@@ -1648,7 +1648,7 @@
           const cr = await fetch('/api/playlist/curate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-openid': state.uid },
-            body: JSON.stringify({ analysisId: state.analysis.id, count: 10 })
+            body: JSON.stringify({ analysisId: state.analysis.id, analysis: state.analysis, count: 10 })
           });
           const cd = await cr.json();
           if (cd.playlist?.tracks?.length) {

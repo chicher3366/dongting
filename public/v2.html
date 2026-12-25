@@ -1271,7 +1271,7 @@
             <span class="ed-meta-right">场景拍照 · 即时配乐</span>
           </div>
 
-          <div class="press scene-frame" onclick="document.getElementById('camInput').click()">
+          <div class="press scene-frame" onclick="openLiveCamera()">
             <img id="scenePreviewImg" src="/assets/woodland-home.jpg" alt="此刻场景预览" style="width:100%;height:100%;object-fit:cover;display:block;transition:opacity 0.35s var(--ease);" />
             <svg viewBox="0 0 320 142" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" xmlns="http://www.w3.org/2000/svg">
               <path d="M16 30 V16 H30 M290 16 H304 V30 M16 112 V126 H30 M290 126 H304 V112" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.82"/>
@@ -1284,7 +1284,7 @@
               <div class="serif" style="font-size:18px;font-weight:600;color:var(--ink);letter-spacing:0.03em;">拍下此刻画面，听见眼前的歌</div>
               <p style="font-size:12px;color:var(--sub);line-height:1.65;margin-top:4px;">用镜头捕捉窗外光线、街角或咖啡桌，AI 读懂画面氛围并为你匹配专属歌单。</p>
             </div>
-            <button class="press scene-cam-circle" title="拍场景适配音乐" onclick="document.getElementById('camInput').click()">
+            <button class="press scene-cam-circle" title="拍场景适配音乐" onclick="openLiveCamera()">
               <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8a2 2 0 012-2h2l1.4-2h5.2L16 6h2a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V8z"/><circle cx="12" cy="13" r="3.4"/></svg>
             </button>
           </div>
@@ -1398,6 +1398,7 @@
         </div>
 
         <button id="bqShareBtn" class="press cta-green" onclick="shareBouquet()">生成花束送给友人</button>
+        <button class="press" style="width:100%;padding:8px 0;font-size:12.5px;color:var(--sub);text-align:center;" onclick="previewGiftCard()">先看看好友打开时看到的花束卡片 ›</button>
       </div>
     </section>
 
@@ -1525,6 +1526,54 @@
         <button class="press" style="height:38px;border-radius:999px;background:var(--paper);color:var(--sub);font-size:12.5px;font-weight:500;" onclick="hideVinylPopup()">收起</button>
       </div>
     </div>
+  </div>
+
+  <!-- ================= 实时摄像头取景弹窗（直接调用摄像头，而非跳转相册） ================= -->
+  <div id="camModal" class="hidden" style="position:fixed;inset:0;z-index:90;max-width:430px;margin:0 auto;background:#0F1714;display:flex;flex-direction:column;">
+    <div style="padding:calc(14px + env(safe-area-inset-top)) 18px 12px;display:flex;align-items:center;justify-content:space-between;color:#fff;">
+      <button class="press" style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.14);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;" onclick="closeLiveCamera()">×</button>
+      <span class="serif" style="font-size:15px;letter-spacing:0.06em;">拍下此刻场景</span>
+      <button class="press" style="padding:6px 12px;border-radius:999px;background:rgba(255,255,255,0.14);color:#fff;font-size:12px;" onclick="flipLiveCamera()">翻转</button>
+    </div>
+    <div style="flex:1;position:relative;overflow:hidden;background:#0B120F;">
+      <video id="camVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+      <svg viewBox="0 0 320 420" preserveAspectRatio="none" style="position:absolute;inset:24px;width:calc(100% - 48px);height:calc(100% - 48px);pointer-events:none;">
+        <path d="M22 0 H0 V22 M298 0 H320 V22 M0 398 V420 H22 M320 398 V420 H298" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div style="padding:20px 26px calc(24px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;background:#0F1714;">
+      <button class="press" style="padding:8px 14px;border-radius:999px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.9);font-size:12.5px;" onclick="closeLiveCamera();document.getElementById('camInput').click();">相册选图</button>
+      <button class="press" onclick="captureLivePhoto()" title="拍照" style="width:68px;height:68px;border-radius:50%;border:3.5px solid #fff;background:transparent;padding:4px;display:flex;align-items:center;justify-content:center;">
+        <span style="width:100%;height:100%;border-radius:50%;background:#FFFFFF;display:block;"></span>
+      </button>
+      <span style="width:74px;"></span>
+    </div>
+  </div>
+
+  <!-- ================= 好友打开分享链接时首先看到的「花束与寄语卡片」落地页 ================= -->
+  <div id="bouquetGiftView" class="hidden" style="position:fixed;inset:0;z-index:88;max-width:430px;margin:0 auto;background:var(--paper);overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;">
+    <div style="text-align:center;">
+      <div class="mono" style="font-size:10.5px;letter-spacing:0.16em;color:var(--muted);">DONGTING · A MUSICAL BOUQUET</div>
+      <div class="serif" style="font-size:19px;font-weight:600;color:var(--forest);margin-top:4px;letter-spacing:0.06em;">有人送你一束音乐花束</div>
+    </div>
+
+    <div class="editorial-card" style="padding:20px 18px 22px;">
+      <div class="kinfolk-canvas-box">
+        <canvas id="giftBouquetCanvas" style="width:100%;height:100%;display:block;"></canvas>
+      </div>
+      <div id="giftTitle" class="bouquet-poetic-title">银杏与晚风</div>
+      <div id="giftTags" class="mono" style="font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:0.06em;">金叶银杏 · 晚香玉</div>
+      <div style="width:36px;height:1px;background:var(--line);margin:14px auto;"></div>
+      <p id="giftMsg" class="serif" style="font-size:14.5px;line-height:1.8;color:var(--ink);text-align:center;padding:0 6px;letter-spacing:0.02em;"></p>
+    </div>
+
+    <button class="press cta-green" onclick="openGiftPlaylist()">收听这束花里的歌单 ›</button>
+
+    <div id="giftLinksBox" class="hidden" style="background:var(--white);border:0.5px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--card-shadow);">
+      <a href="/v2.html" class="press ex-pill" style="height:40px;font-size:13px;text-decoration:none;background:var(--sage);color:var(--forest);font-weight:600;">进入「懂听」网页版</a>
+      <a href="/dongting-signed.apk" download class="press ex-pill" style="height:40px;font-size:13px;text-decoration:none;">下载安卓安装包（APK）</a>
+    </div>
+    <button id="giftMoreBtn" class="press" style="width:100%;padding:6px 0;font-size:12.5px;color:var(--sub);text-align:center;" onclick="$('giftLinksBox').classList.toggle('hidden')">打开「懂听」或下载安卓安装包</button>
   </div>
 
   <!-- 通用底部弹层 -->
@@ -2126,7 +2175,7 @@
         || null;
     }
 
-    async function speakBestieVoice(text, { onEnd, speed = 0.98 } = {}) {
+    async function speakBestieVoice(text, { onEnd, speed = 0.92, pitch = -1 } = {}) {
       stopVoice();
       const clean = String(text || '').replace(/[*#`>\[\]]/g, '').trim();
       if (!clean) return 'empty';
@@ -2136,7 +2185,7 @@
         const res = await fetch('/api/playlist/song-narrate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: clean, speed })
+          body: JSON.stringify({ text: clean, speed, pitch })
         });
         if (res.ok) {
           const data = await res.json();
@@ -2294,6 +2343,105 @@
       } catch (_e) { return null; }
     }
 
+    /* ================= 实时摄像头调用（WebRTC getUserMedia，失败优雅降级相册） ================= */
+    let liveCamStream = null;
+    let camFacing = 'environment';
+    async function openLiveCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('当前浏览器暂不支持实时镜头，已为你打开相册');
+        document.getElementById('camInput').click();
+        return;
+      }
+      try {
+        stopLiveCamera();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: camFacing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        liveCamStream = stream;
+        const vid = $('camVideo');
+        vid.srcObject = stream;
+        $('camModal').classList.remove('hidden');
+      } catch (_err) {
+        toast('未获得摄像头权限，已为你切换至相册选图');
+        document.getElementById('camInput').click();
+      }
+    }
+    function stopLiveCamera() {
+      if (liveCamStream) {
+        try { liveCamStream.getTracks().forEach(t => t.stop()); } catch (_e) {}
+        liveCamStream = null;
+      }
+    }
+    function closeLiveCamera() {
+      stopLiveCamera();
+      $('camModal')?.classList.add('hidden');
+    }
+    async function flipLiveCamera() {
+      camFacing = camFacing === 'environment' ? 'user' : 'environment';
+      await openLiveCamera();
+    }
+    function captureLivePhoto() {
+      const vid = $('camVideo');
+      if (!vid || !vid.videoWidth) return;
+      const max = 1080;
+      let w = vid.videoWidth, h = vid.videoHeight;
+      if (w > max || h > max) { const k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(vid, 0, 0, w, h);
+      const dataUrl = c.toDataURL('image/jpeg', 0.82);
+      state.sceneImg = { base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' };
+      if ($('scenePreviewImg')) $('scenePreviewImg').src = dataUrl;
+      if ($('sceneBadge')) $('sceneBadge').textContent = '已拍摄 · 轻点重拍';
+      if ($('sceneAdaptBtn')) {
+        $('sceneAdaptBtn').classList.remove('hidden');
+        $('sceneAdaptBtn').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      closeLiveCamera();
+      toast('已捕获画面，点击「按此场景适配歌单」开始分析');
+    }
+
+    /* ================= 深夜电台真实创作背景、乐器编曲与幕后花边故事库 ================= */
+    const RADIO_STORIES = {
+      'My Jinji': '哎，你听过落日飞车那首《My Jinji》吗？主唱曾国宏最早其实是在台北的排练室里，带着点微醺的即兴感写出来的——“Jinji”这个词后来还成了乐迷圈里特别浪漫的暗号。最迷人的是他们特意留了老式模拟合成器和萨克斯的暖糊质感，鼓点懒洋洋地拖着走，就像吹过脸颊的夏夜晚风。音量调刚刚好，我们一起听这一段。',
+      'Midnight Pretenders': '说到夜里最舍不得关掉的 City Pop，一定要聊聊亜蘭知子 1983 年的《Midnight Pretenders》。当年其实并没有现在这么红，直到将近四十年后，被国外制作人偶然挖出来采样进热单里，才让全世界重新发现这颗宝藏。你仔细听它那条特别丝滑的电钢琴和弦，还有若即若离的贝斯线，像凌晨东京高架桥上流动的车灯，特别有画面感。',
+      '红豆': '其实我们都听过王菲的原版《红豆》，但方大同 2009 年翻唱的这一版，真的把这首歌重新养出了一种暖烘烘的温度。他当年在录音棚里把整首歌改成了轻柔的灵魂爵士，木吉他扫得很克制，转音一点也不炫技，反而像老朋友坐在窗边跟你轻声聊天。听完这一小段，你大概会忍不住跟着轻轻哼出来。',
+      '4:00 A.M.': '大貫妙子这首《4:00 A.M.》，背后的神仙阵容可太有意思了——编曲正是坂本龙一。1978 年他们录制这张《Mignonne》的时候，其实市场压力特别大，甚至差点没有商业成绩；谁也没想到，坂本龙一用极其克制的钢琴留白和淡淡的弦乐，把凌晨四点那种安静又微凉的孤独写得这么绝。来，戴上耳机感受一下这份安静。',
+      'Pink + White': 'Frank Ocean 的《Pink + White》背后藏着一个特别温柔的小故事——这首歌是和法瑞尔一起制作完成的，尾声处几乎听不清的那层温柔女声和声，其实是碧昂丝悄悄来献唱的。整首歌用一种像秋千一样轻轻晃动的六拍子律动，配上暖色弦乐和钢琴，像夏日黄昏快要落山前的最后几分钟胶片。',
+      'Show Me How': 'Men I Trust 这支加拿大独立乐队，最可爱的地方在于他们从头到尾都是自己DIY录制、自己拍 MV。主唱 Emma 的嗓音像贴着耳朵说悄悄话一样，贝斯弹得又圆又软，混响轻轻包裹住人声，完全没有喧闹的攻击性。晚上一个人发呆或者散步的时候，特别适合把这首放进耳机里。',
+      'Plastic Love': '如果只能选一首代表 80 年代都会夜色，那就是竹内まりや的《Plastic Love》了。很少有人知道，她当年刚结婚不久、半隐退的状态下写了这首歌，最后是由她的丈夫——编曲大师山下达郎亲自操刀编曲的。那条弹性极佳的贝斯和清亮铜管一响起，整条街的霓虹灯好像都亮起来了。',
+      '水星记': '郭顶的《水星记》很多人以为是写给爱人的，其实它借的是水星永远围绕太阳公转、却既不能靠近也不能远离的距离感。郭顶自己包办了词曲和大量制作细节，整首歌克制地用低音和空间混响铺底，一直到副歌才轻轻把情绪推开，耐听得让人舍不得切歌。',
+      '暧昧': '王菲 1995 年这首粤语版《暧昧》，是港乐黄金年代特别有电影感的一首。编曲用了典雅的港风弦乐去衬托她清冽又带点距离感的高频嗓音，副歌的旋律转折像晚风里轻轻晃动的路灯影子，越到夜深越有味道。'
+    };
+
+    /* ================= Web Audio 柔和电台转场和弦（零外部文件） ================= */
+    let radioAudioCtx = null;
+    function playRadioChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!radioAudioCtx) radioAudioCtx = new AC();
+        if (radioAudioCtx.state === 'suspended') radioAudioCtx.resume();
+        const now = radioAudioCtx.currentTime;
+        // 温柔温暖的大七和弦电台转场泛音（极轻音量，舒服不突兀）
+        [261.63, 329.63, 392.00, 493.88].forEach((freq, i) => {
+          const osc = radioAudioCtx.createOscillator();
+          const gain = radioAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.055);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.022, now + i * 0.055 + 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 1.05);
+          osc.connect(gain);
+          gain.connect(radioAudioCtx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 1.15);
+        });
+      } catch (_e) {}
+    }
+
+    function sleepMs(ms) { return new Promise(r => setTimeout(r, ms)); }
+
     async function fetchRadioIntro(idx) {
       const tr = state.tracks[idx];
       if (!tr) return '';
@@ -2307,12 +2455,16 @@
         });
         if (r.ok) {
           const d = await r.json();
-          if (d.intro) { state.introCache[k] = d.intro; return d.intro; }
+          if (d.intro && !d.isDemo) { state.introCache[k] = d.intro; return d.intro; }
         }
       } catch (_e) {}
-      const local = idx === 0
-        ? `欢迎来到你的专属音乐电台，第一首放给你听的是 ${tr.artist} 的《${tr.title}》。${tr.reason || ''} 戴上耳机，先听一段副歌试听吧。`
-        : `接下来第 ${idx + 1} 首，陪你听 ${tr.artist} 的《${tr.title}》。${tr.reason || ''} 来听听看吧。`;
+      const story = RADIO_STORIES[tr.title];
+      const lead = idx === 0
+        ? '晚上好，欢迎来到你的专属音乐电台，我是小听。把手机放一边，我们慢慢聊两首。'
+        : '刚刚那首歌的余温还在呢，我们接着往下听。';
+      const local = story
+        ? (idx === 0 ? `${lead}${story}` : `${lead}${story}`)
+        : `${lead}这首是 ${tr.artist} 的《${tr.title}》。${tr.reason || ''} 仔仔细细听一下里面的人声呼吸和配器层次，很舒服，也很衬你此刻的状态。`;
       state.introCache[k] = local;
       return local;
     }
@@ -2409,12 +2561,20 @@
         await speakBestieVoice(intro);
         if (!state.radioOn || token !== state.radioToken) return;
 
-        // 3. 讲完后自动衔接试听片段（黑胶旋转 + 进度条推进）
+        // 3. 讲完后柔和呼吸过渡 + 轻柔衔接试听片段（黑胶旋转 + 音量渐入渐出）
+        await sleepMs(380);
+        if (!state.radioOn || token !== state.radioToken) return;
         state.radioPhase = 'preview';
         $('radioState').textContent = `试听片段 (${i + 1}/${state.tracks.length}) · ${tr.title}`;
         updateVinylPopupState({ phaseText: link?.previewUrl ? '30s 试听中' : '轻享片段中' });
         await playPreviewPromise(link?.previewUrl || '', token);
         if (!state.radioOn || token !== state.radioToken) return;
+
+        // 4. 歌曲之间优雅电台转场：柔和泛音和弦 + 自然停顿
+        if (i + 1 < state.tracks.length) {
+          playRadioChime();
+          await sleepMs(650);
+        }
       }
 
       if (token === state.radioToken) {
@@ -2825,13 +2985,112 @@
       ctx.drawImage(wrapFrontImg, cx - wW * 0.5, topY, wW, wH);
     }
 
+    function buildBouquetShareUrl(list, title, msg) {
+      const qs = new URLSearchParams({
+        bouquet: '1',
+        p: list.join(','),
+        t: title,
+        m: msg
+      });
+      return `${location.origin}${location.pathname}?${qs.toString()}`;
+    }
+
+    function renderBouquetToCanvas(canvasEl, list) {
+      if (!canvasEl || !wrapBackImg.complete || !wrapFrontImg.complete) return;
+      const box = canvasEl.parentElement;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = box.clientWidth || 300, H = box.clientHeight || 306;
+      canvasEl.width = Math.round(W * dpr); canvasEl.height = Math.round(H * dpr);
+      const ctx = canvasEl.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (!list.length) return;
+      const wH = H * 0.85, wW = wH * (wrapBackImg.naturalWidth / wrapBackImg.naturalHeight);
+      const cx = W * 0.5, topY = H * 0.11, pocketY = topY + wH * 0.48;
+      ctx.save();
+      ctx.shadowColor = 'rgba(72, 62, 48, 0.12)'; ctx.shadowBlur = 16; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 6;
+      ctx.drawImage(wrapBackImg, cx - wW * 0.5, topY, wW, wH);
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, topY + wH * 0.30);
+      ctx.lineTo(cx + wW * 0.34, topY + wH * 0.33); ctx.lineTo(cx + wW * 0.16, topY + wH * 0.52);
+      ctx.lineTo(cx - wW * 0.16, topY + wH * 0.52); ctx.lineTo(cx - wW * 0.34, topY + wH * 0.33);
+      ctx.lineTo(0, topY + wH * 0.30); ctx.closePath(); ctx.clip();
+      ctx.shadowColor = 'rgba(54, 48, 36, 0.11)'; ctx.shadowBlur = 5; ctx.shadowOffsetX = 1.5; ctx.shadowOffsetY = 2;
+      const has = k => list.includes(k), n = list.length;
+      if (n === 1) {
+        const k = list[0], im = sprigImgs[k], hm = k === 'rose' ? wH * 0.42 : wH * 0.46;
+        drawSprig(ctx, im, cx - wW * 0.13, pocketY - wH * 0.02, hm * 0.92, -20, false);
+        drawSprig(ctx, im, cx + wW * 0.13, pocketY - wH * 0.02, hm * 0.92,  20, true);
+        drawSprig(ctx, im, cx,             pocketY - wH * 0.04, hm * 1.00,   1, false);
+      } else {
+        if (has('ginkgo')) {
+          const gx = has('cedar') ? -0.11 : -0.14;
+          drawSprig(ctx, sprigImgs.ginkgo, cx + wW * gx, pocketY - wH * 0.03, wH * 0.44, -18, false);
+          if (n <= 3) drawSprig(ctx, sprigImgs.ginkgo, cx + wW * (gx + 0.08), pocketY - wH * 0.06, wH * 0.39, -3, true);
+        }
+        if (has('cedar')) {
+          const cxOff = has('ginkgo') ? 0.14 : -0.12;
+          drawSprig(ctx, sprigImgs.cedar, cx + wW * cxOff, pocketY - wH * 0.01, wH * 0.39, has('ginkgo') ? 25 : -22, false);
+          if (!has('ginkgo') || n <= 3) drawSprig(ctx, sprigImgs.cedar, cx - wW * 0.12, pocketY - wH * 0.02, wH * 0.37, -23, true);
+        }
+        if (has('plumbago')) {
+          const px = has('ginkgo') ? 0.09 : 0.11;
+          drawSprig(ctx, sprigImgs.plumbago, cx + wW * px, pocketY - wH * 0.04, wH * 0.42, 11, false);
+          if (n <= 3 || !has('rose')) drawSprig(ctx, sprigImgs.plumbago, cx + wW * 0.05, pocketY + wH * 0.01, wH * 0.30, 20, true);
+        }
+        if (has('tuberose')) drawSprig(ctx, sprigImgs.tuberose, cx + wW * (has('rose') ? -0.05 : -0.02), pocketY - wH * 0.01, wH * 0.40, -4, false);
+        if (has('rose')) {
+          const rx = has('plumbago') ? -0.08 : 0.03;
+          drawSprig(ctx, sprigImgs.rose, cx + wW * rx, pocketY + wH * 0.01, wH * 0.37, has('plumbago') ? -10 : 6, false);
+          if (n <= 3) drawSprig(ctx, sprigImgs.rose, cx + wW * (rx + 0.14), pocketY + wH * 0.02, wH * 0.31, 16, true);
+        }
+      }
+      ctx.restore();
+      ctx.drawImage(wrapFrontImg, cx - wW * 0.5, topY, wW, wH);
+    }
+
+    let pendingGiftPlants = [];
+    let pendingGiftTitle = '';
+    function showGiftCard(list, title, msg) {
+      pendingGiftPlants = list.length ? list : ['ginkgo', 'tuberose'];
+      pendingGiftTitle = title || getPoeticTitle(pendingGiftPlants);
+      $('giftTitle').textContent = pendingGiftTitle;
+      $('giftTags').textContent = pendingGiftPlants.map(k => SPECIES[k]?.name).filter(Boolean).join(' · ');
+      $('giftMsg').textContent = msg || `送你一束「${pendingGiftTitle}」，里面藏着我森林里的专属歌单。`;
+      $('giftLinksBox').classList.add('hidden');
+      $('bouquetGiftView').classList.remove('hidden');
+      const tryDraw = () => {
+        if (bouquetKitLoaded >= 7) renderBouquetToCanvas($('giftBouquetCanvas'), pendingGiftPlants);
+        else setTimeout(tryDraw, 120);
+      };
+      setTimeout(tryDraw, 60);
+    }
+
+    function openGiftPlaylist() {
+      $('bouquetGiftView').classList.add('hidden');
+      const firstKey = pendingGiftPlants[0] || 'ginkgo';
+      updateRadioIdentity(firstKey, pendingGiftTitle);
+      openView('viewListen');
+      toast(`已为你展开「${pendingGiftTitle}」花束歌单`);
+    }
+
+    function previewGiftCard() {
+      const list = SPECIES_ORDER.filter(k => forestStore.picked.includes(k) && forestStore.plants[k]);
+      const title = getPoeticTitle(list);
+      const msg = $('bqMsg').value.trim() || `送你一束「${title}」，里面藏着我森林里的专属歌单。`;
+      showGiftCard(list, title, msg);
+    }
+
     function shareBouquet() {
       const list = SPECIES_ORDER.filter(k => forestStore.picked.includes(k) && forestStore.plants[k]);
       const title = getPoeticTitle(list);
       const msg = $('bqMsg').value.trim() || `送你一束「${title}」，里面藏着我森林里的专属歌单。`;
-      const txt = `懂听 · 音乐花束「${title}」（${list.map(k => SPECIES[k].name).join(' + ')}）\n${msg}\n${location.origin}/v2.html`;
-      if (navigator.share) navigator.share({ title: `懂听 · ${title}`, text: msg, url: location.origin + '/v2.html' }).catch(() => {});
-      else navigator.clipboard?.writeText(txt).then(() => toast(`已复制「${title}」花束分享语，发给朋友吧`));
+      const shareUrl = buildBouquetShareUrl(list, title, msg);
+      const txt = `懂听 · 音乐花束「${title}」（${list.map(k => SPECIES[k].name).join(' + ')}）\n${msg}\n${shareUrl}`;
+      if (navigator.share) navigator.share({ title: `懂听 · ${title}`, text: msg, url: shareUrl }).catch(() => {});
+      else navigator.clipboard?.writeText(txt).then(() => toast(`已复制「${title}」花束贺卡链接，发给好友直接看花束`));
     }
 
     /* ================= 100% 静止土地 + 自然轻柔成长林间动画引擎 ================= */
@@ -3058,6 +3317,14 @@
     $('homeDnaSummary').textContent = loadLastSummary();
     applySavedRadioIdentity();
     selectMode('file');
+    // 若通过好友分享的花束链接打开，首先展示「花束与寄语卡片」落地页！
+    try {
+      const params = new URLSearchParams(location.search);
+      if (params.get('bouquet') === '1') {
+        const pList = (params.get('p') || 'ginkgo,tuberose').split(',').filter(k => SPECIES[k]);
+        showGiftCard(pList, params.get('t') || '', params.get('m') || '');
+      }
+    } catch (_e) {}
     renderTasteChips();
     renderPlaylist();
     syncForestUI();

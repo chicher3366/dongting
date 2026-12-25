@@ -23,7 +23,7 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
-    private static final String APP_URL = "https://dongting.onrender.com/v2.html";
+    private static final String APP_URL = "https://dongting.cc/";
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
 
     private WebView webView;
@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
                 String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
 
                 // 站内链接保留在 WebView 内加载
-                if (("https".equals(scheme) || "http".equals(scheme)) && host.endsWith("onrender.com")) {
+                if (("https".equals(scheme) || "http".equals(scheme)) && (host.endsWith("dongting.cc") || host.equals("124.156.153.125"))) {
                     return false;
                 }
 

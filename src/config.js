@@ -106,8 +106,10 @@ const config = {
     apiKey: process.env.MINIMAX_API_KEY || '',
     groupId: process.env.MINIMAX_GROUP_ID || '',
     model: process.env.MINIMAX_MODEL || 'speech-02-turbo',
-    // 默认采用 MiniMax 甜美温暖闺蜜女声
-    voiceId: process.env.MINIMAX_VOICE_ID || 'Chinese (Mandarin)_Warm_HeartedGirl',
+    // 默认采用温润柔和的深夜电台女声（不尖锐、温暖贴心）
+    voiceId: process.env.MINIMAX_VOICE_ID || 'Chinese (Mandarin)_Warm_Bestie',
+    speed: Number(process.env.MINIMAX_SPEED || 0.92),
+    pitch: Number(process.env.MINIMAX_PITCH || -1),
   },
 
   gemini: {

@@ -197,6 +197,11 @@ const CURATED_FALLBACK_TRACKS = [
   { title: 'Sunday Morning', artist: 'Maroon 5', album: 'Songs About Jane', year: '2002', region: '欧美', genre: 'R&B / Soul', bpm: 88, freq: '中高频阳光', durationSec: 244, matchScore: 96, tags: ['人声主导', '欢快愉悦', '慵懒午后', '清晨唤醒'], reason: '弹跳感十足的电钢与轻盈鼓点，把愉悦松弛的好心情拉满。' },
   { title: 'September', artist: 'Earth, Wind & Fire', album: 'The Best of Earth, Wind & Fire, Vol. 1', year: '1978', region: '欧美', genre: 'R&B / Soul', bpm: 126, freq: '三频明快', durationSec: 215, matchScore: 97, tags: ['乐队现场感', '欢快愉悦', '公路兜风', '清晨唤醒'], reason: '华丽铜管与弹性贝斯线一响起就让人忍不住跟着点头摇摆。' },
   { title: '爱你', artist: '王心凌', album: '爱你', year: '2004', region: '华语', genre: '华语流行', bpm: 124, freq: '高频甜亮', durationSec: 218, matchScore: 94, tags: ['人声主导', '欢快愉悦', '清晨唤醒'], reason: '轻快跃动的流行节拍与明亮副歌，非常适合好心情单曲循环。' },
+  { title: 'Lover Boy 88', artist: 'Higher Brothers & Phum Viphurit', album: 'Five Stars', year: '2018', region: '华语', genre: 'City Pop', bpm: 108, freq: '中高频明快', durationSec: 230, matchScore: 94, tags: ['复古黑胶感', '慵懒午后', '公路兜风'], reason: '复古迪斯科吉他搭配阳光律动，一听就想打开车窗吹晚风。' },
+  { title: 'Best Part', artist: 'Daniel Caesar & H.E.R.', album: 'Freudian', year: '2017', region: '欧美', genre: 'R&B / Soul', bpm: 75, freq: '中频贴耳', durationSec: 209, matchScore: 95, tags: ['原声木吉他', '人声主导', '温柔治愈'], reason: '两把温柔声线与极简木吉他相互托举，安静得像午后阳光。' },
+  { title: 'Remember Summer Days', artist: '杏里', album: 'TIMELY!!', year: '1983', region: '日本', genre: 'City Pop', bpm: 114, freq: '高频明亮', durationSec: 295, matchScore: 95, tags: ['复古黑胶感', '公路兜风', '欢快愉悦'], reason: '角松敏生编曲的经典都会夏夜之声，铜管与贝斯极具光泽。' },
+  { title: '霓虹甜心', artist: '马赛克乐队', album: '劲歌热舞', year: '2018', region: '华语', genre: '独立摇滚', bpm: 118, freq: '低频弹性', durationSec: 264, matchScore: 93, tags: ['合成器氛围', '深夜微醺', '欢快愉悦'], reason: '复古合成器与浪漫旋律线条交织，轻快摇摆却毫不吵闹。' },
+  { title: 'Fly Me to the Moon', artist: 'Olivia Ong', album: 'A Girl Meets Bossa Nova', year: '2005', region: '华语', genre: '爵士 Jazz', bpm: 102, freq: '中频丝滑', durationSec: 178, matchScore: 94, tags: ['原声木吉他', '人声主导', '慵懒午后', '雨天治愈'], reason: '轻盈优雅的波萨诺瓦吉他配合丝绒女声，极具咖啡馆松弛氛围。' },
 ];
 
 function extractJsonObject(rawText) {
@@ -454,8 +459,8 @@ function buildFallbackAnalysis({ prompt = '', playlistText = '', preferences = {
   };
 }
 
-function buildFallbackCuratedPlaylist(analysis, count = 15) {
-  const safeCount = Math.min(Math.max(Number(count || 15), 8), 20);
+function buildFallbackCuratedPlaylist(analysis, count = 10) {
+  const safeCount = Math.min(Math.max(Number(count || 10), 8), 30);
   const prefs = analysis.inputPreferences || {};
   const styles = prefs.styles || prefs.genres || [];
   const types = prefs.types || [];

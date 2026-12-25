@@ -145,6 +145,7 @@ async function resolveTrackLinks(title = '', artist = '') {
       matched: false,
       appUrl: `https://open.spotify.com/search/${encoded}`,
     },
+    artworkUrl: apple.artworkUrl || '',
     previewUrl: apple.previewUrl || '',
   };
 
@@ -157,7 +158,7 @@ async function resolveTrackLinks(title = '', artist = '') {
 }
 
 async function resolvePlaylistLinks(tracks = []) {
-  const list = Array.isArray(tracks) ? tracks.slice(0, 20) : [];
+  const list = Array.isArray(tracks) ? tracks.slice(0, 30) : [];
   const resolvedList = await Promise.all(
     list.map((t) => resolveTrackLinks(t.title || '', t.artist || ''))
   );

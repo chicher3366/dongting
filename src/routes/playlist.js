@@ -289,17 +289,18 @@ router.post('/resolve-playlist-links', async (req, res) => {
 const narrateCache = new Map();
 const radioIntroCache = new Map();
 
-async function synthesizeMiniMaxSpeech(text, { speed = 0.98, voiceId = '' } = {}) {
+async function synthesizeMiniMaxSpeech(text, { speed, pitch, voiceId = '' } = {}) {
   const apiKey = (config.minimax.apiKey || '').trim();
   const groupId = (config.minimax.groupId || '').trim();
   if (!apiKey) {
     return { mode: 'browser_tts', voiceId: '' };
   }
 
-  const targetVoice = (voiceId || config.minimax.voiceId || 'Chinese (Mandarin)_Warm_HeartedGirl').trim();
+  const targetVoice = (voiceId || config.minimax.voiceId || 'Chinese (Mandarin)_Warm_Bestie').trim();
   const model = (config.minimax.model || 'speech-02-turbo').trim();
-  const safeSpeed = Math.min(1.25, Math.max(0.75, Number(speed || 0.98)));
-  const cacheKey = `${model}:${targetVoice}:${safeSpeed}:${text}`;
+  const safeSpeed = Math.min(1.15, Math.max(0.80, Number(speed ?? config.minimax.speed ?? 0.92)));
+  const safePitch = Math.min(2, Math.max(-3, Math.round(Number(pitch ?? config.minimax.pitch ?? -1))));
+  const cacheKey = `${model}:${targetVoice}:${safeSpeed}:${safePitch}:${text}`;
   if (narrateCache.has(cacheKey)) {
     return { mode: 'minimax', cached: true, voiceId: targetVoice, audioBase64: narrateCache.get(cacheKey) };
   }
@@ -308,7 +309,7 @@ async function synthesizeMiniMaxSpeech(text, { speed = 0.98, voiceId = '' } = {}
     model,
     text,
     stream: false,
-    voice_setting: { voice_id: targetVoice, speed: safeSpeed, vol: 1.0, pitch: 0 },
+    voice_setting: { voice_id: targetVoice, speed: safeSpeed, vol: 1.0, pitch: safePitch },
     audio_setting: { sample_rate: 32000, bitrate: 128000, format: 'mp3', channel: 1 },
   });
 
@@ -358,8 +359,10 @@ router.post('/song-narrate', async (req, res) => {
   try {
     const text = String(req.body?.text || '').trim().slice(0, 600);
     if (!text) return res.status(400).json({ ok: false, error: '缺少朗读文本' });
-    const speed = Number(req.body?.speed || 0.98);
-    const out = await synthesizeMiniMaxSpeech(text, { speed });
+    const speed = req.body?.speed !== undefined ? Number(req.body.speed) : undefined;
+    const pitch = req.body?.pitch !== undefined ? Number(req.body.pitch) : undefined;
+    const voiceId = String(req.body?.voiceId || '').trim();
+    const out = await synthesizeMiniMaxSpeech(text, { speed, pitch, voiceId });
     return res.json({ ok: true, ...out });
   } catch (_err) {
     return res.json({ ok: true, mode: 'browser_tts' });

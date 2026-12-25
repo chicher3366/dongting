@@ -39,7 +39,7 @@ function createApp() {
 
   // 托管手机 H5 网页版 / PWA 前端（与后端同源，零跨域、免暴露 API Key）
   const publicDir = path.resolve(__dirname, '../public');
-  app.use(express.static(publicDir));
+  app.use(express.static(publicDir, { index: 'v2.html' }));
   app.get('/', (_req, res) => {
     res.sendFile(path.join(publicDir, 'v2.html'));
   });

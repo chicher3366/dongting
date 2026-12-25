@@ -165,7 +165,7 @@ router.get('/meta', (_req, res) => {
     aiProvider: config.ai.provider,
     visionProvider: config.vision.provider,
     visionModel: config.vision.model,
-    minimaxConfigured: Boolean(config.minimax.apiKey && config.minimax.groupId),
+    minimaxConfigured: Boolean(config.minimax.apiKey),
     minimaxVoice: config.minimax.voiceId,
   });
 });
@@ -290,48 +290,68 @@ const narrateCache = new Map();
 const radioIntroCache = new Map();
 
 async function synthesizeMiniMaxSpeech(text, { speed = 0.98, voiceId = '' } = {}) {
-  const apiKey = config.minimax.apiKey;
-  const groupId = config.minimax.groupId;
-  if (!apiKey || !groupId) {
+  const apiKey = (config.minimax.apiKey || '').trim();
+  const groupId = (config.minimax.groupId || '').trim();
+  if (!apiKey) {
     return { mode: 'browser_tts', voiceId: '' };
   }
 
-  const targetVoice = voiceId || config.minimax.voiceId || 'Chinese (Mandarin)_Warm_HeartedGirl';
-  const model = config.minimax.model || 'speech-02-turbo';
+  const targetVoice = (voiceId || config.minimax.voiceId || 'Chinese (Mandarin)_Warm_HeartedGirl').trim();
+  const model = (config.minimax.model || 'speech-02-turbo').trim();
   const safeSpeed = Math.min(1.25, Math.max(0.75, Number(speed || 0.98)));
   const cacheKey = `${model}:${targetVoice}:${safeSpeed}:${text}`;
   if (narrateCache.has(cacheKey)) {
     return { mode: 'minimax', cached: true, voiceId: targetVoice, audioBase64: narrateCache.get(cacheKey) };
   }
 
-  const mmRes = await fetch(`https://api.minimaxi.com/v1/t2a_v2?GroupId=${encodeURIComponent(groupId)}`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model,
-      text,
-      stream: false,
-      voice_setting: { voice_id: targetVoice, speed: safeSpeed, vol: 1.0, pitch: 0 },
-      audio_setting: { sample_rate: 24000, bitrate: 96000, format: 'mp3', channel: 1 },
-    }),
+  const payload = JSON.stringify({
+    model,
+    text,
+    stream: false,
+    voice_setting: { voice_id: targetVoice, speed: safeSpeed, vol: 1.0, pitch: 0 },
+    audio_setting: { sample_rate: 24000, bitrate: 96000, format: 'mp3', channel: 1 },
   });
-  const mmData = await mmRes.json();
-  const hexAudio = mmData?.data?.audio;
-  if (!mmRes.ok || !hexAudio) {
-    console.warn('[minimax] TTS failed, fallback to browser_tts:', mmData?.base_resp?.status_msg || mmRes.status);
-    return { mode: 'browser_tts', voiceId: targetVoice };
+
+  // 自动兼容新版 sk-api/sk-cp 密钥（无需 GroupId）、旧版 JWT 密钥（带 GroupId）以及国内/海外域名
+  const endpoints = [
+    'https://api.minimaxi.com/v1/t2a_v2',
+    ...(groupId ? [`https://api.minimaxi.com/v1/t2a_v2?GroupId=${encodeURIComponent(groupId)}`] : []),
+    'https://api.minimax.io/v1/t2a_v2',
+    ...(groupId ? [`https://api.minimax.io/v1/t2a_v2?GroupId=${encodeURIComponent(groupId)}`] : []),
+  ];
+
+  let lastErr = '';
+  for (const url of endpoints) {
+    try {
+      const mmRes = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: payload,
+      });
+      const mmData = await mmRes.json().catch(() => ({}));
+      const hexAudio = mmData?.data?.audio;
+      if (mmRes.ok && hexAudio) {
+        const audioBase64 = Buffer.from(hexAudio, 'hex').toString('base64');
+        narrateCache.set(cacheKey, audioBase64);
+        if (narrateCache.size > 180) {
+          const oldest = narrateCache.keys().next().value;
+          narrateCache.delete(oldest);
+        }
+        return { mode: 'minimax', cached: false, voiceId: targetVoice, audioBase64 };
+      }
+      lastErr = mmData?.base_resp?.status_msg || `HTTP ${mmRes.status}`;
+      console.warn(`[minimax] attempt failed (${url}):`, lastErr);
+    } catch (e) {
+      lastErr = e.message || String(e);
+      console.warn(`[minimax] network error (${url}):`, lastErr);
+    }
   }
 
-  const audioBase64 = Buffer.from(hexAudio, 'hex').toString('base64');
-  narrateCache.set(cacheKey, audioBase64);
-  if (narrateCache.size > 180) {
-    const oldest = narrateCache.keys().next().value;
-    narrateCache.delete(oldest);
-  }
-  return { mode: 'minimax', cached: false, voiceId: targetVoice, audioBase64 };
+  console.warn('[minimax] TTS failed, fallback to browser_tts:', lastErr);
+  return { mode: 'browser_tts', voiceId: targetVoice, error: lastErr };
 }
 
 router.post('/song-narrate', async (req, res) => {

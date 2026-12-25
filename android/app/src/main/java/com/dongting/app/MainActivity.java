@@ -23,7 +23,7 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
-    private static final String APP_URL = "https://dongting.onrender.com/";
+    private static final String APP_URL = "https://dongting.onrender.com/v2.html";
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
 
     private WebView webView;
@@ -37,16 +37,16 @@ public class MainActivity extends Activity {
 
         // 浅暖白沉浸式状态栏 + 深色状态栏图标
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            getWindow().setStatusBarColor(Color.parseColor("#FAF9F6"));
+            getWindow().setStatusBarColor(Color.parseColor("#F2F5F3"));
             View decor = getWindow().getDecorView();
             decor.setSystemUiVisibility(decor.getSystemUiVisibility() | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         }
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#FAF9F6"));
+        root.setBackgroundColor(Color.parseColor("#F2F5F3"));
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#FAF9F6"));
+        webView.setBackgroundColor(Color.parseColor("#F2F5F3"));
         FrameLayout.LayoutParams webParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT

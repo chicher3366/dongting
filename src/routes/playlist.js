@@ -309,7 +309,7 @@ async function synthesizeMiniMaxSpeech(text, { speed = 0.98, voiceId = '' } = {}
     text,
     stream: false,
     voice_setting: { voice_id: targetVoice, speed: safeSpeed, vol: 1.0, pitch: 0 },
-    audio_setting: { sample_rate: 24000, bitrate: 96000, format: 'mp3', channel: 1 },
+    audio_setting: { sample_rate: 32000, bitrate: 128000, format: 'mp3', channel: 1 },
   });
 
   // 自动兼容新版 sk-api/sk-cp 密钥（无需 GroupId）、旧版 JWT 密钥（带 GroupId）以及国内/海外域名

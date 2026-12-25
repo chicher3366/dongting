@@ -41,7 +41,7 @@ function createApp() {
   const publicDir = path.resolve(__dirname, '../public');
   app.use(express.static(publicDir));
   app.get('/', (_req, res) => {
-    res.sendFile(path.join(publicDir, 'index.html'));
+    res.sendFile(path.join(publicDir, 'v2.html'));
   });
 
   app.use((err, _req, res, _next) => {

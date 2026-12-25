@@ -193,27 +193,32 @@
 
     .hero-brand {
       position: absolute;
-      top: calc(16px + env(safe-area-inset-top));
-      left: 20px;
+      top: calc(15px + env(safe-area-inset-top));
+      left: 18px;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      padding: 4px 12px 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 12px rgba(16, 42, 28, 0.08);
       z-index: 7;
       pointer-events: none;
     }
     .brand-mark {
-      width: 34px;
+      width: 28px;
       height: auto;
       display: block;
-      filter: brightness(0) invert(1) drop-shadow(0 2px 7px rgba(14, 34, 20, 0.45));
+      opacity: 0.92;
     }
     .brand-word {
       font-family: var(--font-serif);
-      font-size: 17px;
+      font-size: 15.5px;
       font-weight: 600;
-      color: #FFFFFF;
-      letter-spacing: 0.12em;
-      text-shadow: 0 2px 8px rgba(14, 34, 20, 0.42);
+      color: var(--forest);
+      letter-spacing: 0.10em;
     }
     .growth-pill-home {
       position: absolute;
@@ -993,41 +998,69 @@
       gap: 8px;
     }
 
-    /* ================= 7. 极简纯净双栏底部导航（已去掉相机！） ================= */
+    @keyframes dockBounce {
+      0%   { transform: scale(1); }
+      28%  { transform: scale(0.94); }
+      62%  { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    /* ================= 7. 极简悬浮圆角双栏底栏（滑块随选滑动 + 轻柔微弹） ================= */
     .dock {
       position: fixed;
-      bottom: 0;
+      bottom: calc(14px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      width: 100%;
-      max-width: 430px;
-      height: calc(68px + env(safe-area-inset-bottom));
-      padding: 0 36px env(safe-area-inset-bottom);
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 0.5px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
+      width: min(calc(100% - 48px), 320px);
+      height: 54px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 0.5px solid rgba(23, 36, 31, 0.08);
+      box-shadow: 0 12px 30px -12px rgba(23, 36, 31, 0.14), 0 2px 6px rgba(23, 36, 31, 0.04);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
       z-index: 30;
     }
+    .dock-slider {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc(50% - 5px);
+      border-radius: 999px;
+      background: var(--sage);
+      box-shadow: inset 0 0 0 0.5px rgba(31, 92, 72, 0.10);
+      pointer-events: none;
+      transform: translateX(0%);
+      transition: transform 0.40s cubic-bezier(0.32, 1.16, 0.45, 1);
+      z-index: 1;
+    }
+    .dock.is-listen .dock-slider {
+      transform: translateX(100%);
+    }
     .dock-tab {
+      position: relative;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 10px 28px;
       border-radius: 999px;
       font-size: 13.5px;
       font-weight: 500;
       color: var(--sub);
-      transition: all 0.22s var(--ease);
+      transition: color 0.28s var(--ease);
     }
     .dock-tab.active {
-      background: var(--sage);
       color: var(--forest);
       font-weight: 600;
+    }
+    .dock-tab.bouncing {
+      animation: dockBounce 0.36s var(--ease) both;
     }
 
     /* 通用弹窗与 Toast */
@@ -1107,7 +1140,7 @@
     <!-- ================= 1. 我懂（默认首页） ================= -->
     <section id="viewHome" class="page">
       <div id="heroForestStage" class="woodland-stage hero-forest">
-        <img class="static-bg" src="/assets/woodland-home.jpg" alt="" />
+        <img class="static-bg" src="/assets/illus-home.jpg?v=meadow" alt="" />
         <canvas id="canvasHome" class="forest-canvas"></canvas>
         <div class="sunbeams"></div>
         <canvas id="particlesHome" class="particles-canvas"></canvas>
@@ -1239,14 +1272,11 @@
           </div>
 
           <div class="press scene-frame" onclick="document.getElementById('camInput').click()">
-            <svg viewBox="0 0 320 180" style="width:100%;height:100%;" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="132" cy="54" r="14" fill="#5A6E5F"/>
-              <path d="M84 136 Q132 54 182 136" fill="none" stroke="#4D4945" stroke-width="1.4"/>
-              <path d="M132 136 Q188 38 238 136" fill="none" stroke="#9E5947" stroke-width="1.4"/>
-              <!-- 极简取景四角 -->
-              <path d="M22 34 V22 H34 M286 22 H298 V34 M22 146 V158 H34 M286 158 H298 V146" fill="none" stroke="#6B7A74" stroke-width="1.1" opacity="0.5"/>
-              <text x="160" y="156" text-anchor="middle" fill="#6B7A74" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="2.8">CAPTURE MOMENT · SOUND</text>
+            <img id="scenePreviewImg" src="/assets/woodland-home.jpg" alt="此刻场景预览" style="width:100%;height:100%;object-fit:cover;display:block;transition:opacity 0.35s var(--ease);" />
+            <svg viewBox="0 0 320 142" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 30 V16 H30 M290 16 H304 V30 M16 112 V126 H30 M290 126 H304 V112" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.82"/>
             </svg>
+            <span id="sceneBadge" style="position:absolute;left:12px;bottom:10px;padding:4px 10px;border-radius:999px;background:rgba(23,36,31,0.52);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#FFFFFF;font-size:10.5px;font-weight:500;letter-spacing:0.03em;">示例场景 · 轻点拍照</span>
           </div>
 
           <div class="scene-foot">
@@ -1258,6 +1288,8 @@
               <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8a2 2 0 012-2h2l1.4-2h5.2L16 6h2a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V8z"/><circle cx="12" cy="13" r="3.4"/></svg>
             </button>
           </div>
+
+          <button id="sceneAdaptBtn" class="press cta-green hidden" onclick="runSceneMatch()">按此场景适配歌单 ›</button>
 
           <div class="chips">
             <button class="press chip" onclick="quickSceneMatch('午后咖啡馆，木桌与暖阳')">午后咖啡馆</button>
@@ -1281,7 +1313,7 @@
       <div class="page-pad">
         <div class="rep-hero">
           <div style="display:flex;align-items:center;gap:12px;">
-            <div class="radio-art" style="width:52px;height:52px;"><img id="repPlantImg" src="/assets/plant-ginkgo.png" alt="" /></div>
+            <div class="radio-art" style="width:52px;height:52px;"><img id="repPlantImg" src="/assets/illus-ginkgo.png" alt="" /></div>
             <div style="flex:1;min-width:0;">
               <div id="repGrowthTip" style="font-size:11px;opacity:0.84;">小森林已为你生长新枝叶</div>
               <div id="repTitle" class="serif" style="font-size:18px;font-weight:600;margin-top:2px;letter-spacing:0.03em;">暖调胶片 · 都会夜航</div>
@@ -1379,7 +1411,7 @@
       <div class="page-pad" style="padding-top:8px;">
         <div class="radio-hero" onclick="if(state.radioOn) showVinylPopup(state.radioIdx)">
           <div class="radio-row">
-            <div class="radio-art"><img id="radioArtImg" src="/assets/plant-ginkgo.png" alt="" /></div>
+            <div class="radio-art"><img id="radioArtImg" src="/assets/illus-ginkgo.png" alt="" /></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;">
                 <span class="mint-dot"></span>
@@ -1424,7 +1456,7 @@
 
     <!-- ================= 5. 全屏成长型「我的音乐小森林」 ================= -->
     <div id="viewForest" class="woodland-stage forest-full hidden">
-      <img class="static-bg" src="/assets/woodland-full.jpg" alt="" />
+      <img class="static-bg" src="/assets/illus-full.jpg?v=meadow" alt="" />
       <canvas id="canvasFull" class="forest-canvas"></canvas>
       <div class="sunbeams"></div>
       <canvas id="particlesFull" class="particles-canvas"></canvas>
@@ -1448,11 +1480,12 @@
 
     <!-- ================= 极简双栏底栏（已去掉相机，仅保留「我懂」与「你听」） ================= -->
     <nav id="bottomDock" class="dock">
-      <button id="dUnderstand" class="press dock-tab active" onclick="openView('viewHome')">
+      <span class="dock-slider" aria-hidden="true"></span>
+      <button id="dUnderstand" class="dock-tab active" onclick="openView('viewHome', this)">
         <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h2.5m3-6v12m4-9v6m4-10v14m2.5-7H20"/></svg>
         <span>我懂</span>
       </button>
-      <button id="dListen" class="press dock-tab" onclick="openView('viewListen')">
+      <button id="dListen" class="dock-tab" onclick="openView('viewListen', this)">
         <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-2v13M9 19a3 3 0 11-6 0 3 3 0 016 0zm12-2a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         <span>你听</span>
       </button>
@@ -1511,11 +1544,11 @@
     const TAGS = ['City Pop', 'R&B', '爵士', '民谣', '后摇', '华语', '日系', '欧美', '深夜微醺', '温柔治愈', '晴朗欢快'];
 
     const SPECIES = {
-      ginkgo:   { key: 'ginkgo',   name: '金叶银杏', mood: 'City Pop · 都市暖风', dot: '#D8A84E', plantSrc: '/assets/plant-ginkgo.png',   sprigSrc: '/assets/sprig-ginkgo.png',   pinFull: { left: '34%', top: '31%' } },
-      cedar:    { key: 'cedar',    name: '翠绿雪松', mood: '民谣 · 林间独处',    dot: '#388469', plantSrc: '/assets/plant-cedar.png',    sprigSrc: '/assets/sprig-cedar.png',    pinFull: { left: '73%', top: '32%' } },
-      tuberose: { key: 'tuberose', name: '晚香玉',   mood: 'R&B · 治愈晚安',     dot: '#E4A8B4', plantSrc: '/assets/plant-tuberose.png', sprigSrc: '/assets/plant-tuberose.png', pinFull: { left: '19%', top: '59%' } },
-      rose:     { key: 'rose',     name: '野蔷薇',   mood: '浪漫 · 午后微光',    dot: '#E69CAE', plantSrc: '/assets/plant-rose.png',     sprigSrc: '/assets/sprig-rose.png',     pinFull: { left: '25%', top: '73%' } },
-      plumbago: { key: 'plumbago', name: '蓝雪花',   mood: '晴空 · 欢快轻盈',    dot: '#5A9BE8', plantSrc: '/assets/plant-plumbago.png', sprigSrc: '/assets/sprig-plumbago.png', pinFull: { left: '80%', top: '68%' } }
+      ginkgo:   { key: 'ginkgo',   name: '金叶银杏', mood: 'City Pop · 都市暖风', dot: '#D8A84E', plantSrc: '/assets/illus-ginkgo.png',   sprigSrc: '/assets/sprig-ginkgo.png',   pinFull: { left: '28%', top: '44%' } },
+      cedar:    { key: 'cedar',    name: '翠绿雪松', mood: '民谣 · 林间独处',    dot: '#388469', plantSrc: '/assets/illus-cedar.png',    sprigSrc: '/assets/sprig-cedar.png',    pinFull: { left: '49%', top: '41%' } },
+      tuberose: { key: 'tuberose', name: '晚香玉',   mood: 'R&B · 治愈晚安',     dot: '#E4A8B4', plantSrc: '/assets/illus-tuberose.png', sprigSrc: '/assets/illus-tuberose.png', pinFull: { left: '19%', top: '65%' } },
+      rose:     { key: 'rose',     name: '野蔷薇',   mood: '浪漫 · 午后微光',    dot: '#E69CAE', plantSrc: '/assets/illus-rose.png',     sprigSrc: '/assets/sprig-rose.png',     pinFull: { left: '38%', top: '76%' } },
+      plumbago: { key: 'plumbago', name: '蓝雪花',   mood: '晴空 · 欢快轻盈',    dot: '#5A9BE8', plantSrc: '/assets/illus-plumbago.png', sprigSrc: '/assets/sprig-plumbago.png', pinFull: { left: '83%', top: '53%' } }
     };
     const SPECIES_ORDER = ['ginkgo', 'cedar', 'tuberose', 'rose', 'plumbago'];
 
@@ -1605,6 +1638,33 @@
       return '偏爱温润中频人声与松弛律动，在都会夜色里留出耐听的呼吸空间。';
     }
 
+    /* ================= 「你听」电台标题与匹配植物随基因动态联动（持久化） ================= */
+    const RADIO_META_KEY = 'dt_radio_meta_v2';
+    function updateRadioIdentity(plantKey, personaTitle) {
+      const sp = SPECIES[plantKey] || SPECIES.ginkgo;
+      const parts = String(personaTitle || '').split(/[·｜|—–-]/).map(s => s.trim()).filter(Boolean);
+      const shortTheme = parts.length >= 2 ? parts[parts.length - 1] : (parts[0] || (sp.mood.split('·')[1] || '此刻声景').trim());
+      const fullTitle = `${sp.name} · ${shortTheme.slice(0, 10)}`;
+      if ($('plTitle')) $('plTitle').textContent = fullTitle;
+      if ($('radioArtImg')) $('radioArtImg').src = sp.plantSrc;
+      try { localStorage.setItem(RADIO_META_KEY, JSON.stringify({ plantKey: sp.key, title: fullTitle })); } catch (_e) {}
+    }
+    function applySavedRadioIdentity() {
+      try {
+        const raw = localStorage.getItem(RADIO_META_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const sp = SPECIES[parsed?.plantKey] || SPECIES.ginkgo;
+          if ($('radioArtImg')) $('radioArtImg').src = sp.plantSrc;
+          if ($('plTitle') && parsed?.title) $('plTitle').textContent = parsed.title;
+          return;
+        }
+      } catch (_e) {}
+      // 默认使用当前小森林里已解锁的主植物
+      const firstKey = SPECIES_ORDER.find(k => forestStore.plants[k]) || 'ginkgo';
+      updateRadioIdentity(firstKey, SPECIES[firstKey].mood);
+    }
+
     /* ================= 成长型小森林状态（持久化） ================= */
     const FOREST_STORAGE_KEY = 'dt_forest_growth_v2';
     function loadForestState() {
@@ -1676,6 +1736,7 @@
       mode: 'file',
       fileText: '',
       shots: [],
+      sceneImg: null,
       tags: new Set(),
       trackCount: 10,
       platform: 'qqmusic',
@@ -1706,13 +1767,20 @@
       clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2500);
     }
 
-    function openView(id) {
+    function openView(id, dockBtn) {
       if (id !== 'viewReport' && state.reportSpeaking) stopVoice();
       ['viewHome', 'viewAnalyze', 'viewReport', 'viewShare', 'viewListen'].forEach(v => $(v).classList.toggle('hidden', v !== id));
-      $('dUnderstand').classList.toggle('active', id !== 'viewListen');
-      $('dListen').classList.toggle('active', id === 'viewListen');
+      const isListen = id === 'viewListen';
+      $('dUnderstand').classList.toggle('active', !isListen);
+      $('dListen').classList.toggle('active', isListen);
+      $('bottomDock').classList.toggle('is-listen', isListen);
+      if (dockBtn) {
+        dockBtn.classList.remove('bouncing');
+        void dockBtn.offsetWidth;
+        dockBtn.classList.add('bouncing');
+      }
       window.scrollTo({ top: 0, behavior: 'instant' });
-      if (id === 'viewListen') renderPlaylist();
+      if (isListen) renderPlaylist();
       if (id === 'viewShare') { syncBouquetUI(false); setTimeout(renderKinfolkBouquet, 40); }
     }
 
@@ -1816,7 +1884,8 @@
             if (w > max || h > max) { const k = Math.min(max/w, max/h); w = Math.round(w*k); h = Math.round(h*k); }
             const c = document.createElement('canvas'); c.width = w; c.height = h;
             c.getContext('2d').drawImage(img, 0, 0, w, h);
-            res({ base64: c.toDataURL('image/jpeg', 0.72).split(',')[1], mimeType: 'image/jpeg' });
+            const dataUrl = c.toDataURL('image/jpeg', 0.78);
+            res({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg', dataUrl });
           };
           img.src = r.result;
         };
@@ -1834,13 +1903,28 @@
       const f = (e.target.files || [])[0]; if (!f) return;
       const img = await compressImg(f);
       e.target.value = '';
+      state.sceneImg = { base64: img.base64, mimeType: img.mimeType };
+      if ($('scenePreviewImg')) $('scenePreviewImg').src = img.dataUrl;
+      if ($('sceneBadge')) $('sceneBadge').textContent = '已拍摄 · 轻点重拍';
+      if ($('sceneAdaptBtn')) {
+        $('sceneAdaptBtn').classList.remove('hidden');
+        $('sceneAdaptBtn').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      toast('已捕获画面，点击「按此场景适配歌单」开始分析');
+    }
+
+    async function runSceneMatch() {
+      if (!state.sceneImg) {
+        document.getElementById('camInput').click();
+        return;
+      }
       $('loadMask').classList.remove('hidden');
       $('loadText').textContent = 'DeepSeek 正在读取此刻画面氛围…';
       try {
         const r = await fetch('/api/playlist/analyze', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-openid': state.uid },
-          body: JSON.stringify({ prompt: '请根据这张照片的环境氛围、光线和情绪状态，为我分析声学基因并匹配最契合的植物与歌单。', imagesBase64: [img] })
+          body: JSON.stringify({ prompt: '请根据这张照片的环境氛围、光线和情绪状态，为我分析声学基因并匹配最契合的植物与歌单。', imagesBase64: [state.sceneImg] })
         });
         const d = await r.json();
         state.analysis = d.analysis || null;
@@ -1956,7 +2040,8 @@
 
       const sp = SPECIES[grown?.key || 'ginkgo'];
       $('repPlantImg').src = sp.plantSrc;
-      $('radioArtImg').src = sp.plantSrc;
+      // 同步更新「你听」电台标题与匹配植物图标（跟随用户音乐基因动态变化并持久化！）
+      updateRadioIdentity(sp.key, a.personaTitle);
       $('repGrowthTip').textContent = grown?.isNew
         ? `小森林新长出一株「${sp.name}」`
         : `小森林的「${sp.name}」长高更茂密了（Lv.${grown?.level || 1}）`;
@@ -2773,10 +2858,11 @@
 
     function drawForestShadow(ctx, x, y, rx, ry, alpha) {
       ctx.save();
+      const soft = alpha * 0.56;
       const g = ctx.createRadialGradient(x, y, rx * 0.05, x, y, rx);
-      g.addColorStop(0, `rgba(22, 42, 16, ${alpha})`);
-      g.addColorStop(0.55, `rgba(28, 52, 20, ${alpha * 0.45})`);
-      g.addColorStop(1, 'rgba(28, 52, 20, 0)');
+      g.addColorStop(0, `rgba(60, 96, 72, ${soft})`);
+      g.addColorStop(0.55, `rgba(82, 120, 92, ${soft * 0.42})`);
+      g.addColorStop(1, 'rgba(82, 120, 92, 0)');
       ctx.translate(x, y); ctx.scale(1, ry / rx);
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
@@ -2784,16 +2870,16 @@
 
     function drawWildRootGrass(ctx, x, y, span, scale, windVal, t, seed) {
       ctx.save(); ctx.lineCap = 'round';
-      const cols = ['#2F4F20', '#3E652A', '#557E34', '#6E9541'];
-      for (let i = 0; i < 11; i++) {
-        const f = i / 10 - 0.5;
-        const bx = x + f * span, by = y + (Math.abs(f) * 2.4 + ((i * 5 + seed) % 3)) * scale;
-        const bh = (6.0 + ((i * 11 + seed) % 7)) * scale;
-        const sw = (windVal * 0.65 + Math.sin(t * 1.9 + i * 0.8 + seed) * 0.25) * 1.8 * scale;
+      const cols = ['#568264', '#699776', '#82AD8A', '#98BC9C'];
+      for (let i = 0; i < 9; i++) {
+        const f = i / 8 - 0.5;
+        const bx = x + f * span, by = y + (Math.abs(f) * 2.1 + ((i * 5 + seed) % 3)) * scale;
+        const bh = (5.0 + ((i * 11 + seed) % 6)) * scale;
+        const sw = (windVal * 0.65 + Math.sin(t * 1.9 + i * 0.8 + seed) * 0.25) * 1.6 * scale;
         ctx.strokeStyle = cols[(i + seed) % cols.length];
-        ctx.lineWidth = Math.max(0.95, 1.3 * scale);
+        ctx.lineWidth = Math.max(0.85, 1.15 * scale);
         ctx.beginPath(); ctx.moveTo(bx, by);
-        ctx.quadraticCurveTo(bx + f * 3.2 * scale + sw * 0.3, by - bh * 0.55, bx + f * 5.6 * scale + sw, by - bh);
+        ctx.quadraticCurveTo(bx + f * 3.0 * scale + sw * 0.3, by - bh * 0.55, bx + f * 5.2 * scale + sw, by - bh);
         ctx.stroke();
       }
       ctx.restore();
@@ -2815,24 +2901,36 @@
     const forestScenes = [
       {
         stageId: 'heroForestStage', canvasId: 'canvasHome', pCanvasId: 'particlesHome',
-        srcW: 960, srcH: 720, posY: 0.62, showPickedRing: false, particles: makeParticles(11),
+        srcW: 1080, srcH: 810, posY: 0.62, showPickedRing: false, particles: makeParticles(11),
+        shimmers: [
+          { u: 0.74, v: 0.70, w: 12, p: 0.4 },
+          { u: 0.82, v: 0.77, w: 16, p: 1.7 },
+          { u: 0.73, v: 0.85, w: 18, p: 2.9 },
+          { u: 0.62, v: 0.92, w: 14, p: 4.1 }
+        ],
         plants: [
-          { key: 'cedar',    u: 0.66, v: 0.625, hf: 0.44, maxDeg: 0.72, freq: 0.82, phase: 1.5, shRx: 0.068, shRy: 0.018, shAlpha: 0.36, grassSpan: 24, grassScale: 0.85, seed: 5 },
-          { key: 'ginkgo',   u: 0.37, v: 0.685, hf: 0.56, maxDeg: 0.92, freq: 0.94, phase: 0.3, shRx: 0.088, shRy: 0.022, shAlpha: 0.40, grassSpan: 28, grassScale: 0.95, seed: 11 },
-          { key: 'tuberose', u: 0.21, v: 0.790, hf: 0.25, maxDeg: 1.35, skewMax: 0.75, freq: 1.18, phase: 2.1, shRx: 0.046, shRy: 0.016, shAlpha: 0.36, grassSpan: 26, grassScale: 0.95, seed: 17 },
-          { key: 'rose',     u: 0.30, v: 0.865, hf: 0.175, maxDeg: 0.55, breathAmp: 0.008, freq: 1.05, phase: 0.9, shRx: 0.078, shRy: 0.022, shAlpha: 0.44, grassSpan: 56, grassScale: 1.0, seed: 23 },
-          { key: 'plumbago', u: 0.75, v: 0.855, hf: 0.185, maxDeg: 0.55, breathAmp: 0.008, freq: 1.12, phase: 2.7, shRx: 0.084, shRy: 0.022, shAlpha: 0.44, grassSpan: 60, grassScale: 1.0, seed: 29 }
+          { key: 'cedar',    u: 0.45, v: 0.655, hf: 0.44, maxDeg: 0.72, freq: 0.82, phase: 1.5, shRx: 0.068, shRy: 0.018, shAlpha: 0.36, grassSpan: 24, grassScale: 0.85, seed: 5 },
+          { key: 'ginkgo',   u: 0.28, v: 0.725, hf: 0.54, maxDeg: 0.92, freq: 0.94, phase: 0.3, shRx: 0.088, shRy: 0.022, shAlpha: 0.40, grassSpan: 26, grassScale: 0.90, seed: 11 },
+          { key: 'tuberose', u: 0.16, v: 0.835, hf: 0.24, maxDeg: 1.35, skewMax: 0.75, freq: 1.18, phase: 2.1, shRx: 0.046, shRy: 0.016, shAlpha: 0.36, grassSpan: 24, grassScale: 0.90, seed: 17 },
+          { key: 'rose',     u: 0.41, v: 0.855, hf: 0.17, maxDeg: 0.55, breathAmp: 0.008, freq: 1.05, phase: 0.9, shRx: 0.074, shRy: 0.020, shAlpha: 0.42, grassSpan: 46, grassScale: 0.95, seed: 23 },
+          { key: 'plumbago', u: 0.86, v: 0.675, hf: 0.17, maxDeg: 0.55, breathAmp: 0.008, freq: 1.12, phase: 2.7, shRx: 0.076, shRy: 0.020, shAlpha: 0.40, grassSpan: 46, grassScale: 0.90, seed: 29 }
         ]
       },
       {
         stageId: 'viewForest', canvasId: 'canvasFull', pCanvasId: 'particlesFull',
-        srcW: 630, srcH: 1120, posY: 0.50, showPickedRing: true, particles: makeParticles(15),
+        srcW: 720, srcH: 1280, posY: 0.50, showPickedRing: true, particles: makeParticles(15),
+        shimmers: [
+          { u: 0.70, v: 0.63, w: 12, p: 0.6 },
+          { u: 0.84, v: 0.69, w: 16, p: 1.9 },
+          { u: 0.74, v: 0.76, w: 18, p: 3.1 },
+          { u: 0.86, v: 0.83, w: 15, p: 4.4 }
+        ],
         plants: [
-          { key: 'cedar',    u: 0.73, v: 0.615, hf: 0.31, maxDeg: 0.72, freq: 0.80, phase: 1.4, shRx: 0.100, shRy: 0.014, shAlpha: 0.38, grassSpan: 28, grassScale: 0.95, seed: 7 },
-          { key: 'ginkgo',   u: 0.34, v: 0.645, hf: 0.34, maxDeg: 0.90, freq: 0.92, phase: 0.2, shRx: 0.118, shRy: 0.016, shAlpha: 0.42, grassSpan: 32, grassScale: 1.05, seed: 13 },
-          { key: 'tuberose', u: 0.19, v: 0.765, hf: 0.175, maxDeg: 1.45, skewMax: 0.80, freq: 1.22, phase: 2.3, shRx: 0.068, shRy: 0.011, shAlpha: 0.38, grassSpan: 30, grassScale: 1.10, seed: 19 },
-          { key: 'plumbago', u: 0.79, v: 0.815, hf: 0.135, maxDeg: 0.52, breathAmp: 0.008, freq: 1.08, phase: 2.8, shRx: 0.125, shRy: 0.016, shAlpha: 0.46, grassSpan: 68, grassScale: 1.15, seed: 31 },
-          { key: 'rose',     u: 0.25, v: 0.865, hf: 0.135, maxDeg: 0.52, breathAmp: 0.008, freq: 1.02, phase: 0.8, shRx: 0.122, shRy: 0.016, shAlpha: 0.46, grassSpan: 68, grassScale: 1.15, seed: 37 }
+          { key: 'cedar',    u: 0.49, v: 0.635, hf: 0.30, maxDeg: 0.72, freq: 0.80, phase: 1.4, shRx: 0.096, shRy: 0.014, shAlpha: 0.38, grassSpan: 26, grassScale: 0.95, seed: 7 },
+          { key: 'ginkgo',   u: 0.28, v: 0.695, hf: 0.32, maxDeg: 0.90, freq: 0.92, phase: 0.2, shRx: 0.114, shRy: 0.016, shAlpha: 0.42, grassSpan: 30, grassScale: 1.00, seed: 13 },
+          { key: 'tuberose', u: 0.19, v: 0.795, hf: 0.165, maxDeg: 1.45, skewMax: 0.80, freq: 1.22, phase: 2.3, shRx: 0.068, shRy: 0.011, shAlpha: 0.38, grassSpan: 28, grassScale: 1.05, seed: 19 },
+          { key: 'plumbago', u: 0.83, v: 0.635, hf: 0.125, maxDeg: 0.52, breathAmp: 0.008, freq: 1.08, phase: 2.8, shRx: 0.110, shRy: 0.015, shAlpha: 0.42, grassSpan: 50, grassScale: 1.00, seed: 31 },
+          { key: 'rose',     u: 0.38, v: 0.865, hf: 0.13, maxDeg: 0.52, breathAmp: 0.008, freq: 1.02, phase: 0.8, shRx: 0.116, shRy: 0.016, shAlpha: 0.44, grassSpan: 56, grassScale: 1.05, seed: 37 }
         ]
       }
     ];
@@ -2842,9 +2940,9 @@
       const r = e.currentTarget.getBoundingClientRect();
       const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
       const hits = [
-        { key: 'ginkgo', u: 0.34, v: 0.48, rad: 0.14 }, { key: 'cedar', u: 0.73, v: 0.46, rad: 0.13 },
-        { key: 'tuberose', u: 0.19, v: 0.67, rad: 0.10 }, { key: 'rose', u: 0.25, v: 0.80, rad: 0.12 },
-        { key: 'plumbago', u: 0.79, v: 0.76, rad: 0.12 }
+        { key: 'ginkgo', u: 0.28, v: 0.54, rad: 0.14 }, { key: 'cedar', u: 0.49, v: 0.49, rad: 0.13 },
+        { key: 'tuberose', u: 0.19, v: 0.71, rad: 0.10 }, { key: 'rose', u: 0.38, v: 0.80, rad: 0.12 },
+        { key: 'plumbago', u: 0.83, v: 0.58, rad: 0.12 }
       ];
       let hit = null, best = 9;
       hits.forEach(p => {
@@ -2910,6 +3008,22 @@
         });
 
         pCtx.clearRect(0, 0, cw, ch);
+        if (sc.shimmers) {
+          sc.shimmers.forEach(sm => {
+            const sx = map.x(sm.u), sy = map.y(sm.v);
+            const pulse = 0.22 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.9 + sm.p));
+            pCtx.save();
+            pCtx.strokeStyle = `rgba(255, 255, 255, ${pulse.toFixed(2)})`;
+            pCtx.lineWidth = 1.6;
+            pCtx.lineCap = 'round';
+            const drift = Math.sin(t * 0.9 + sm.p) * 3.5;
+            pCtx.beginPath();
+            pCtx.moveTo(sx - sm.w * 0.5 + drift, sy);
+            pCtx.lineTo(sx + sm.w * 0.5 + drift, sy);
+            pCtx.stroke();
+            pCtx.restore();
+          });
+        }
         const wb = Math.max(0, sampleWind(t, 0.5, 0.7, 0));
         particles.forEach(p => {
           p.u += (p.vx + wb * 0.009) * dt; p.v += p.vy * dt; p.rot += p.vrot * dt;
@@ -2942,6 +3056,7 @@
 
     // 初始化
     $('homeDnaSummary').textContent = loadLastSummary();
+    applySavedRadioIdentity();
     selectMode('file');
     renderTasteChips();
     renderPlaylist();

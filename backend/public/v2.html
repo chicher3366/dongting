@@ -1,0 +1,2955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2F5F3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="懂听" />
+  <link rel="icon" type="image/png" href="/assets/logo-mark.png" />
+  <link rel="apple-touch-icon" href="/assets/icon-512.png" />
+  <title>懂听 — 我懂！你听...</title>
+
+  <!-- 三层高级字体：衬线 / 无衬线 / 等宽 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --paper: #F2F5F3;
+      --white: #FFFFFF;
+      --linen: #ECECE5;
+      --tint: #EEF3F0;
+      --forest: #1F5C48;
+      --forest-mid: #357B65;
+      --mint: #6CC4A1;
+      --sage: #E6F0EC;
+      --sage-border: #9EC4B2;
+      --ginkgo: #D8A84E;
+      --terracotta: #9E5947;
+      --ink: #17241F;
+      --sub: #6B7A74;
+      --muted: #8E9C96;
+      --line: rgba(23, 36, 31, 0.06);
+      --card-shadow: 0 8px 24px -12px rgba(23, 36, 31, 0.06);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-serif: "Noto Serif SC", "Playfair Display", Georgia, serif;
+      --font-sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    button, input, textarea, a { font-family: inherit; color: inherit; border: none; background: transparent; outline: none; }
+    button:focus, button:focus-visible { outline: none; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    html, body {
+      background-color: #E3EAE6;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.72) 0%, transparent 48%),
+        radial-gradient(circle at 84% 88%, rgba(206, 226, 217, 0.56) 0%, transparent 52%);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      scrollbar-width: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar, .app::-webkit-scrollbar, .vinyl-caption::-webkit-scrollbar {
+      display: none;
+    }
+
+    .serif { font-family: var(--font-serif); }
+    .mono  { font-family: var(--font-mono); }
+
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--paper);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: clip;
+      box-shadow: 0 28px 68px -20px rgba(23, 36, 31, 0.16);
+    }
+    /* 2% 极微弱纸张实体质感噪点 */
+    .app::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.022;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .press { transition: transform 0.22s var(--ease), opacity 0.22s var(--ease), background-color 0.22s var(--ease); }
+    .press:active { transform: scale(0.97); opacity: 0.9; }
+
+    .card-swiss {
+      background: var(--white);
+      border: 0.5px solid var(--line);
+      box-shadow: var(--card-shadow);
+    }
+
+    @keyframes sunBreath {
+      0%   { opacity: 0.60; transform: translateX(-1.5%) translateY(-0.6%); }
+      100% { opacity: 0.96; transform: translateX(1.8%) translateY(0.6%); }
+    }
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 0.94; box-shadow: 0 0 0 0 rgba(108, 196, 161, 0.55); }
+      50% { transform: scale(0.92); opacity: 0.65; box-shadow: 0 0 0 6px rgba(108, 196, 161, 0); }
+    }
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.30); }
+      50% { transform: scaleY(1); }
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* ================= 1. 自然日光林间活体森林（原版真实成长森林 · 土地 100% 静止） ================= */
+    .woodland-stage {
+      position: relative;
+      overflow: hidden;
+      background: #B8DDF0;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    .woodland-stage img.static-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      transform: none !important;
+      animation: none !important;
+    }
+    .hero-forest {
+      height: 336px;
+      border-bottom-left-radius: 30px;
+      border-bottom-right-radius: 30px;
+      box-shadow: 0 12px 30px -14px rgba(23, 36, 31, 0.16);
+    }
+    .hero-forest img.static-bg { object-position: 50% 62%; }
+    .forest-full {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      max-width: 430px;
+      margin: 0 auto;
+    }
+    .forest-full img.static-bg { object-position: 50% 50%; }
+
+    .sunbeams {
+      position: absolute;
+      inset: -12% -18% 18% -10%;
+      pointer-events: none;
+      z-index: 4;
+      mix-blend-mode: screen;
+      background:
+        linear-gradient(128deg, rgba(255, 250, 218, 0) 18%, rgba(255, 252, 224, 0.16) 31%, rgba(255, 250, 218, 0) 44%),
+        linear-gradient(124deg, rgba(255, 250, 218, 0) 48%, rgba(255, 252, 226, 0.13) 58%, rgba(255, 250, 218, 0) 70%);
+      animation: sunBreath 11s ease-in-out infinite alternate;
+    }
+    .forest-canvas, .particles-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: block;
+    }
+    .forest-canvas { z-index: 3; }
+    .particles-canvas { z-index: 5; }
+
+    .hero-brand {
+      position: absolute;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      z-index: 7;
+      pointer-events: none;
+    }
+    .brand-mark {
+      width: 34px;
+      height: auto;
+      display: block;
+      filter: brightness(0) invert(1) drop-shadow(0 2px 7px rgba(14, 34, 20, 0.45));
+    }
+    .brand-word {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      color: #FFFFFF;
+      letter-spacing: 0.12em;
+      text-shadow: 0 2px 8px rgba(14, 34, 20, 0.42);
+    }
+    .growth-pill-home {
+      position: absolute;
+      top: calc(16px + env(safe-area-inset-top));
+      right: 18px;
+      z-index: 7;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--forest);
+      box-shadow: 0 4px 12px rgba(16, 42, 28, 0.14);
+    }
+
+    .forest-pill-btn {
+      margin: -23px auto 0;
+      position: relative;
+      z-index: 8;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--forest);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 12px 26px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px -10px rgba(23, 36, 31, 0.18);
+      border: 0.5px solid rgba(23, 36, 31, 0.06);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .home-body {
+      padding: 22px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .home-kicker-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 2px 2px;
+    }
+    .feature-card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 18px 18px;
+      border: 0.5px solid var(--line);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .fc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .fc-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .fc-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .fc-ico img { width: 100%; height: 100%; object-fit: contain; }
+    .fc-title { font-family: var(--font-serif); font-size: 17.5px; font-weight: 600; color: var(--ink); letter-spacing: 0.03em; }
+    .fc-summary {
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--sub);
+      padding-top: 10px;
+      border-top: 0.5px solid var(--line);
+    }
+    .fc-cta {
+      padding: 9px 17px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .fc-cta.solid {
+      background: var(--forest);
+      color: #fff;
+      box-shadow: 0 8px 18px -8px rgba(31, 92, 72, 0.45);
+    }
+    .fc-cta.soft { background: var(--sage); color: var(--forest); }
+
+    /* 全屏小森林交互 */
+    .nav-floating {
+      position: absolute;
+      top: calc(14px + env(safe-area-inset-top));
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 12;
+    }
+    .round-back {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--forest);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 0.5px solid rgba(23, 36, 31, 0.06);
+      box-shadow: 0 4px 14px rgba(16, 40, 28, 0.10);
+    }
+    .nav-title-glass {
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(12px);
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+    .stage-badge-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--forest);
+    }
+    .pin {
+      position: absolute;
+      z-index: 10;
+      transform: translate(-50%, -100%);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 6px 18px rgba(16, 42, 28, 0.16);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.2s var(--ease);
+    }
+    .pin.picked {
+      background: var(--forest);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.9);
+      transform: translate(-50%, -108%) scale(1.04);
+    }
+    .pin .pin-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .pin .pin-chk { display: none; font-size: 11px; }
+    .pin.picked .pin-dot { display: none; }
+    .pin.picked .pin-chk { display: inline; }
+    .pin-lv { font-family: var(--font-mono); font-size: 10px; opacity: 0.72; }
+
+    .forest-bottom-cta {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(30px + env(safe-area-inset-bottom));
+      z-index: 12;
+      padding: 13px 30px;
+      border-radius: 999px;
+      background: rgba(31, 92, 72, 0.94);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(24, 72, 58, 0.34);
+    }
+    .forest-cta-cnt {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ================= 2. 音乐基因页（严格参照《留白唱片集》极简杂志排版） ================= */
+    .ed-header {
+      padding: calc(12px + env(safe-area-inset-top)) 22px 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 0.5px solid var(--line);
+    }
+    .ed-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--sub);
+      text-transform: uppercase;
+    }
+    .ed-title {
+      font-family: var(--font-serif);
+      font-size: 25px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+    .ed-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 22px 0;
+      gap: 8px;
+    }
+    .ed-tab {
+      position: relative;
+      padding: 3px 2px 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--sub);
+      transition: color 0.22s var(--ease);
+    }
+    .ed-tab.active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .ed-tab::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 99px;
+      background: var(--terracotta);
+      transform: scaleX(0);
+      transition: transform 0.28s var(--ease);
+    }
+    .ed-tab.active::after { transform: scaleX(1); }
+
+    .ed-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 22px 8px;
+    }
+    .ed-meta-left {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--terracotta);
+      text-transform: uppercase;
+    }
+    .ed-meta-right {
+      font-size: 11.5px;
+      color: var(--sub);
+    }
+
+    .ed-pad {
+      padding: 0 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .ed-panel {
+      background: var(--white);
+      border: 0.5px solid var(--line);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: panelFade 0.28s var(--ease) both;
+    }
+    .drop-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 20px 14px;
+      border-radius: 13px;
+      background: var(--linen);
+      border: 0.5px solid rgba(23, 36, 31, 0.06);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .input-clean {
+      width: 100%;
+      background: var(--paper);
+      border: 0.5px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .input-clean::placeholder { color: var(--muted); }
+
+    .fold-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 0 15px;
+      border: 0.5px solid var(--line);
+      box-shadow: var(--card-shadow);
+    }
+    .fold-btn {
+      width: 100%;
+      padding: 11px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      padding: 5.5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: var(--paper);
+      color: var(--sub);
+      border: 0.5px solid var(--line);
+    }
+    .chip.on { background: var(--forest); color: #fff; border-color: transparent; }
+
+    .cta-green {
+      width: 100%;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--forest);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px -10px rgba(31, 92, 72, 0.45);
+    }
+
+    /* 醒目底部模块：场景拍照匹配歌单（复刻《留白唱片集》主视觉画框 + 右下黑色圆钮） */
+    .scene-feature-wrap {
+      margin-top: 2px;
+      padding-top: 12px;
+      border-top: 0.5px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .scene-frame {
+      position: relative;
+      width: 100%;
+      height: 142px;
+      border-radius: 15px;
+      background: #E9EAE2;
+      border: 0.5px solid rgba(23, 36, 31, 0.06);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .scene-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .scene-cam-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 10px 20px -8px rgba(23, 36, 31, 0.35);
+    }
+
+    /* ================= 3. 声学基因报告 + 10/20/30 首选择器 ================= */
+    .page-pad {
+      padding: 18px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .rep-hero {
+      background: var(--forest);
+      border-radius: 26px;
+      padding: 20px;
+      color: #fff;
+      box-shadow: 0 16px 34px -16px rgba(31, 92, 72, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .rep-voice-bar {
+      background: rgba(255, 255, 255, 0.12);
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rep-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .rep-stat {
+      background: rgba(255, 255, 255, 0.10);
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .rep-stat-l { font-size: 10.5px; opacity: 0.76; }
+    .rep-stat-v { font-size: 12.5px; font-weight: 600; margin-top: 3px; }
+    .rep-card {
+      background: var(--white);
+      border-radius: 22px;
+      padding: 17px;
+      border: 0.5px solid var(--line);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .freq-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+    .freq-track { height: 84px; border-radius: 12px; background: var(--paper); display: flex; align-items: flex-end; padding: 5px; }
+    .freq-fill { width: 100%; border-radius: 8px; transition: height 0.55s var(--ease); }
+    .dim-row { display: flex; flex-direction: column; gap: 5px; }
+    .dim-bar { height: 6px; border-radius: 99px; background: var(--paper); overflow: hidden; }
+    .dim-fill { height: 100%; border-radius: 99px; transition: width 0.6s var(--ease); }
+
+    /* 10 / 20 / 30 首选择器 */
+    .count-picker {
+      display: inline-flex;
+      align-items: center;
+      background: var(--paper);
+      border: 0.5px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .cnt-opt {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--sub);
+      transition: all 0.2s var(--ease);
+    }
+    .cnt-opt.active {
+      background: var(--forest);
+      color: #FFFFFF;
+    }
+
+    /* ================= 4. 知音分享（原版 Kinfolk 真实牛皮纸花束） ================= */
+    .share-topbar {
+      padding: calc(14px + env(safe-area-inset-top)) 20px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .editorial-card {
+      background: #FFFFFF;
+      border-radius: 28px;
+      padding: 18px 18px 20px;
+      box-shadow: var(--card-shadow);
+      border: 0.5px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .kinfolk-canvas-box {
+      width: 100%;
+      aspect-ratio: 1 / 1.02;
+      border-radius: 20px;
+      background: #F6F4EE;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #bouquetCanvas { width: 100%; height: 100%; display: block; transition: transform 0.25s var(--ease); }
+    #bouquetCanvas.pop { transform: scale(1.03); }
+    .bouquet-poetic-title {
+      margin-top: 18px;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+    .pill-row { margin-top: 13px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+    .floral-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      border: 1px solid #E3E9E5;
+      background: #FAFBF9;
+      color: var(--sub);
+      transition: all 0.18s var(--ease);
+    }
+    .floral-pill.active { background: var(--sage); border-color: var(--sage-border); color: var(--forest); font-weight: 600; }
+    .floral-pill.locked { opacity: 0.45; border-style: dashed; }
+
+    /* ================= 5. 你听（深森绿电台 + 唱片封面歌单 + 10/20/30首） ================= */
+    .radio-hero {
+      background: var(--forest);
+      border-radius: 26px;
+      padding: 18px;
+      color: #fff;
+      box-shadow: 0 18px 36px -18px rgba(31, 92, 72, 0.50);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      position: relative;
+      overflow: hidden;
+    }
+    .radio-row { display: flex; align-items: center; gap: 13px; position: relative; z-index: 1; }
+    .radio-art {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #F6F2E7;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 4px;
+    }
+    .radio-art img { width: 100%; height: 100%; object-fit: contain; }
+    .mint-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mint);
+      animation: dotPulse 2.4s ease-in-out infinite;
+    }
+    .wave { display: inline-flex; align-items: center; gap: 2.5px; height: 12px; }
+    .wave span { width: 2px; height: 12px; border-radius: 99px; background: var(--mint); transform: scaleY(0.32); }
+    .wave.on span { animation: waveBar 0.95s ease-in-out infinite; }
+    .wave.on span:nth-child(2) { animation-delay: 0.18s; background: #fff; }
+    .wave.on span:nth-child(3) { animation-delay: 0.34s; background: var(--ginkgo); }
+    .wave.on span:nth-child(4) { animation-delay: 0.5s; }
+    .radio-caption {
+      background: rgba(255, 255, 255, 0.10);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.92);
+      position: relative;
+      z-index: 1;
+    }
+    .radio-prog { height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); overflow: hidden; margin-top: 8px; }
+    .radio-prog-fill { height: 100%; width: 0%; background: var(--mint); border-radius: 99px; transition: width 0.25s linear; }
+    .r-btns { display: grid; grid-template-columns: 1.22fr 0.86fr; gap: 9px; position: relative; z-index: 1; }
+    .r-w { height: 40px; border-radius: 999px; background: #fff; color: var(--forest); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .r-g { height: 40px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 12.5px; font-weight: 500; display: flex; align-items: center; justify-content: center; border: 0.5px solid rgba(255, 255, 255, 0.28); }
+
+    .pl-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .ex-pill {
+      height: 34px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 0.5px solid var(--line);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+    .ex-pill.active { background: var(--sage); color: var(--forest); font-weight: 600; border-color: rgba(31, 92, 72, 0.18); }
+
+    .pl-list {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 4px 14px;
+      border: 0.5px solid var(--line);
+      box-shadow: var(--card-shadow);
+    }
+    .track {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 2px;
+      border-bottom: 0.5px solid var(--line);
+      cursor: pointer;
+    }
+    .track:last-child { border-bottom: none; }
+    .track.playing { background: #F4F9F6; margin: 0 -10px; padding: 11px 12px; border-radius: 14px; }
+    .tr-l { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .tr-idx { font-family: var(--font-mono); font-size: 11px; color: var(--muted); width: 18px; flex-shrink: 0; text-align: center; }
+    .track.playing .tr-idx { color: var(--forest); font-weight: 600; }
+    /* 每首歌前面的唱片封面 */
+    .tr-cover-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 0.5px solid rgba(23, 36, 31, 0.08);
+      background: #ECECE5;
+      box-shadow: 0 4px 10px -4px rgba(23, 36, 31, 0.16);
+      position: relative;
+    }
+    .tr-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .tr-name { font-size: 14px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .track.playing .tr-name { color: var(--forest); }
+    .tr-art { font-size: 11.5px; color: var(--sub); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tr-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--sage);
+      color: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .track.playing .tr-btn { background: var(--forest); color: #fff; }
+
+    /* ================= 6. 电台唱片封面丝滑渐入渐出动态弹窗（第 7 项需求！） ================= */
+    .vinyl-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      max-width: 430px;
+      margin: 0 auto;
+      background: rgba(20, 34, 28, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.52s var(--ease);
+    }
+    .vinyl-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .vinyl-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.97);
+      border: 0.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 30px;
+      padding: 22px 22px 20px;
+      box-shadow: 0 28px 64px -18px rgba(15, 32, 24, 0.36);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform: translateY(24px) scale(0.93);
+      opacity: 0;
+      transition: transform 0.56s var(--ease), opacity 0.48s var(--ease);
+    }
+    .vinyl-overlay.show .vinyl-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .vinyl-overlay.swapping .vinyl-card {
+      transform: translateY(-14px) scale(0.95);
+      opacity: 0;
+      transition: transform 0.38s var(--ease), opacity 0.35s var(--ease);
+    }
+    /* 黑胶唱片 + 方形封面组合 */
+    .vinyl-stage {
+      position: relative;
+      width: 236px;
+      height: 196px;
+      margin: 14px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .vinyl-disc {
+      position: absolute;
+      right: 0;
+      top: 8px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #D8A84E 0 14%, #1C2621 15% 17%, #141B18 18% 35%, #1E2823 36% 37%, #141B18 38% 58%, #1E2823 59% 60%, #141B18 61% 82%, #1E2823 83% 84%, #101613 85% 100%);
+      box-shadow: 0 14px 28px -10px rgba(16, 26, 22, 0.42);
+      animation: spinDisc 14s linear infinite;
+      animation-play-state: paused;
+    }
+    .vinyl-disc.spinning { animation-play-state: running; }
+    .vinyl-sleeve {
+      position: relative;
+      z-index: 2;
+      width: 192px;
+      height: 192px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #ECECE5;
+      border: 0.5px solid rgba(23, 36, 31, 0.10);
+      box-shadow: 0 18px 34px -12px rgba(23, 36, 31, 0.28);
+    }
+    .vinyl-sleeve img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .vinyl-caption {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: var(--paper);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--sub);
+      text-align: left;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+    .vinyl-actions {
+      width: 100%;
+      margin-top: 15px;
+      display: grid;
+      grid-template-columns: 1fr 0.72fr 0.62fr;
+      gap: 8px;
+    }
+
+    /* ================= 7. 极简纯净双栏底部导航（已去掉相机！） ================= */
+    .dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: calc(68px + env(safe-area-inset-bottom));
+      padding: 0 36px env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 0.5px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 30;
+    }
+    .dock-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 28px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--sub);
+      transition: all 0.22s var(--ease);
+    }
+    .dock-tab.active {
+      background: var(--sage);
+      color: var(--forest);
+      font-weight: 600;
+    }
+
+    /* 通用弹窗与 Toast */
+    .mask {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(20, 34, 28, 0.36);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 430px;
+      background: var(--white);
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      animation: sheetUp 0.28s var(--ease) both;
+      max-height: 84vh;
+      overflow-y: auto;
+    }
+    .chat-log { display: flex; flex-direction: column; gap: 9px; max-height: 36vh; overflow-y: auto; padding: 4px 2px; }
+    .bubble { max-width: 88%; padding: 10px 14px; border-radius: 18px; font-size: 13px; line-height: 1.65; }
+    .bubble.host { align-self: flex-start; background: var(--paper); color: var(--ink); border-bottom-left-radius: 6px; }
+    .bubble.user { align-self: flex-end; background: var(--forest); color: #fff; border-bottom-right-radius: 6px; }
+    .mic-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: var(--sage); color: var(--forest);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .mic-btn.rec { background: #D9535F; color: #fff; }
+
+    .toast {
+      position: fixed;
+      top: calc(18px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: rgba(23, 36, 31, 0.92);
+      color: #fff;
+      font-size: 12.5px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      max-width: calc(100vw - 36px);
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+    .load-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background: rgba(242, 245, 243, 0.80);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .load-box {
+      background: #fff;
+      padding: 26px 30px;
+      border-radius: 26px;
+      text-align: center;
+      border: 0.5px solid var(--line);
+      box-shadow: 0 20px 50px rgba(23, 36, 31, 0.14);
+    }
+    .load-box img { width: 54px; mix-blend-mode: multiply; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ================= 1. 我懂（默认首页） ================= -->
+    <section id="viewHome" class="page">
+      <div id="heroForestStage" class="woodland-stage hero-forest">
+        <img class="static-bg" src="/assets/woodland-home.jpg" alt="" />
+        <canvas id="canvasHome" class="forest-canvas"></canvas>
+        <div class="sunbeams"></div>
+        <canvas id="particlesHome" class="particles-canvas"></canvas>
+
+        <div class="hero-brand">
+          <img class="brand-mark" src="/assets/logo-mark.png" alt="懂听" />
+          <span class="brand-word">懂听</span>
+        </div>
+        <div id="homeGrowthBadge" class="growth-pill-home">萌芽初林 · 2/5 株</div>
+      </div>
+
+      <button class="press forest-pill-btn" onclick="openForest()">
+        <span>进入我的音乐小森林</span>
+        <span>›</span>
+      </button>
+
+      <div class="home-body">
+        <div class="home-kicker-row">
+          <span class="serif" style="font-size:15px;letter-spacing:0.06em;color:var(--ink);">我懂，你听。</span>
+          <span class="mono" style="font-size:10.5px;letter-spacing:0.1em;color:var(--muted);">DONGTING</span>
+        </div>
+
+        <!-- 音乐基因卡片：下方自动显示上次分析结果概要（50字以内） -->
+        <div class="press feature-card" onclick="openView('viewAnalyze')">
+          <div class="fc-top">
+            <div class="fc-left">
+              <div class="fc-ico" style="background:var(--sage);color:var(--forest);">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h2.5m3-6v12m4-9v6m4-10v14m2.5-7H20"/></svg>
+              </div>
+              <span class="fc-title">音乐基因</span>
+            </div>
+            <span class="fc-cta solid">开始分析</span>
+          </div>
+          <p id="homeDnaSummary" class="fc-summary">偏爱温润中频人声与松弛律动，在都会夜色里留出耐听的呼吸空间。</p>
+        </div>
+
+        <!-- 知音分享卡片 -->
+        <div class="press feature-card" onclick="openView('viewShare')">
+          <div class="fc-top">
+            <div class="fc-left">
+              <div class="fc-ico" style="background:#F6F4EE;position:relative;">
+                <img src="/assets/wrap-back.png" alt="" style="position:absolute;inset:3px;width:40px;height:40px;object-fit:contain;" />
+                <img src="/assets/sprig-ginkgo.png" alt="" style="position:absolute;top:2px;left:8px;width:21px;height:26px;object-fit:contain;transform:rotate(-16deg);" />
+                <img src="/assets/sprig-plumbago.png" alt="" style="position:absolute;top:3px;right:8px;width:20px;height:25px;object-fit:contain;transform:rotate(14deg);" />
+                <img src="/assets/wrap-front.png" alt="" style="position:absolute;inset:3px;width:40px;height:40px;object-fit:contain;" />
+              </div>
+              <span class="fc-title">知音分享</span>
+            </div>
+            <span class="fc-cta soft">制作花束</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. 音乐基因（严格参照《留白唱片集》杂志排版 + 底部醒目场景拍照） ================= -->
+    <section id="viewAnalyze" class="page hidden">
+      <div class="ed-header">
+        <div>
+          <div class="ed-kicker">DONGTING · MUSIC DNA</div>
+          <h1 class="ed-title">音乐基因</h1>
+        </div>
+        <button class="press round-back" onclick="openView('viewHome')" title="返回">‹</button>
+      </div>
+
+      <!-- 顶部极简下划线 4 选栏：传文件 / 传截屏 / 文字输入 / 单曲深赏 -->
+      <div class="ed-tabs">
+        <button id="tFile" class="ed-tab active" onclick="selectMode('file')">传文件</button>
+        <button id="tShot" class="ed-tab" onclick="selectMode('shot')">传截屏</button>
+        <button id="tMood" class="ed-tab" onclick="selectMode('mood')">文字输入</button>
+        <button id="tSong" class="ed-tab" onclick="selectMode('song')">单曲深赏</button>
+      </div>
+
+      <div class="ed-meta-row">
+        <span id="edMetaLeft" class="ed-meta-left">INPUT · PLAYLIST FILE</span>
+        <span id="edMetaRight" class="ed-meta-right">歌单文件</span>
+      </div>
+
+      <div class="ed-pad">
+        <!-- 对应输入画框面板 -->
+        <div id="pFile" class="ed-panel">
+          <label class="drop-area">
+            <svg width="24" height="24" fill="none" stroke="#1F5C48" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            <span id="fileTxt">轻点选择歌单文件</span>
+            <span class="mono" style="font-size:10.5px;color:var(--muted);">TXT · CSV · M3U8 · JSON</span>
+            <input type="file" accept=".txt,.csv,.m3u8,.json,text/plain" class="hidden" onchange="onFile(event)" />
+          </label>
+        </div>
+
+        <div id="pShot" class="ed-panel hidden">
+          <label class="drop-area">
+            <svg width="24" height="24" fill="none" stroke="#1F5C48" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-4.5-4.5L9 18"/></svg>
+            <span id="shotTxt">轻点上传音乐软件截屏</span>
+            <span class="mono" style="font-size:10.5px;color:var(--muted);">DEEPSEEK VISION · 自动识曲</span>
+            <input type="file" accept="image/*" multiple class="hidden" onchange="onShot(event)" />
+          </label>
+        </div>
+
+        <div id="pMood" class="ed-panel hidden">
+          <textarea id="moodIn" class="input-clean" rows="3" placeholder="粘贴几首常听的歌，或说说此刻的心情需求…"></textarea>
+          <div class="chips">
+            <button class="press chip" onclick="fillMood('我现在很高兴，想听一些欢快愉悦的歌')">欢快愉悦</button>
+            <button class="press chip" onclick="fillMood('有点累，想听温柔安静治愈的歌')">温柔治愈</button>
+            <button class="press chip" onclick="fillMood('深夜开车放空，想听有氛围感的歌')">夜路氛围</button>
+          </div>
+        </div>
+
+        <div id="pSong" class="ed-panel hidden">
+          <input id="songIn" type="text" class="input-clean" placeholder="输入歌名 - 歌手，例如：红豆 - 方大同" />
+        </div>
+
+        <!-- 自主定义品味偏好（折叠） -->
+        <div id="tasteWrap" class="fold-card">
+          <button class="fold-btn" onclick="toggleTaste()">
+            <span>自主定义品味偏好</span>
+            <span id="tasteArr" style="color:var(--muted);font-size:17px;">›</span>
+          </button>
+          <div id="tasteBody" class="hidden" style="padding-bottom:14px;">
+            <div id="tasteChips" class="chips"></div>
+          </div>
+        </div>
+
+        <button id="goBtn" class="press cta-green" onclick="runAction()">一键分析</button>
+
+        <!-- 底部醒目位置：场景拍照匹配歌单（复刻《留白唱片集》主画框美学） -->
+        <div class="scene-feature-wrap">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="ed-meta-left">SCENE MATCH · CAMERA</span>
+            <span class="ed-meta-right">场景拍照 · 即时配乐</span>
+          </div>
+
+          <div class="press scene-frame" onclick="document.getElementById('camInput').click()">
+            <svg viewBox="0 0 320 180" style="width:100%;height:100%;" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="132" cy="54" r="14" fill="#5A6E5F"/>
+              <path d="M84 136 Q132 54 182 136" fill="none" stroke="#4D4945" stroke-width="1.4"/>
+              <path d="M132 136 Q188 38 238 136" fill="none" stroke="#9E5947" stroke-width="1.4"/>
+              <!-- 极简取景四角 -->
+              <path d="M22 34 V22 H34 M286 22 H298 V34 M22 146 V158 H34 M286 158 H298 V146" fill="none" stroke="#6B7A74" stroke-width="1.1" opacity="0.5"/>
+              <text x="160" y="156" text-anchor="middle" fill="#6B7A74" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="2.8">CAPTURE MOMENT · SOUND</text>
+            </svg>
+          </div>
+
+          <div class="scene-foot">
+            <div style="min-width:0;flex:1;">
+              <div class="serif" style="font-size:18px;font-weight:600;color:var(--ink);letter-spacing:0.03em;">拍下此刻画面，听见眼前的歌</div>
+              <p style="font-size:12px;color:var(--sub);line-height:1.65;margin-top:4px;">用镜头捕捉窗外光线、街角或咖啡桌，AI 读懂画面氛围并为你匹配专属歌单。</p>
+            </div>
+            <button class="press scene-cam-circle" title="拍场景适配音乐" onclick="document.getElementById('camInput').click()">
+              <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8a2 2 0 012-2h2l1.4-2h5.2L16 6h2a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V8z"/><circle cx="12" cy="13" r="3.4"/></svg>
+            </button>
+          </div>
+
+          <div class="chips">
+            <button class="press chip" onclick="quickSceneMatch('午后咖啡馆，木桌与暖阳')">午后咖啡馆</button>
+            <button class="press chip" onclick="quickSceneMatch('雨夜车窗，湿润街灯与安静车厢')">雨夜车窗</button>
+            <button class="press chip" onclick="quickSceneMatch('日落晚风散步，微凉天空')">晚风散步</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2.5 声学基因报告（自动甜美语音朗读 + 10/20/30首选择） ================= -->
+    <section id="viewReport" class="page hidden">
+      <div class="ed-header">
+        <div>
+          <div class="ed-kicker">ACOUSTIC REPORT</div>
+          <h1 class="ed-title">声学基因报告</h1>
+        </div>
+        <button class="press round-back" onclick="stopVoice();openView('viewAnalyze')">‹</button>
+      </div>
+
+      <div class="page-pad">
+        <div class="rep-hero">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="radio-art" style="width:52px;height:52px;"><img id="repPlantImg" src="/assets/plant-ginkgo.png" alt="" /></div>
+            <div style="flex:1;min-width:0;">
+              <div id="repGrowthTip" style="font-size:11px;opacity:0.84;">小森林已为你生长新枝叶</div>
+              <div id="repTitle" class="serif" style="font-size:18px;font-weight:600;margin-top:2px;letter-spacing:0.03em;">暖调胶片 · 都会夜航</div>
+            </div>
+          </div>
+
+          <div class="rep-voice-bar">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <div id="repWave" class="wave"><span></span><span></span><span></span><span></span></div>
+              <span id="repVoiceStatus" style="font-size:12px;opacity:0.94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">小听正在轻声为你朗读报告…</span>
+            </div>
+            <button id="repVoiceBtn" onclick="toggleReportVoice()" style="padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.22);color:#fff;font-size:11.5px;font-weight:600;flex-shrink:0;">暂停</button>
+          </div>
+
+          <p id="repSummary" style="font-size:12.5px;line-height:1.7;opacity:0.94;"></p>
+          <div class="rep-grid-4">
+            <div class="rep-stat"><div class="rep-stat-l">核心律动</div><div id="repBpm" class="rep-stat-v mono">84–108 BPM</div></div>
+            <div class="rep-stat"><div class="rep-stat-l">调性色彩</div><div id="repKey" class="rep-stat-v">都会小调 · 七和弦</div></div>
+            <div class="rep-stat"><div class="rep-stat-l">动态范围</div><div id="repDyn" class="rep-stat-v mono">10.4 dB</div></div>
+            <div class="rep-stat"><div class="rep-stat-l">声场质感</div><div id="repTex" class="rep-stat-v">模拟暖色 · 混响</div></div>
+          </div>
+        </div>
+
+        <div class="rep-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="serif" style="font-size:15.5px;font-weight:600;">频率响应光谱</span>
+            <span id="repFreqFocus" style="font-size:12px;color:var(--forest);font-weight:600;">中频人声主导</span>
+          </div>
+          <div class="freq-cols">
+            <div>
+              <div class="freq-track"><div id="rbLow" class="freq-fill" style="height:70%;background:var(--forest);"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px;"><span style="color:var(--sub);">低频</span><strong id="rvLow" class="mono">70%</strong></div>
+            </div>
+            <div>
+              <div class="freq-track"><div id="rbMid" class="freq-fill" style="height:90%;background:var(--mint);"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px;"><span style="color:var(--sub);">中频</span><strong id="rvMid" class="mono">90%</strong></div>
+            </div>
+            <div>
+              <div class="freq-track"><div id="rbHigh" class="freq-fill" style="height:78%;background:var(--ginkgo);"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px;"><span style="color:var(--sub);">高频</span><strong id="rvHigh" class="mono">78%</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rep-card">
+          <span class="serif" style="font-size:15.5px;font-weight:600;">音乐维度画像</span>
+          <div id="repDims" style="display:flex;flex-direction:column;gap:11px;"></div>
+        </div>
+
+        <!-- 歌单曲目数选择：10 首 / 20 首 / 30 首 -->
+        <div class="rep-card" style="flex-direction:row;align-items:center;justify-content:space-between;padding:13px 16px;">
+          <span style="font-size:13.5px;font-weight:500;color:var(--ink);">生成歌单数量</span>
+          <div class="count-picker" id="reportCountPicker">
+            <button class="cnt-opt active" data-cnt="10" onclick="setTrackCount(10)">10 首</button>
+            <button class="cnt-opt" data-cnt="20" onclick="setTrackCount(20)">20 首</button>
+            <button class="cnt-opt" data-cnt="30" onclick="setTrackCount(30)">30 首</button>
+          </div>
+        </div>
+
+        <button class="press cta-green" onclick="goCurateFromReport()">前往「你听」生成专属歌单 ›</button>
+      </div>
+    </section>
+
+    <!-- ================= 3. 知音分享（原版 Kinfolk 真实牛皮纸动态花束） ================= -->
+    <section id="viewShare" class="page hidden">
+      <div class="share-topbar">
+        <button class="press round-back" onclick="openView('viewHome')">‹</button>
+        <span class="serif" style="font-size:17.5px;font-weight:600;color:var(--ink);letter-spacing:0.04em;">知音分享</span>
+        <span style="width:38px;"></span>
+      </div>
+
+      <div class="page-pad" style="padding-top:10px;">
+        <div class="editorial-card">
+          <div class="kinfolk-canvas-box">
+            <canvas id="bouquetCanvas"></canvas>
+            <div id="bqEmptyHint" class="hidden" style="position:absolute;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;">轻点下方已长出的植物标签<br/>即可扎出你的专属音乐花束</div>
+          </div>
+
+          <div id="bouquetTitle" class="bouquet-poetic-title">银杏与晚风</div>
+          <div id="bqPillRow" class="pill-row"></div>
+          <input id="bqMsg" type="text" class="input-clean" style="margin-top:14px;" placeholder="写一句送给朋友的话..." />
+        </div>
+
+        <button id="bqShareBtn" class="press cta-green" onclick="shareBouquet()">生成花束送给友人</button>
+      </div>
+    </section>
+
+    <!-- ================= 4. 你听（电台 + 唱片封面歌单 + 10/20/30首切换） ================= -->
+    <section id="viewListen" class="page hidden">
+      <div style="padding:calc(16px + env(safe-area-inset-top)) 20px 8px;display:flex;align-items:center;justify-content:space-between;">
+        <h1 class="serif" style="font-size:28px;font-weight:600;letter-spacing:0.04em;color:var(--ink);">你听</h1>
+        <button class="press chip" style="background:var(--sage);color:var(--forest);font-weight:600;border-color:transparent;" onclick="copyAllAndOpen(state.platform)">导出</button>
+      </div>
+
+      <div class="page-pad" style="padding-top:8px;">
+        <div class="radio-hero" onclick="if(state.radioOn) showVinylPopup(state.radioIdx)">
+          <div class="radio-row">
+            <div class="radio-art"><img id="radioArtImg" src="/assets/plant-ginkgo.png" alt="" /></div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;">
+                <span class="mint-dot"></span>
+                <span id="radioState" style="font-size:11.5px;opacity:0.9;">专属音乐电台 · 待机</span>
+                <div id="radioWave" class="wave" style="margin-left:auto;"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div id="plTitle" class="serif" style="font-size:17.5px;font-weight:600;letter-spacing:0.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">金叶银杏 · 微醺夜航</div>
+            </div>
+          </div>
+
+          <div id="radioCaptionBox" class="radio-caption hidden">
+            <div id="radioCaptionText"></div>
+            <div class="radio-prog"><div id="radioProgFill" class="radio-prog-fill"></div></div>
+          </div>
+
+          <div class="r-btns">
+            <button id="radioPlayBtn" class="press r-w" onclick="event.stopPropagation();toggleRadio()">▶ 收听电台</button>
+            <button class="press r-g" onclick="event.stopPropagation();interruptAndAskHost()">打断问主播</button>
+          </div>
+        </div>
+
+        <div class="pl-strip" id="platformStrip">
+          <button class="press ex-pill active" data-plat="qqmusic" onclick="selectPlatform('qqmusic')">QQ音乐</button>
+          <button class="press ex-pill" data-plat="netease" onclick="selectPlatform('netease')">网易云</button>
+          <button class="press ex-pill" data-plat="apple" onclick="selectPlatform('apple')">Apple Music</button>
+          <button class="press ex-pill" data-plat="other" onclick="openOtherApps()">其他</button>
+        </div>
+
+        <!-- 歌单曲目数量快捷切换：10 首 / 20 首 / 30 首 -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px;">
+          <span class="mono" id="listenCountLabel" style="font-size:11px;color:var(--sub);letter-spacing:0.04em;">CURATED · 10 TRACKS</span>
+          <div class="count-picker" id="listenCountPicker">
+            <button class="cnt-opt active" data-cnt="10" onclick="switchListenCount(10)">10 首</button>
+            <button class="cnt-opt" data-cnt="20" onclick="switchListenCount(20)">20 首</button>
+            <button class="cnt-opt" data-cnt="30" onclick="switchListenCount(30)">30 首</button>
+          </div>
+        </div>
+
+        <div id="plList" class="pl-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= 5. 全屏成长型「我的音乐小森林」 ================= -->
+    <div id="viewForest" class="woodland-stage forest-full hidden">
+      <img class="static-bg" src="/assets/woodland-full.jpg" alt="" />
+      <canvas id="canvasFull" class="forest-canvas"></canvas>
+      <div class="sunbeams"></div>
+      <canvas id="particlesFull" class="particles-canvas"></canvas>
+
+      <div class="nav-floating">
+        <button class="press round-back" onclick="closeForest()">‹</button>
+        <span class="nav-title-glass">我的音乐小森林</span>
+        <button id="forestStageBtn" class="press stage-badge-btn" onclick="openGrowthModal()">萌芽 · 2/5</button>
+      </div>
+
+      <div id="forestPinsLayer"></div>
+
+      <button class="press forest-bottom-cta" onclick="closeForest();openView('viewShare');">
+        <span>扎花束送友</span>
+        <span id="forestPickCnt" class="forest-cta-cnt">2</span>
+      </button>
+    </div>
+
+    <!-- 场景拍照隐形文件选择 -->
+    <input id="camInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="onCameraScene(event)" />
+
+    <!-- ================= 极简双栏底栏（已去掉相机，仅保留「我懂」与「你听」） ================= -->
+    <nav id="bottomDock" class="dock">
+      <button id="dUnderstand" class="press dock-tab active" onclick="openView('viewHome')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h2.5m3-6v12m4-9v6m4-10v14m2.5-7H20"/></svg>
+        <span>我懂</span>
+      </button>
+      <button id="dListen" class="press dock-tab" onclick="openView('viewListen')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-2v13M9 19a3 3 0 11-6 0 3 3 0 016 0zm12-2a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>你听</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= 电台自动播放时的「唱片封面动态弹窗」（丝滑渐入渐出） ================= -->
+  <div id="radioVinylOverlay" class="vinyl-overlay" onclick="hideVinylPopup()">
+    <div class="vinyl-card" onclick="event.stopPropagation()">
+      <div style="width:100%;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <span class="mint-dot"></span>
+          <span id="vinylBadge" class="mono" style="font-size:11px;color:var(--forest);letter-spacing:0.06em;">ON AIR · 01 / 10</span>
+        </div>
+        <span id="vinylPhasePill" style="font-size:11px;padding:4px 10px;border-radius:999px;background:var(--sage);color:var(--forest);font-weight:600;">小听讲述中</span>
+      </div>
+
+      <div class="vinyl-stage">
+        <div id="vinylDisc" class="vinyl-disc"></div>
+        <div class="vinyl-sleeve">
+          <img id="vinylCoverImg" src="" alt="唱片封面" />
+        </div>
+      </div>
+
+      <div id="vinylSongTitle" class="serif" style="font-size:21px;font-weight:600;color:var(--ink);letter-spacing:0.03em;">My Jinji</div>
+      <div id="vinylSongArtist" style="font-size:13px;color:var(--sub);margin-top:4px;">落日飞车</div>
+
+      <div id="vinylCaption" class="vinyl-caption">正在为你准备这首歌的创作故事…</div>
+
+      <div style="width:100%;height:3px;border-radius:99px;background:var(--paper);overflow:hidden;margin-top:11px;">
+        <div id="vinylProgFill" style="height:100%;width:0%;background:var(--mint);transition:width 0.25s linear;"></div>
+      </div>
+
+      <div class="vinyl-actions">
+        <button class="press" style="height:38px;border-radius:999px;background:var(--forest);color:#fff;font-size:12.5px;font-weight:600;" onclick="hideVinylPopup();interruptAndAskHost();">打断问主播</button>
+        <button class="press" style="height:38px;border-radius:999px;background:var(--sage);color:var(--forest);font-size:12.5px;font-weight:600;" onclick="skipRadioNext()">下一首 ›</button>
+        <button class="press" style="height:38px;border-radius:999px;background:var(--paper);color:var(--sub);font-size:12.5px;font-weight:500;" onclick="hideVinylPopup()">收起</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用底部弹层 -->
+  <div id="modalMask" class="mask hidden" onclick="closeModal()">
+    <div id="modalBody" class="sheet" onclick="event.stopPropagation()"></div>
+  </div>
+  <div id="loadMask" class="load-mask hidden">
+    <div class="load-box">
+      <img src="/assets/logo-mark.png" alt="懂听" />
+      <div id="loadText" style="font-size:13.5px;color:var(--forest);font-weight:600;">正在解读音乐基因…</div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const TAGS = ['City Pop', 'R&B', '爵士', '民谣', '后摇', '华语', '日系', '欧美', '深夜微醺', '温柔治愈', '晴朗欢快'];
+
+    const SPECIES = {
+      ginkgo:   { key: 'ginkgo',   name: '金叶银杏', mood: 'City Pop · 都市暖风', dot: '#D8A84E', plantSrc: '/assets/plant-ginkgo.png',   sprigSrc: '/assets/sprig-ginkgo.png',   pinFull: { left: '34%', top: '31%' } },
+      cedar:    { key: 'cedar',    name: '翠绿雪松', mood: '民谣 · 林间独处',    dot: '#388469', plantSrc: '/assets/plant-cedar.png',    sprigSrc: '/assets/sprig-cedar.png',    pinFull: { left: '73%', top: '32%' } },
+      tuberose: { key: 'tuberose', name: '晚香玉',   mood: 'R&B · 治愈晚安',     dot: '#E4A8B4', plantSrc: '/assets/plant-tuberose.png', sprigSrc: '/assets/plant-tuberose.png', pinFull: { left: '19%', top: '59%' } },
+      rose:     { key: 'rose',     name: '野蔷薇',   mood: '浪漫 · 午后微光',    dot: '#E69CAE', plantSrc: '/assets/plant-rose.png',     sprigSrc: '/assets/sprig-rose.png',     pinFull: { left: '25%', top: '73%' } },
+      plumbago: { key: 'plumbago', name: '蓝雪花',   mood: '晴空 · 欢快轻盈',    dot: '#5A9BE8', plantSrc: '/assets/plant-plumbago.png', sprigSrc: '/assets/sprig-plumbago.png', pinFull: { left: '80%', top: '68%' } }
+    };
+    const SPECIES_ORDER = ['ginkgo', 'cedar', 'tuberose', 'rose', 'plumbago'];
+
+    // 30 首真实独立/经典曲库（离线兜底也完整支持 10 / 20 / 30 首！）
+    const CATALOG_30 = [
+      { title: 'My Jinji', artist: '落日飞车', year: '2016', reason: '模拟合成器与萨克斯铺开暖调夜色，像晚风拂过金叶银杏。' },
+      { title: 'Midnight Pretenders', artist: '亜蘭知子', year: '1983', reason: '丝滑电钢琴与都会贝斯线交错，适合在微醺的夜晚静静听完。' },
+      { title: '红豆', artist: '方大同', year: '2009', reason: '温柔的爵士吉他与克制转音，把熟悉的故事唱出崭新的温度。' },
+      { title: '4:00 A.M.', artist: '大貫妙子', year: '1978', reason: '坂本龙一精妙的和声留白，让凌晨四点的安静变得格外迷人。' },
+      { title: 'Pink + White', artist: 'Frank Ocean', year: '2016', reason: '轻盈摇摆的律动与温柔弦乐，像夏日黄昏留下的胶片。' },
+      { title: 'Show Me How', artist: 'Men I Trust', year: '2019', reason: '松弛的贝斯与耳语般的人声，最适合一个人慢慢放空。' },
+      { title: 'Plastic Love', artist: '竹内まりや', year: '1984', reason: '山下达郎编曲加持，人声中频饱满明亮、贝斯弹性极佳。' },
+      { title: '水星记', artist: '郭顶', year: '2016', reason: '声场克制而有纵深感，副歌情绪自然推进，耐听度极高。' },
+      { title: '暧昧', artist: '王菲', year: '1995', reason: '清冽通透的高频人声包裹港风弦乐，极具夜间高级感。' },
+      { title: 'Get You', artist: 'Daniel Caesar', year: '2017', reason: '低沉弹性贝斯配合丝绒和声，打造零压迫感的沉浸享受。' },
+      { title: 'Autumn Leaves', artist: 'Bill Evans Trio', year: '1959', reason: '钢琴、低音提琴与爵士鼓平等对话，纯净自然无疲惫感。' },
+      { title: '真夜中のドア / Stay With Me', artist: '松原みき', year: '1979', reason: '明快都会 Funk 节奏与感染力副歌，点亮整晚律动。' },
+      { title: '夏夜晚风', artist: '伍佰 & China Blue', year: '1996', reason: '温暖饱满的吉他音色与真挚嗓音，如夏夜微风般松弛。' },
+      { title: 'Through the Night', artist: 'IU', year: '2017', reason: '干净的指弹吉他伴奏与贴耳气声，呈现极度纯净的晚安氛围。' },
+      { title: 'Aruarian Dance', artist: 'Nujabes', year: '2004', reason: '温暖循环的尼龙吉他采样与稳健节拍，专注与独处的黄金声景。' },
+      { title: '左右手', artist: '张国荣', year: '1999', reason: '极具质感的磁性中低音与典雅编曲，港乐黄金年代标杆。' },
+      { title: 'Apocalypse', artist: 'Cigarettes After Sex', year: '2017', reason: '克制的单色混响声场，为夜晚铺出静谧悠长的尾声。' },
+      { title: '富士山下', artist: '陈奕迅', year: '2006', reason: '钢琴与弦乐层层递进，情感节制而深沉，经得起反复聆听。' },
+      { title: 'Hoppípolla', artist: 'Sigur Rós', year: '2005', reason: '纯净钢琴与弦乐渐强铺开北欧旷野感，极具疗愈光亮。' },
+      { title: 'Best Part', artist: 'Daniel Caesar & H.E.R.', year: '2017', reason: '两把温柔声线与极简木吉他相互托举，安静得像午后阳光。' },
+      { title: 'Sunday Morning', artist: 'Maroon 5', year: '2002', reason: '弹跳感十足的电钢与轻盈鼓点，把松弛好心情轻轻拉满。' },
+      { title: '晴天', artist: '周杰伦', year: '2003', reason: '明快清脆的木吉他扫弦与校园感旋律，瞬间点亮晴朗心情。' },
+      { title: 'Mojito', artist: '周杰伦', year: '2020', reason: '古巴拉丁铜管与轻快切分律动，洋溢着微风与假日的愉悦。' },
+      { title: 'Lover Boy 88', artist: 'Higher Brothers & Phum Viphurit', year: '2018', reason: '复古迪斯科吉他搭配阳光律动，一听就想摇下车窗吹晚风。' },
+      { title: 'Remember Summer Days', artist: '杏里', year: '1983', reason: '角松敏生编曲的经典都会夏夜之声，铜管与贝斯极具光泽。' },
+      { title: 'Fly Me to the Moon', artist: 'Olivia Ong', year: '2005', reason: '轻盈优雅的波萨诺瓦吉他配合丝绒女声，极具咖啡馆氛围。' },
+      { title: '霓虹甜心', artist: '马赛克乐队', year: '2018', reason: '复古合成器与浪漫旋律线条交织，轻快摇摆却毫不吵闹。' },
+      { title: 'September', artist: 'Earth, Wind & Fire', year: '1978', reason: '华丽铜管与弹性贝斯线一响起就让人忍不住跟着点头。' },
+      { title: '杀死那个石家庄人', artist: '万能青年旅店', year: '2010', reason: '从清澈木吉他到小号爆发，声学动态与叙事深度俱佳。' },
+      { title: '爱你', artist: '王心凌', year: '2004', reason: '轻快跃动的流行节拍与明亮副歌，点亮明朗元气时刻。' }
+    ];
+
+    // 精致极简瑞士唱片封面占位 SVG（真实 iTunes 600x600 唱片封面加载前/离线时依然高级耐看）
+    const SLEEVE_PALETTES = [
+      ['#E8E5DC', '#1F5C48', '#D8A84E'],
+      ['#E4EAE6', '#2B5B4A', '#9E5947'],
+      ['#ECE7DF', '#3D5247', '#C9963E'],
+      ['#E5EAEB', '#284C5A', '#739FC6'],
+      ['#EFEAE4', '#5A483E', '#D29AA5'],
+      ['#E7ECE8', '#1F5C48', '#6CC4A1']
+    ];
+    function makeEditorialCover(track, idx) {
+      const [bg, ink, acc] = SLEEVE_PALETTES[idx % SLEEVE_PALETTES.length];
+      const rawTitle = String(track.title || '').replace(/[<>&"']/g, '').trim();
+      const safeTitle = rawTitle.length > 20 ? rawTitle.slice(0, 19) + '…' : rawTitle;
+      const fontSize = safeTitle.length <= 10 ? 14 : (safeTitle.length <= 16 ? 11.5 : 10);
+      const yr = String(track.year || 'LP').slice(0, 4);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+        <rect width="200" height="200" fill="${bg}"/>
+        <circle cx="100" cy="86" r="46" fill="none" stroke="${ink}" stroke-opacity="0.22" stroke-width="1.2"/>
+        <circle cx="100" cy="86" r="24" fill="${acc}" fill-opacity="0.82"/>
+        <path d="M46 138 Q100 72 154 138" fill="none" stroke="${ink}" stroke-width="1.6" stroke-opacity="0.65"/>
+        <text x="16" y="26" fill="${ink}" fill-opacity="0.58" font-family="monospace" font-size="11" letter-spacing="2">${yr}</text>
+        <text x="16" y="180" fill="${ink}" font-family="serif" font-size="${fontSize}" font-weight="600">${safeTitle}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function getTrackCover(track, idx) {
+      const k = (track.title + '_' + track.artist).toLowerCase();
+      const lk = state.linksMap[k];
+      return lk?.artworkUrl || lk?.apple?.artworkUrl || track.artworkUrl || makeEditorialCover(track, idx);
+    }
+
+    /* ================= 首页上次分析概要（严格 50 字以内持久化） ================= */
+    const SUMMARY_KEY = 'dt_last_analysis_summary_v2';
+    function clip50(str) {
+      const clean = String(str || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return '偏爱温润中频人声与松弛律动，在都会夜色里留出耐听的呼吸空间。';
+      return clean.length <= 50 ? clean : clean.slice(0, 48) + '…';
+    }
+    function saveLastSummary(summaryText) {
+      const clipped = clip50(summaryText);
+      try { localStorage.setItem(SUMMARY_KEY, clipped); } catch (_e) {}
+      if ($('homeDnaSummary')) $('homeDnaSummary').textContent = clipped;
+    }
+    function loadLastSummary() {
+      try {
+        const s = localStorage.getItem(SUMMARY_KEY);
+        if (s && s.trim()) return clip50(s);
+      } catch (_e) {}
+      return '偏爱温润中频人声与松弛律动，在都会夜色里留出耐听的呼吸空间。';
+    }
+
+    /* ================= 成长型小森林状态（持久化） ================= */
+    const FOREST_STORAGE_KEY = 'dt_forest_growth_v2';
+    function loadForestState() {
+      try {
+        const raw = localStorage.getItem(FOREST_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.plants && typeof parsed.analysesCount === 'number') return parsed;
+        }
+      } catch (_e) {}
+      return {
+        analysesCount: 1,
+        plants: { ginkgo: { level: 1, songs: 8 }, tuberose: { level: 1, songs: 6 } },
+        picked: ['ginkgo', 'tuberose']
+      };
+    }
+    const forestStore = loadForestState();
+    function saveForestState() { try { localStorage.setItem(FOREST_STORAGE_KEY, JSON.stringify(forestStore)); } catch (_e) {} }
+
+    function getForestStageInfo() {
+      const unlocked = SPECIES_ORDER.filter(k => forestStore.plants[k]);
+      const totalLv = unlocked.reduce((a, k) => a + (forestStore.plants[k]?.level || 1), 0);
+      let label = '萌芽初林';
+      if (unlocked.length >= 5 && totalLv >= 11) label = '繁花秘境';
+      else if (unlocked.length >= 4 || totalLv >= 8) label = '青葱林间';
+      else if (unlocked.length >= 3 || totalLv >= 4) label = '晨光幼林';
+      return { label, unlocked, totalLv };
+    }
+
+    function matchPlantFromAnalysis(analysis) {
+      if (analysis?.plantKey && SPECIES[analysis.plantKey]) return analysis.plantKey;
+      const text = `${analysis?.mainStyle || ''} ${analysis?.summary || ''} ${(analysis?.styleTags || []).join(' ')}`;
+      if (/[欢快愉悦晴朗阳光轻快流行日音]/u.test(text)) return 'plumbago';
+      if (/[民谣后摇摇滚原声森林安静木吉他]/u.test(text)) return 'cedar';
+      if (/[浪漫法语蔷薇甜美恋爱午后]/u.test(text)) return 'rose';
+      if (/[R&B|Soul|治愈|晚安|温柔|抒情|雨天]/iu.test(text)) return 'tuberose';
+      return 'ginkgo';
+    }
+
+    function growForestFromAnalysis(analysis, addSongs = 10) {
+      let key = matchPlantFromAnalysis(analysis);
+      const locked = SPECIES_ORDER.filter(k => !forestStore.plants[k]);
+      if (forestStore.plants[key] && forestStore.plants[key].level >= 2 && locked.length > 0) key = locked[0];
+      forestStore.analysesCount = (forestStore.analysesCount || 0) + 1;
+      let isNew = false;
+      if (!forestStore.plants[key]) {
+        forestStore.plants[key] = { level: 1, songs: addSongs };
+        isNew = true;
+        if (!forestStore.picked.includes(key)) forestStore.picked.push(key);
+      } else {
+        forestStore.plants[key].level = Math.min(4, (forestStore.plants[key].level || 1) + 1);
+        forestStore.plants[key].songs = (forestStore.plants[key].songs || 6) + addSongs;
+      }
+      saveForestState();
+      syncForestUI();
+      return { key, isNew, level: forestStore.plants[key].level };
+    }
+
+    function simulateOneGrowth() {
+      const locked = SPECIES_ORDER.filter(k => !forestStore.plants[k]);
+      const nextKey = locked.length ? locked[0] : SPECIES_ORDER[forestStore.analysesCount % SPECIES_ORDER.length];
+      const res = growForestFromAnalysis({ plantKey: nextKey }, 6);
+      triggerGust(1.2);
+      closeModal();
+      toast(res.isNew ? `小森林新长出一株「${SPECIES[res.key].name}」` : `「${SPECIES[res.key].name}」长高更茂密了（Lv.${res.level}）`);
+    }
+
+    const state = {
+      mode: 'file',
+      fileText: '',
+      shots: [],
+      tags: new Set(),
+      trackCount: 10,
+      platform: 'qqmusic',
+      tracks: CATALOG_30.slice(0, 10),
+      analysis: null,
+      reportNarration: '',
+      linksMap: {},
+      qqScheme: '',
+      introCache: {},
+      radioOn: false,
+      radioToken: 0,
+      radioIdx: 0,
+      radioPhase: 'idle',
+      vinylVisible: false,
+      resumeAfterChat: false,
+      hostHistory: [],
+      voiceAudio: new Audio(),
+      previewAudio: new Audio(),
+      voiceSpeaking: false,
+      reportSpeaking: false,
+      uid: 'v2_' + (localStorage.getItem('dt_web_uid') || (() => { const u = Math.random().toString(36).slice(2, 10); localStorage.setItem('dt_web_uid', u); return u; })())
+    };
+    state.voiceAudio.playsInline = true;
+    state.previewAudio.playsInline = true;
+
+    function toast(msg) {
+      const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+      clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2500);
+    }
+
+    function openView(id) {
+      if (id !== 'viewReport' && state.reportSpeaking) stopVoice();
+      ['viewHome', 'viewAnalyze', 'viewReport', 'viewShare', 'viewListen'].forEach(v => $(v).classList.toggle('hidden', v !== id));
+      $('dUnderstand').classList.toggle('active', id !== 'viewListen');
+      $('dListen').classList.toggle('active', id === 'viewListen');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (id === 'viewListen') renderPlaylist();
+      if (id === 'viewShare') { syncBouquetUI(false); setTimeout(renderKinfolkBouquet, 40); }
+    }
+
+    function openForest() {
+      $('viewForest').classList.remove('hidden');
+      $('bottomDock').classList.add('hidden');
+      syncForestUI();
+      resizeAllCanvases();
+    }
+    function closeForest() {
+      $('viewForest').classList.add('hidden');
+      $('bottomDock').classList.remove('hidden');
+    }
+
+    /* ================= 10 / 20 / 30 首选择同步 ================= */
+    function setTrackCount(cnt) {
+      state.trackCount = cnt;
+      document.querySelectorAll('.cnt-opt').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.cnt) === cnt);
+      });
+    }
+
+    async function switchListenCount(cnt) {
+      setTrackCount(cnt);
+      if (state.analysis?.id) {
+        $('loadMask').classList.remove('hidden');
+        $('loadText').textContent = `正在为你精选 ${cnt} 首歌单…`;
+        try {
+          const cr = await fetch('/api/playlist/curate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-openid': state.uid },
+            body: JSON.stringify({ analysisId: state.analysis.id, analysis: state.analysis, count: cnt })
+          });
+          const cd = await cr.json();
+          if (cd.playlist?.tracks?.length) {
+            state.tracks = cd.playlist.tracks;
+            state.radioIdx = 0;
+            state.introCache = {};
+            renderPlaylist();
+            prefetchLinks();
+            toast(`已生成 ${state.tracks.length} 首专属歌单`);
+            return;
+          }
+        } catch (_e) {} finally {
+          $('loadMask').classList.add('hidden');
+        }
+      }
+      // 离线/未发起后端分析时直接扩展或截取 30 首本地策展曲库
+      state.tracks = CATALOG_30.slice(0, cnt);
+      state.radioIdx = 0;
+      renderPlaylist();
+      prefetchLinks();
+      toast(`已切换为 ${state.tracks.length} 首精选歌单`);
+    }
+
+    /* ================= 音乐基因页（《留白唱片集》顶部 4 Tab） ================= */
+    const MODE_META = {
+      file: { left: 'INPUT · PLAYLIST FILE', right: '歌单文件', btn: '一键分析' },
+      shot: { left: 'INPUT · SCREENSHOT OCR', right: '歌单截屏', btn: '一键分析' },
+      mood: { left: 'INPUT · MOOD & TEXT', right: '文字 · 心情', btn: '一键分析' },
+      song: { left: 'DEEP CRITIQUE · SINGLE', right: '单曲深赏', btn: '深度赏析' }
+    };
+    function selectMode(m) {
+      state.mode = m;
+      [['file','tFile','pFile'],['shot','tShot','pShot'],['mood','tMood','pMood'],['song','tSong','pSong']].forEach(([k,b,p]) => {
+        $(b).classList.toggle('active', m === k);
+        $(p).classList.toggle('hidden', m !== k);
+      });
+      $('edMetaLeft').textContent = MODE_META[m].left;
+      $('edMetaRight').textContent = MODE_META[m].right;
+      $('goBtn').textContent = MODE_META[m].btn;
+      $('tasteWrap').classList.toggle('hidden', m === 'song');
+    }
+
+    function toggleTaste() {
+      const b = $('tasteBody');
+      const open = b.classList.contains('hidden');
+      b.classList.toggle('hidden', !open);
+      $('tasteArr').textContent = open ? '⌄' : '›';
+    }
+    function renderTasteChips() {
+      $('tasteChips').innerHTML = TAGS.map(t => `<button class="press chip ${state.tags.has(t)?'on':''}" onclick="toggleTag('${t}')">${t}</button>`).join('');
+    }
+    function toggleTag(t) { state.tags.has(t) ? state.tags.delete(t) : state.tags.add(t); renderTasteChips(); }
+    function fillMood(t) { $('moodIn').value = t; }
+
+    function onFile(e) {
+      const f = (e.target.files || [])[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { state.fileText = String(r.result || ''); $('fileTxt').textContent = `已选择 · ${f.name}`; };
+      r.readAsText(f, 'utf-8');
+    }
+    function compressImg(file) {
+      return new Promise(res => {
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const max = 1080;
+            let w = img.width, h = img.height;
+            if (w > max || h > max) { const k = Math.min(max/w, max/h); w = Math.round(w*k); h = Math.round(h*k); }
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            res({ base64: c.toDataURL('image/jpeg', 0.72).split(',')[1], mimeType: 'image/jpeg' });
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+    async function onShot(e) {
+      const fs = Array.from(e.target.files || []).slice(0, 3);
+      state.shots = [];
+      for (const f of fs) state.shots.push(await compressImg(f));
+      $('shotTxt').textContent = `已添加 ${state.shots.length} 张截屏`;
+    }
+
+    async function onCameraScene(e) {
+      const f = (e.target.files || [])[0]; if (!f) return;
+      const img = await compressImg(f);
+      e.target.value = '';
+      $('loadMask').classList.remove('hidden');
+      $('loadText').textContent = 'DeepSeek 正在读取此刻画面氛围…';
+      try {
+        const r = await fetch('/api/playlist/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-openid': state.uid },
+          body: JSON.stringify({ prompt: '请根据这张照片的环境氛围、光线和情绪状态，为我分析声学基因并匹配最契合的植物与歌单。', imagesBase64: [img] })
+        });
+        const d = await r.json();
+        state.analysis = d.analysis || null;
+        const grown = growForestFromAnalysis(state.analysis, state.trackCount);
+        renderProReport(state.analysis, grown);
+        openView('viewReport');
+        playReportNarration();
+      } catch (_err) {
+        const mockAn = { personaTitle: '光影胶片 · 此刻声景', summary: '捕捉到画面柔和温暖的光线与宁静氛围，为你匹配中频温润、节奏松弛的陪伴曲目。' };
+        const grown = growForestFromAnalysis(mockAn, state.trackCount);
+        renderProReport(mockAn, grown);
+        openView('viewReport');
+        playReportNarration();
+      } finally {
+        $('loadMask').classList.add('hidden');
+      }
+    }
+
+    async function quickSceneMatch(sceneDesc) {
+      $('loadMask').classList.remove('hidden');
+      $('loadText').textContent = `正在感知「${sceneDesc.split('，')[0]}」…`;
+      try {
+        const r = await fetch('/api/playlist/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-openid': state.uid },
+          body: JSON.stringify({ prompt: `当前场景：${sceneDesc}，请分析契合此刻的声学基因与歌单。` })
+        });
+        const d = await r.json();
+        state.analysis = d.analysis || null;
+        const grown = growForestFromAnalysis(state.analysis, state.trackCount);
+        renderProReport(state.analysis, grown);
+        openView('viewReport');
+        playReportNarration();
+      } catch (_e) {
+        const mockAn = { personaTitle: `${sceneDesc.split('，')[0]} · 氛围声景`, summary: `契合「${sceneDesc.split('，')[0]}」的温润中频与克制律动，在安静留白里陪你慢慢听完。` };
+        const grown = growForestFromAnalysis(mockAn, state.trackCount);
+        renderProReport(mockAn, grown);
+        openView('viewReport');
+        playReportNarration();
+      } finally {
+        $('loadMask').classList.add('hidden');
+      }
+    }
+
+    async function runAction() {
+      if (state.mode === 'song') {
+        const q = $('songIn').value.trim();
+        if (!q) return toast('请先输入歌名');
+        $('loadMask').classList.remove('hidden');
+        $('loadText').textContent = `正在赏析《${q}》…`;
+        try {
+          const r = await fetch('/api/playlist/analyze-song', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-openid': state.uid },
+            body: JSON.stringify({ songQuery: q })
+          });
+          const d = await r.json();
+          growForestFromAnalysis({ mainStyle: d.songAnalysis?.genre || '' }, 3);
+          showSongSheet(d.songAnalysis || { songTitle: q, oneLineEssence: '克制而耐听的旋律层次，值得在深夜戴上耳机细品。', creationBackground: '作品以温柔克制的编曲勾勒情绪轮廓。' });
+        } catch (_e) {
+          toast('赏析暂时不可用，请稍后再试');
+        } finally {
+          $('loadMask').classList.add('hidden');
+        }
+        return;
+      }
+
+      const txt = [state.fileText, $('moodIn').value.trim()].filter(Boolean).join('\n');
+      const prefs = { styles: [...state.tags] };
+      if (!txt && !state.shots.length && !state.tags.size) return toast('先选择文件、截屏或输入心情线索吧');
+
+      $('loadMask').classList.remove('hidden');
+      $('loadText').textContent = state.shots.length ? 'DeepSeek 正在识图并解析声学基因…' : '正在解析你的声学基因…';
+      try {
+        const r = await fetch('/api/playlist/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-openid': state.uid },
+          body: JSON.stringify({ playlistText: txt, imagesBase64: state.shots, preferences: prefs })
+        });
+        const d = await r.json();
+        state.analysis = d.analysis || null;
+        const grown = growForestFromAnalysis(state.analysis, state.trackCount);
+        renderProReport(state.analysis, grown);
+        openView('viewReport');
+        playReportNarration();
+      } catch (_e) {
+        const grown = growForestFromAnalysis(null, state.trackCount);
+        renderProReport(null, grown);
+        openView('viewReport');
+        playReportNarration();
+      } finally {
+        $('loadMask').classList.add('hidden');
+      }
+    }
+
+    function renderProReport(an, grown) {
+      const a = an || {
+        personaTitle: '暖调胶片 · 都会夜航',
+        summary: '偏爱温润清晰的人声中频与松弛有呼吸感的配器层次，在克制的都市律动里留出耐听的夜晚空间。',
+        bpmRange: '84 – 108 BPM',
+        keyColor: '都会小调 · 七和弦',
+        texture: '模拟暖色 · 空气混响',
+        frequency: { low: 70, mid: 90, high: 78, focus: '中频人声主导' },
+        emotions: [
+          { label: '情绪温度', value: 88 },
+          { label: '和声丰富度', value: 84 },
+          { label: '松弛留白', value: 91 },
+          { label: '空间纵深', value: 82 }
+        ]
+      };
+      // 自动更新首页「音乐基因」下方概要（严格 50 字以内！）
+      saveLastSummary(a.summary || a.personaTitle);
+
+      const sp = SPECIES[grown?.key || 'ginkgo'];
+      $('repPlantImg').src = sp.plantSrc;
+      $('radioArtImg').src = sp.plantSrc;
+      $('repGrowthTip').textContent = grown?.isNew
+        ? `小森林新长出一株「${sp.name}」`
+        : `小森林的「${sp.name}」长高更茂密了（Lv.${grown?.level || 1}）`;
+
+      $('repTitle').textContent = a.personaTitle || '暖调胶片 · 都会夜航';
+      $('repSummary').textContent = a.summary || '';
+      $('repBpm').textContent = a.bpmRange || '84 – 108 BPM';
+      $('repKey').textContent = a.keyColor || '都会小调 · 七和弦';
+      $('repTex').textContent = a.texture || '模拟暖色 · 混响';
+      $('repDyn').textContent = (a.frequency?.high || 78) > 80 ? '11.2 dB' : '10.4 dB';
+
+      const fq = a.frequency || { low: 70, mid: 90, high: 78, focus: '中频人声主导' };
+      $('repFreqFocus').textContent = fq.focus || '中频人声主导';
+      $('rbLow').style.height = (fq.low || 70) + '%'; $('rvLow').textContent = (fq.low || 70) + '%';
+      $('rbMid').style.height = (fq.mid || 90) + '%'; $('rvMid').textContent = (fq.mid || 90) + '%';
+      $('rbHigh').style.height = (fq.high || 78) + '%'; $('rvHigh').textContent = (fq.high || 78) + '%';
+
+      const dims = (a.emotions && a.emotions.length) ? a.emotions : [
+        { label: '情绪温度', value: 88 },
+        { label: '和声丰富度', value: 84 },
+        { label: '松弛留白', value: 91 },
+        { label: '空间纵深', value: 82 }
+      ];
+      const colors = ['#1F5C48', '#6CC4A1', '#D8A84E', '#6CA4EC'];
+      $('repDims').innerHTML = dims.map((d, i) => `
+        <div class="dim-row">
+          <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--sub);">${d.label}</span><strong class="mono">${d.value}</strong></div>
+          <div class="dim-bar"><div class="dim-fill" style="width:${d.value}%;background:${colors[i % colors.length]};"></div></div>
+        </div>
+      `).join('');
+
+      state.reportNarration = a.reportNarration || `哈喽，刚刚帮你读完这份声学基因报告啦！你的听觉画像是「${a.personaTitle}」，${a.summary}。你的小森林里也为你养大了「${sp.name}」，快点进下方「你听」收听电台吧！`;
+    }
+
+    async function goCurateFromReport() {
+      stopVoice();
+      const cnt = state.trackCount;
+      if (state.analysis?.id) {
+        $('loadMask').classList.remove('hidden');
+        $('loadText').textContent = `正在为你精选 ${cnt} 首专属歌单…`;
+        try {
+          const cr = await fetch('/api/playlist/curate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-openid': state.uid },
+            body: JSON.stringify({ analysisId: state.analysis.id, analysis: state.analysis, count: cnt })
+          });
+          const cd = await cr.json();
+          if (cd.playlist?.tracks?.length) {
+            state.tracks = cd.playlist.tracks;
+            state.radioIdx = 0;
+            state.introCache = {};
+            $('plTitle').textContent = cd.playlist.playlistTitle || '专属音乐电台';
+            prefetchLinks();
+            openView('viewListen');
+            return;
+          }
+        } catch (_e) {} finally {
+          $('loadMask').classList.add('hidden');
+        }
+      }
+      state.tracks = CATALOG_30.slice(0, cnt);
+      state.radioIdx = 0;
+      prefetchLinks();
+      openView('viewListen');
+    }
+
+    /* ================= MiniMax 甜美闺蜜温暖语音引擎 ================= */
+    let activeVoiceResolve = null;
+    function stopVoice() {
+      try { state.voiceAudio.pause(); state.voiceAudio.currentTime = 0; } catch (_e) {}
+      try { window.speechSynthesis?.cancel(); } catch (_e) {}
+      state.voiceSpeaking = false;
+      state.reportSpeaking = false;
+      $('repWave')?.classList.remove('on');
+      if (activeVoiceResolve) { const r = activeVoiceResolve; activeVoiceResolve = null; r('stopped'); }
+    }
+
+    function pickSweetBrowserVoice() {
+      const list = window.speechSynthesis?.getVoices?.() || [];
+      return list.find(v => /zh/i.test(v.lang) && /Tingting|Xiaoxiao|Meijia|Yaoyao|Female|女/i.test(v.name))
+        || list.find(v => /zh-CN/i.test(v.lang))
+        || null;
+    }
+
+    async function speakBestieVoice(text, { onEnd, speed = 0.98 } = {}) {
+      stopVoice();
+      const clean = String(text || '').replace(/[*#`>\[\]]/g, '').trim();
+      if (!clean) return 'empty';
+      state.voiceSpeaking = true;
+
+      try {
+        const res = await fetch('/api/playlist/song-narrate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: clean, speed })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.mode === 'minimax' && data.audioBase64) {
+            return await new Promise(resolve => {
+              activeVoiceResolve = resolve;
+              state.voiceAudio.src = `data:audio/mp3;base64,${data.audioBase64}`;
+              state.voiceAudio.onended = () => { state.voiceSpeaking = false; activeVoiceResolve = null; onEnd?.('ended'); resolve('ended'); };
+              state.voiceAudio.onerror = () => { state.voiceSpeaking = false; activeVoiceResolve = null; onEnd?.('error'); resolve('error'); };
+              state.voiceAudio.play().catch(() => { state.voiceSpeaking = false; activeVoiceResolve = null; onEnd?.('blocked'); resolve('blocked'); });
+            });
+          }
+        }
+      } catch (_e) {}
+
+      return await new Promise(resolve => {
+        activeVoiceResolve = resolve;
+        if (!('speechSynthesis' in window)) {
+          state.voiceSpeaking = false; activeVoiceResolve = null; onEnd?.('unsupported'); return resolve('unsupported');
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = 'zh-CN'; u.rate = 0.98; u.pitch = 1.08;
+          const v = pickSweetBrowserVoice(); if (v) u.voice = v;
+          u.onend = () => { state.voiceSpeaking = false; activeVoiceResolve = null; onEnd?.('ended'); resolve('ended'); };
+          u.onerror = () => { state.voiceSpeaking = false; activeVoiceResolve = null; onEnd?.('error'); resolve('error'); };
+          window.speechSynthesis.speak(u);
+        } catch (_err) {
+          state.voiceSpeaking = false; activeVoiceResolve = null; onEnd?.('error'); resolve('error');
+        }
+      });
+    }
+
+    async function playReportNarration() {
+      if (!state.reportNarration) return;
+      state.reportSpeaking = true;
+      $('repWave').classList.add('on');
+      $('repVoiceStatus').textContent = '小听正在为你轻声解读报告…';
+      $('repVoiceBtn').textContent = '暂停';
+      const st = await speakBestieVoice(state.reportNarration, {
+        onEnd: (r) => {
+          state.reportSpeaking = false;
+          $('repWave').classList.remove('on');
+          $('repVoiceStatus').textContent = r === 'blocked' ? '轻点右侧，听小听为你温暖解读' : '报告解读已完成';
+          $('repVoiceBtn').textContent = r === 'blocked' ? '▶ 朗读' : '重听';
+        }
+      });
+      if (st === 'blocked') {
+        $('repVoiceStatus').textContent = '轻点右侧，听小听为你温暖解读';
+        $('repVoiceBtn').textContent = '▶ 朗读';
+      }
+    }
+    function toggleReportVoice() {
+      if (state.reportSpeaking || state.voiceSpeaking) {
+        stopVoice();
+        $('repVoiceStatus').textContent = '已暂停报告朗读';
+        $('repVoiceBtn').textContent = '继续听';
+      } else {
+        playReportNarration();
+      }
+    }
+
+    /* ================= 电台「唱片封面动态弹窗」丝滑渐入渐出控制 ================= */
+    function showVinylPopup(idx, phaseText = '小听讲述中', captionText = '') {
+      const tr = state.tracks[idx] || state.tracks[0];
+      if (!tr) return;
+      const overlay = $('radioVinylOverlay');
+
+      const fillContent = () => {
+        $('vinylBadge').textContent = `ON AIR · ${String(idx + 1).padStart(2, '0')} / ${String(state.tracks.length).padStart(2, '0')}`;
+        $('vinylPhasePill').textContent = phaseText;
+        $('vinylCoverImg').src = getTrackCover(tr, idx);
+        $('vinylSongTitle').textContent = tr.title;
+        $('vinylSongArtist').textContent = tr.artist;
+        if (captionText) $('vinylCaption').textContent = captionText;
+        $('vinylDisc').classList.toggle('spinning', state.radioOn);
+      };
+
+      if (overlay.classList.contains('show')) {
+        // 切歌时：先丝滑渐出 -> 换上新唱片封面 -> 丝滑渐入！
+        overlay.classList.add('swapping');
+        setTimeout(() => {
+          fillContent();
+          overlay.classList.remove('swapping');
+        }, 380);
+      } else {
+        fillContent();
+        overlay.classList.remove('swapping');
+        requestAnimationFrame(() => overlay.classList.add('show'));
+      }
+      state.vinylVisible = true;
+    }
+
+    function updateVinylPopupState({ phaseText, captionText, coverSrc, pct }) {
+      if (phaseText) $('vinylPhasePill').textContent = phaseText;
+      if (captionText) $('vinylCaption').textContent = captionText;
+      if (coverSrc) $('vinylCoverImg').src = coverSrc;
+      if (typeof pct === 'number') $('vinylProgFill').style.width = `${pct.toFixed(1)}%`;
+      $('vinylDisc').classList.toggle('spinning', state.radioOn);
+    }
+
+    function hideVinylPopup() {
+      const overlay = $('radioVinylOverlay');
+      overlay.classList.remove('show', 'swapping');
+      $('vinylDisc').classList.remove('spinning');
+      state.vinylVisible = false;
+    }
+
+    function skipRadioNext() {
+      if (!state.tracks.length) return;
+      const next = (state.radioIdx + 1) % state.tracks.length;
+      runRadioSequence(next);
+    }
+
+    /* ================= 「你听」连播电台 + 唱片封面自动弹窗 + 打断实时对话 ================= */
+    async function prefetchLinks() {
+      try {
+        const r = await fetch('/api/playlist/resolve-playlist-links', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tracks: state.tracks.map(x => ({ title: x.title, artist: x.artist })) })
+        });
+        if (!r.ok) return;
+        const d = await r.json();
+        (d.tracks || []).forEach((it, i) => {
+          const tr = state.tracks[i];
+          if (tr && it) state.linksMap[(tr.title + '_' + tr.artist).toLowerCase()] = it;
+        });
+        state.qqScheme = d.qqPlaylistScheme || '';
+        renderPlaylist(); // 真实唱片封面到达后立即刷新每一行的封面图！
+        if (state.vinylVisible) {
+          const cur = state.tracks[state.radioIdx];
+          if (cur) updateVinylPopupState({ coverSrc: getTrackCover(cur, state.radioIdx) });
+        }
+      } catch (_e) {}
+    }
+
+    async function ensureTrackLink(track) {
+      const k = (track.title + '_' + track.artist).toLowerCase();
+      if (state.linksMap[k]) return state.linksMap[k];
+      try {
+        const r = await fetch('/api/playlist/resolve-track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: track.title, artist: track.artist })
+        });
+        if (!r.ok) return null;
+        const d = await r.json();
+        if (d.links) {
+          state.linksMap[k] = d.links;
+          renderPlaylist();
+        }
+        return d.links || null;
+      } catch (_e) { return null; }
+    }
+
+    async function fetchRadioIntro(idx) {
+      const tr = state.tracks[idx];
+      if (!tr) return '';
+      const k = `${idx}:${tr.title}:${tr.artist}`;
+      if (state.introCache[k]) return state.introCache[k];
+      try {
+        const r = await fetch('/api/playlist/radio-intro', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ track: tr, analysis: state.analysis, index: idx, total: state.tracks.length })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          if (d.intro) { state.introCache[k] = d.intro; return d.intro; }
+        }
+      } catch (_e) {}
+      const local = idx === 0
+        ? `欢迎来到你的专属音乐电台，第一首放给你听的是 ${tr.artist} 的《${tr.title}》。${tr.reason || ''} 戴上耳机，先听一段副歌试听吧。`
+        : `接下来第 ${idx + 1} 首，陪你听 ${tr.artist} 的《${tr.title}》。${tr.reason || ''} 来听听看吧。`;
+      state.introCache[k] = local;
+      return local;
+    }
+
+    function playPreviewPromise(previewUrl, token) {
+      return new Promise(resolve => {
+        if (!previewUrl) {
+          // 离线或暂无试听流时的优雅 6 秒平滑过渡（不卡死电台连播）
+          let t = 0;
+          const iv = setInterval(() => {
+            if (token !== state.radioToken || !state.radioOn) { clearInterval(iv); return resolve('stopped'); }
+            t += 200;
+            const pct = Math.min(100, (t / 6000) * 100);
+            $('radioProgFill').style.width = pct + '%';
+            updateVinylPopupState({ pct });
+            if (t >= 6000) { clearInterval(iv); resolve('ended'); }
+          }, 200);
+          return;
+        }
+        const au = state.previewAudio;
+        let done = false;
+        const finish = (reason) => {
+          if (done) return;
+          done = true;
+          au.onended = null; au.onerror = null; au.ontimeupdate = null;
+          $('radioProgFill').style.width = '0%';
+          updateVinylPopupState({ pct: 0 });
+          resolve(reason);
+        };
+        au.src = previewUrl;
+        au.ontimeupdate = () => {
+          if (token !== state.radioToken) { au.pause(); return finish('stopped'); }
+          const pct = au.duration ? Math.min(100, (au.currentTime / au.duration) * 100) : 0;
+          $('radioProgFill').style.width = pct.toFixed(1) + '%';
+          updateVinylPopupState({ pct });
+        };
+        au.onended = () => finish('ended');
+        au.onerror = () => finish('error');
+        au.play().catch(() => finish('blocked'));
+      });
+    }
+
+    function stopRadioAll() {
+      state.radioOn = false;
+      state.radioToken++;
+      state.radioPhase = 'idle';
+      stopVoice();
+      try { state.previewAudio.pause(); state.previewAudio.currentTime = 0; } catch (_e) {}
+      $('radioWave').classList.remove('on');
+      $('radioPlayBtn').textContent = '▶ 收听电台';
+      $('radioState').textContent = '专属音乐电台 · 已暂停';
+      $('radioProgFill').style.width = '0%';
+      hideVinylPopup();
+      renderPlaylist();
+    }
+
+    async function runRadioSequence(startIdx) {
+      const token = ++state.radioToken;
+      state.radioOn = true;
+      $('radioWave').classList.add('on');
+      $('radioPlayBtn').textContent = '❚❚ 暂停电台';
+      $('radioCaptionBox').classList.remove('hidden');
+
+      for (let i = startIdx; i < state.tracks.length; i++) {
+        if (!state.radioOn || token !== state.radioToken) return;
+        state.radioIdx = i;
+        const tr = state.tracks[i];
+        renderPlaylist();
+
+        // 1. 介绍到这首歌时，自动以「唱片封面」形式丝滑渐入弹出窗口！
+        state.radioPhase = 'speaking';
+        $('radioState').textContent = `正在讲述 (${i + 1}/${state.tracks.length}) · ${tr.title}`;
+        $('radioCaptionText').textContent = `小听正在准备《${tr.title}》的创作故事…`;
+        $('radioProgFill').style.width = '0%';
+        showVinylPopup(i, '小听讲述中', `小听正在准备《${tr.title}》的创作故事…`);
+
+        const [intro, link] = await Promise.all([
+          fetchRadioIntro(i),
+          ensureTrackLink(tr)
+        ]);
+        if (i + 1 < state.tracks.length) {
+          fetchRadioIntro(i + 1);
+          ensureTrackLink(state.tracks[i + 1]);
+        }
+        if (!state.radioOn || token !== state.radioToken) return;
+
+        // 2. 更新真实唱片封面与讲述文案，并用 MiniMax 甜美闺蜜声线朗读
+        $('radioCaptionText').textContent = intro;
+        updateVinylPopupState({
+          phaseText: '小听讲述中',
+          captionText: intro,
+          coverSrc: getTrackCover(tr, i)
+        });
+        await speakBestieVoice(intro);
+        if (!state.radioOn || token !== state.radioToken) return;
+
+        // 3. 讲完后自动衔接试听片段（黑胶旋转 + 进度条推进）
+        state.radioPhase = 'preview';
+        $('radioState').textContent = `试听片段 (${i + 1}/${state.tracks.length}) · ${tr.title}`;
+        updateVinylPopupState({ phaseText: link?.previewUrl ? '30s 试听中' : '轻享片段中' });
+        await playPreviewPromise(link?.previewUrl || '', token);
+        if (!state.radioOn || token !== state.radioToken) return;
+      }
+
+      if (token === state.radioToken) {
+        state.radioOn = false;
+        state.radioPhase = 'idle';
+        $('radioWave').classList.remove('on');
+        $('radioPlayBtn').textContent = '▶ 重新收听';
+        $('radioState').textContent = '本轮电台已播完';
+        hideVinylPopup();
+        renderPlaylist();
+      }
+    }
+
+    function toggleRadio(forceStart) {
+      if (state.radioOn && !forceStart) stopRadioAll();
+      else runRadioSequence(state.radioIdx >= state.tracks.length ? 0 : state.radioIdx);
+    }
+
+    function playSingle(idx) {
+      runRadioSequence(idx);
+    }
+
+    /* ================= 打断问主播 ================= */
+    let speechRec = null;
+    function interruptAndAskHost() {
+      state.resumeAfterChat = state.radioOn;
+      if (state.radioOn) {
+        state.radioOn = false;
+        state.radioToken++;
+        state.radioPhase = 'paused_for_chat';
+        stopVoice();
+        try { state.previewAudio.pause(); } catch (_e) {}
+        $('radioWave').classList.remove('on');
+        $('radioPlayBtn').textContent = '▶ 继续电台';
+        $('radioState').textContent = '电台已暂停 · 正在与小听聊天';
+        hideVinylPopup();
+      }
+
+      const cur = state.tracks[state.radioIdx] || state.tracks[0];
+      if (!state.hostHistory.length) {
+        state.hostHistory.push({
+          role: 'host',
+          content: `嗨，我在听呢！关于这首《${cur.title}》，你想知道创作灵感、用到的乐器，还是为什么它和你这么搭呀？`
+        });
+      }
+
+      $('modalBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong class="serif" style="font-size:17.5px;">与主播小听实时聊音乐</strong>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">当前曲目：《${cur.title}》${cur.artist ? ' - ' + cur.artist : ''}</div>
+          </div>
+          <button onclick="closeHostChat()" style="font-size:22px;color:var(--muted);">×</button>
+        </div>
+        <div id="hostChatLog" class="chat-log"></div>
+        <div class="chips">
+          <button class="press chip" onclick="sendHostQuestion('这首歌创作时作者有什么灵感？')">创作灵感？</button>
+          <button class="press chip" onclick="sendHostQuestion('为什么这首歌和我匹配？')">为什么匹配我？</button>
+          <button class="press chip" onclick="sendHostQuestion('这首歌用到了什么乐器，想表达什么情绪？')">乐器与情绪？</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="micBtn" class="press mic-btn" title="语音提问" onclick="toggleVoiceInput()">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path stroke-linecap="round" d="M5 10a7 7 0 0014 0M12 19v3"/></svg>
+          </button>
+          <input id="hostIn" class="input-clean" placeholder="直接打字或点左侧麦克风问小听…" onkeydown="if(event.key==='Enter')sendHostQuestion(this.value)" />
+          <button class="press fc-cta solid" style="padding:10px 16px;" onclick="sendHostQuestion($('hostIn').value)">发送</button>
+        </div>
+        <button class="press ex-pill" style="height:40px;font-size:13px;background:var(--sage);color:var(--forest);" onclick="closeHostChat(true)">继续收听电台 ›</button>
+      `;
+      renderHostChatLog();
+      $('modalMask').classList.remove('hidden');
+    }
+
+    function renderHostChatLog() {
+      const box = $('hostChatLog'); if (!box) return;
+      box.innerHTML = state.hostHistory.map(m => `<div class="bubble ${m.role === 'user' ? 'user' : 'host'}">${m.content}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toggleVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast('当前浏览器暂不支持语音转文字，请直接打字提问');
+      if (speechRec) { try { speechRec.stop(); } catch (_e) {} speechRec = null; $('micBtn')?.classList.remove('rec'); return; }
+      stopVoice();
+      speechRec = new SR();
+      speechRec.lang = 'zh-CN'; speechRec.interimResults = false;
+      $('micBtn')?.classList.add('rec');
+      toast('正在聆听你的提问…');
+      speechRec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || '';
+        $('micBtn')?.classList.remove('rec'); speechRec = null;
+        if (transcript) { if ($('hostIn')) $('hostIn').value = transcript; sendHostQuestion(transcript); }
+      };
+      speechRec.onerror = () => { $('micBtn')?.classList.remove('rec'); speechRec = null; };
+      speechRec.onend = () => { $('micBtn')?.classList.remove('rec'); speechRec = null; };
+      speechRec.start();
+    }
+
+    async function sendHostQuestion(q) {
+      const text = String(q || '').trim();
+      if (!text) return;
+      if ($('hostIn')) $('hostIn').value = '';
+      stopVoice();
+      state.hostHistory.push({ role: 'user', content: text });
+      state.hostHistory.push({ role: 'host', content: '小听正在轻声思考…' });
+      renderHostChatLog();
+
+      const cur = state.tracks[state.radioIdx] || state.tracks[0];
+      try {
+        const r = await fetch('/api/playlist/radio-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, track: cur, analysis: state.analysis, history: state.hostHistory.slice(0, -1) })
+        });
+        if (!r.ok) throw new Error('offline');
+        const d = await r.json();
+        const reply = d.reply || '这首歌最打动人的地方，在于它克制又真实的呼吸感。';
+        state.hostHistory[state.hostHistory.length - 1].content = reply;
+        renderHostChatLog();
+        speakBestieVoice(reply);
+      } catch (_e) {
+        const fallback = `这首《${cur.title}》最迷人的地方在于它的留白与温暖质感，听着特别放松。`;
+        state.hostHistory[state.hostHistory.length - 1].content = fallback;
+        renderHostChatLog();
+        speakBestieVoice(fallback);
+      }
+    }
+
+    function closeHostChat(resumeNow = false) {
+      stopVoice();
+      if (speechRec) { try { speechRec.stop(); } catch (_e) {} speechRec = null; }
+      closeModal();
+      if (resumeNow || state.resumeAfterChat) {
+        state.resumeAfterChat = false;
+        runRadioSequence(state.radioIdx);
+      }
+    }
+
+    function showSongSheet(sa) {
+      const readText = `${sa.oneLineEssence || ''}${sa.creationBackground || ''}${sa.creatorDeepContext || ''}`;
+      $('modalBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong class="serif" style="font-size:19px;">${sa.songTitle || ''}</strong>
+          <button onclick="stopVoice();closeModal();" style="font-size:22px;color:var(--muted);">×</button>
+        </div>
+        <div style="font-size:13.5px;color:var(--forest);font-weight:600;line-height:1.6;">${sa.oneLineEssence || ''}</div>
+        <div style="font-size:13px;color:var(--sub);line-height:1.75;">${sa.creationBackground || ''}</div>
+        <div style="font-size:13px;color:var(--sub);line-height:1.75;">${sa.creatorDeepContext || sa.storyAndEmotion || ''}</div>
+        <button class="press cta-green" id="songSpeakBtn">▶ 听小听轻声讲给你听</button>
+      `;
+      $('songSpeakBtn').onclick = () => speakBestieVoice(readText);
+      $('modalMask').classList.remove('hidden');
+      speakBestieVoice(readText);
+    }
+
+    /* ================= 歌单列表渲染（每首前面带唱片封面图片！） ================= */
+    function renderPlaylist() {
+      $('listenCountLabel').textContent = `CURATED · ${String(state.tracks.length).padStart(2, '0')} TRACKS`;
+      $('plList').innerHTML = state.tracks.map((t, i) => {
+        const active = state.radioOn && state.radioIdx === i;
+        const cover = getTrackCover(t, i);
+        return `
+          <div class="press track ${active ? 'playing' : ''}" onclick="playSingle(${i})">
+            <div class="tr-l">
+              <span class="tr-idx">${active ? '♪' : String(i + 1).padStart(2, '0')}</span>
+              <div class="tr-cover-wrap">
+                <img class="tr-cover" src="${cover}" alt="${t.title}" loading="lazy" />
+              </div>
+              <div style="min-width:0;flex:1;">
+                <div class="tr-name">${t.title}</div>
+                <div class="tr-art">${t.artist}</div>
+              </div>
+            </div>
+            <button class="press tr-btn" onclick="event.stopPropagation();playSingle(${i})">${active ? '❚❚' : '▶'}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPlatform(app) {
+      state.platform = app;
+      document.querySelectorAll('#platformStrip .ex-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.plat === app);
+      });
+      copyAllAndOpen(app);
+    }
+
+    function copyAllAndOpen(app) {
+      const txt = state.tracks.map(t => `${t.title} - ${t.artist}`).join('\n');
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      if (app === 'qqmusic') {
+        if (state.qqScheme) { toast('正在拉起 QQ音乐 连播全单…'); location.href = state.qqScheme; }
+        else { toast(`已复制 ${state.tracks.length} 首曲目，可前往 QQ音乐 粘贴导入`); }
+        return;
+      }
+      if (app === 'apple') {
+        const first = state.tracks[0];
+        const lk = first ? state.linksMap[(first.title + '_' + first.artist).toLowerCase()] : null;
+        const appleScheme = lk?.apple?.schemeUrl
+          || (lk?.apple?.appUrl ? lk.apple.appUrl.replace(/^https?:\/\//i, 'music://') : '')
+          || (first ? `music://music.apple.com/cn/search?term=${encodeURIComponent(first.title + ' ' + first.artist)}` : 'music://');
+        toast(`已复制 ${state.tracks.length} 首曲目，正拉起 Apple Music…`);
+        location.href = appleScheme;
+        return;
+      }
+      toast(`已复制 ${state.tracks.length} 首曲目，可前往网易云一键文字导入`);
+    }
+
+    function openOtherApps() {
+      const txt = state.tracks.map(t => `${t.title} - ${t.artist}`).join('\n');
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      $('modalBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong class="serif" style="font-size:17px;">其他音乐应用</strong>
+          <button onclick="closeModal()" style="font-size:22px;color:var(--muted);">×</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="press ex-pill" style="height:42px;font-size:13px;" onclick="location.href='spotify://';closeModal();">Spotify</button>
+          <button class="press ex-pill" style="height:42px;font-size:13px;" onclick="location.href='kugou://';closeModal();">酷狗音乐</button>
+          <button class="press ex-pill" style="height:42px;font-size:13px;" onclick="location.href='kuwo://';closeModal();">酷我音乐</button>
+          <button class="press ex-pill" style="height:42px;font-size:13px;" onclick="window.open('https://www.tunemymusic.com/zh-cn/transfer','_blank');closeModal();">跨平台导入</button>
+        </div>
+        <button class="press cta-green" onclick="copyTextOnly()">仅复制全部曲目文本</button>
+      `;
+      $('modalMask').classList.remove('hidden');
+    }
+    function copyTextOnly() {
+      const txt = state.tracks.map(t => `${t.title} - ${t.artist}`).join('\n');
+      navigator.clipboard?.writeText(txt).then(() => toast('已复制全部曲目')).catch(() => toast('请长按复制'));
+      closeModal();
+    }
+    function closeModal() { $('modalMask').classList.add('hidden'); }
+
+    /* ================= 原版成长小森林 + Kinfolk 自由定制花束 ================= */
+    function loadImg(src, cb) { const im = new Image(); if (cb) im.onload = cb; im.src = src; return im; }
+    const plantImgs = {}, sprigImgs = {};
+    let bouquetKitLoaded = 0;
+    const onKitReady = () => { bouquetKitLoaded++; if (bouquetKitLoaded >= 7) renderKinfolkBouquet(); };
+    SPECIES_ORDER.forEach(k => {
+      plantImgs[k] = loadImg(SPECIES[k].plantSrc);
+      sprigImgs[k] = loadImg(SPECIES[k].sprigSrc, onKitReady);
+    });
+    const wrapBackImg  = loadImg('/assets/wrap-back.png', onKitReady);
+    const wrapFrontImg = loadImg('/assets/wrap-front.png', onKitReady);
+
+    function togglePickPlant(k, fromShare = false) {
+      if (!forestStore.plants[k]) return toast(`完成更多音乐分析后，「${SPECIES[k].name}」就会在小森林里长出哦`);
+      const idx = forestStore.picked.indexOf(k);
+      if (idx >= 0) {
+        forestStore.picked.splice(idx, 1);
+        if (!fromShare) toast(`已从花束移出「${SPECIES[k].name}」`);
+      } else {
+        forestStore.picked.push(k);
+        triggerGust(0.75);
+        if (!fromShare) toast(`已采摘「${SPECIES[k].name}」进花束`);
+      }
+      saveForestState();
+      syncForestUI();
+      syncBouquetUI(true);
+    }
+
+    function openGrowthModal() {
+      const info = getForestStageInfo();
+      $('modalBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong class="serif" style="font-size:18px;color:var(--forest);">${info.label}</strong>
+            <div class="mono" style="font-size:11.5px;color:var(--muted);margin-top:3px;">累计聆听分析 ${forestStore.analysesCount} 次 · 已长出 ${info.unlocked.length}/5 株</div>
+          </div>
+          <button onclick="closeModal()" style="font-size:22px;color:var(--muted);">×</button>
+        </div>
+        <div style="font-size:13px;color:var(--sub);line-height:1.7;">每次在「音乐基因」分析歌单、拍下此刻场景或深度赏析单曲，小森林都会自动长出对应音乐气质的新植物，或让已有植物拔高变茂密。</div>
+        <div style="display:flex;gap:10px;">
+          <button class="press ex-pill" style="flex:1;height:44px;font-size:13px;" onclick="simulateOneGrowth()">模拟一次分析成长 +1</button>
+          <button class="press cta-green" style="flex:1;height:44px;font-size:13.5px;" onclick="closeModal();closeForest();openView('viewAnalyze');">去做一次音乐分析</button>
+        </div>
+      `;
+      $('modalMask').classList.remove('hidden');
+    }
+
+    function syncForestUI() {
+      const info = getForestStageInfo();
+      $('homeGrowthBadge').textContent = `${info.label} · ${info.unlocked.length}/5 株`;
+      $('forestStageBtn').textContent = `${info.label} · ${info.unlocked.length}/5`;
+      $('forestPickCnt').textContent = String(forestStore.picked.length);
+      $('forestPinsLayer').innerHTML = info.unlocked.map(k => {
+        const sp = SPECIES[k], lv = forestStore.plants[k].level || 1, isPicked = forestStore.picked.includes(k);
+        return `
+          <button class="pin ${isPicked ? 'picked' : ''}" style="left:${sp.pinFull.left};top:${sp.pinFull.top};" onclick="event.stopPropagation();togglePickPlant('${k}', false)">
+            <span class="pin-dot" style="background:${sp.dot};"></span>
+            <span class="pin-chk">✓</span>
+            <span>${sp.name}</span>
+            <span class="pin-lv">Lv.${lv}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getPoeticTitle(list) {
+      if (!list.length) return '轻点下方植物搭配花束';
+      const key = list.join('+');
+      const map = {
+        'ginkgo': '银杏与晚风', 'cedar': '晨雾与雪松', 'tuberose': '月色晚香玉',
+        'rose': '柔粉野蔷薇', 'plumbago': '晴空蓝雪花', 'ginkgo+tuberose': '微醺与晚风',
+        'ginkgo+cedar+tuberose+plumbago': '微醺与雪松', 'ginkgo+plumbago': '金叶与晴空',
+        'rose+tuberose': '温柔与晚安', 'ginkgo+cedar+tuberose+rose+plumbago': '四季听觉盛束'
+      };
+      if (map[key]) return map[key];
+      if (list.includes('cedar') && list.includes('ginkgo')) return '微醺与雪松';
+      if (list.includes('rose') && list.includes('plumbago')) return '晴空与蔷薇';
+      return list.slice(0, 2).map(k => SPECIES[k].name.slice(-2)).join('与');
+    }
+
+    function syncBouquetUI(pop = false) {
+      const list = SPECIES_ORDER.filter(k => forestStore.picked.includes(k) && forestStore.plants[k]);
+      $('bqEmptyHint').classList.toggle('hidden', list.length > 0);
+      $('bouquetTitle').textContent = getPoeticTitle(list);
+      const totalSongs = list.reduce((a, k) => a + (forestStore.plants[k]?.songs || 8), 0);
+      const btn = $('bqShareBtn');
+      btn.disabled = list.length === 0;
+      btn.style.opacity = list.length ? '1' : '0.45';
+      btn.textContent = list.length ? `生成花束送给友人 · 含 ${totalSongs} 首` : '请先选择已长出的植物';
+
+      $('bqPillRow').innerHTML = SPECIES_ORDER.map(k => {
+        const unlocked = Boolean(forestStore.plants[k]);
+        const active = unlocked && forestStore.picked.includes(k);
+        return `<button class="press floral-pill ${active ? 'active' : ''} ${unlocked ? '' : 'locked'}" onclick="togglePickPlant('${k}', true)">${SPECIES[k].name}</button>`;
+      }).join('');
+
+      renderKinfolkBouquet();
+      if (pop) {
+        const c = $('bouquetCanvas');
+        c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+        setTimeout(() => c.classList.remove('pop'), 220);
+      }
+    }
+
+    function drawSprig(ctx, im, bx, by, dh, deg, flipX = false) {
+      if (!im || !im.complete || im.naturalWidth === 0) return;
+      const dw = dh * (im.naturalWidth / im.naturalHeight);
+      ctx.save(); ctx.translate(bx, by); ctx.rotate(deg * Math.PI / 180);
+      if (flipX) ctx.scale(-1, 1);
+      ctx.drawImage(im, -dw * 0.5, -dh, dw, dh);
+      ctx.restore();
+    }
+
+    function renderKinfolkBouquet() {
+      const canvas = $('bouquetCanvas'); if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = rect.width, H = rect.height;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const list = SPECIES_ORDER.filter(k => forestStore.picked.includes(k) && forestStore.plants[k]);
+      if (!list.length || !wrapBackImg.complete || wrapBackImg.naturalWidth === 0) return;
+
+      const wH = H * 0.84, wW = wH * (wrapBackImg.naturalWidth / wrapBackImg.naturalHeight);
+      const cx = W * 0.5, topY = H * 0.11, pocketY = topY + wH * 0.48;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(72, 62, 48, 0.12)'; ctx.shadowBlur = 16; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 6;
+      ctx.drawImage(wrapBackImg, cx - wW * 0.5, topY, wW, wH);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, topY + wH * 0.30);
+      ctx.lineTo(cx + wW * 0.34, topY + wH * 0.33); ctx.lineTo(cx + wW * 0.16, topY + wH * 0.52);
+      ctx.lineTo(cx - wW * 0.16, topY + wH * 0.52); ctx.lineTo(cx - wW * 0.34, topY + wH * 0.33);
+      ctx.lineTo(0, topY + wH * 0.30); ctx.closePath(); ctx.clip();
+
+      ctx.shadowColor = 'rgba(54, 48, 36, 0.11)'; ctx.shadowBlur = 5; ctx.shadowOffsetX = 1.5; ctx.shadowOffsetY = 2;
+      const has = k => list.includes(k), n = list.length;
+      if (n === 1) {
+        const k = list[0], im = sprigImgs[k], hm = k === 'rose' ? wH * 0.42 : wH * 0.46;
+        drawSprig(ctx, im, cx - wW * 0.13, pocketY - wH * 0.02, hm * 0.92, -20, false);
+        drawSprig(ctx, im, cx + wW * 0.13, pocketY - wH * 0.02, hm * 0.92,  20, true);
+        drawSprig(ctx, im, cx,             pocketY - wH * 0.04, hm * 1.00,   1, false);
+      } else {
+        if (has('ginkgo')) {
+          const gx = has('cedar') ? -0.11 : -0.14;
+          drawSprig(ctx, sprigImgs.ginkgo, cx + wW * gx, pocketY - wH * 0.03, wH * 0.44, -18, false);
+          if (n <= 3) drawSprig(ctx, sprigImgs.ginkgo, cx + wW * (gx + 0.08), pocketY - wH * 0.06, wH * 0.39, -3, true);
+        }
+        if (has('cedar')) {
+          const cxOff = has('ginkgo') ? 0.14 : -0.12;
+          drawSprig(ctx, sprigImgs.cedar, cx + wW * cxOff, pocketY - wH * 0.01, wH * 0.39, has('ginkgo') ? 25 : -22, false);
+          if (!has('ginkgo') || n <= 3) drawSprig(ctx, sprigImgs.cedar, cx - wW * 0.12, pocketY - wH * 0.02, wH * 0.37, -23, true);
+        }
+        if (has('plumbago')) {
+          const px = has('ginkgo') ? 0.09 : 0.11;
+          drawSprig(ctx, sprigImgs.plumbago, cx + wW * px, pocketY - wH * 0.04, wH * 0.42, 11, false);
+          if (n <= 3 || !has('rose')) drawSprig(ctx, sprigImgs.plumbago, cx + wW * 0.05, pocketY + wH * 0.01, wH * 0.30, 20, true);
+        }
+        if (has('tuberose')) drawSprig(ctx, sprigImgs.tuberose, cx + wW * (has('rose') ? -0.05 : -0.02), pocketY - wH * 0.01, wH * 0.40, -4, false);
+        if (has('rose')) {
+          const rx = has('plumbago') ? -0.08 : 0.03;
+          drawSprig(ctx, sprigImgs.rose, cx + wW * rx, pocketY + wH * 0.01, wH * 0.37, has('plumbago') ? -10 : 6, false);
+          if (n <= 3) drawSprig(ctx, sprigImgs.rose, cx + wW * (rx + 0.14), pocketY + wH * 0.02, wH * 0.31, 16, true);
+        }
+      }
+      ctx.restore();
+      ctx.drawImage(wrapFrontImg, cx - wW * 0.5, topY, wW, wH);
+    }
+
+    function shareBouquet() {
+      const list = SPECIES_ORDER.filter(k => forestStore.picked.includes(k) && forestStore.plants[k]);
+      const title = getPoeticTitle(list);
+      const msg = $('bqMsg').value.trim() || `送你一束「${title}」，里面藏着我森林里的专属歌单。`;
+      const txt = `懂听 · 音乐花束「${title}」（${list.map(k => SPECIES[k].name).join(' + ')}）\n${msg}\n${location.origin}/v2.html`;
+      if (navigator.share) navigator.share({ title: `懂听 · ${title}`, text: msg, url: location.origin + '/v2.html' }).catch(() => {});
+      else navigator.clipboard?.writeText(txt).then(() => toast(`已复制「${title}」花束分享语，发给朋友吧`));
+    }
+
+    /* ================= 100% 静止土地 + 自然轻柔成长林间动画引擎 ================= */
+    let gustImpulse = 0.0, gustTime = -10.0;
+    function triggerGust(str = 1.1) { gustImpulse = Math.min(2.0, gustImpulse * 0.35 + str); gustTime = performance.now() / 1000; }
+
+    function sampleWind(t, u, freq, phase) {
+      const base = Math.sin(t * freq + phase) * 0.52 + Math.sin(t * (freq * 1.63) + phase * 1.7 - u * 1.4) * 0.28 + Math.sin(t * (freq * 0.51) + u * 0.8) * 0.20;
+      let gust = 0;
+      const el = t - gustTime - u * 0.55;
+      if (el > 0 && el < 3.8 && gustImpulse > 0.01) {
+        gust = gustImpulse * (Math.sin(Math.min(Math.PI, el * 1.15)) * Math.exp(-el * 0.95) - 0.18 * Math.sin(el * 2.6) * Math.exp(-el * 1.2));
+      }
+      return base + gust;
+    }
+
+    function makeCoverMapper(srcW, srcH, cw, ch, posY) {
+      const sr = srcW / srcH, dr = cw / ch;
+      let dw, dh, ox, oy;
+      if (dr > sr) { dw = cw; dh = cw / sr; ox = 0; oy = (ch - dh) * posY; }
+      else { dh = ch; dw = ch * sr; ox = (cw - dw) * 0.5; oy = 0; }
+      return { x: u => ox + u * dw, y: v => oy + v * dh, h: f => f * dh, w: f => f * dw };
+    }
+
+    function drawForestShadow(ctx, x, y, rx, ry, alpha) {
+      ctx.save();
+      const g = ctx.createRadialGradient(x, y, rx * 0.05, x, y, rx);
+      g.addColorStop(0, `rgba(22, 42, 16, ${alpha})`);
+      g.addColorStop(0.55, `rgba(28, 52, 20, ${alpha * 0.45})`);
+      g.addColorStop(1, 'rgba(28, 52, 20, 0)');
+      ctx.translate(x, y); ctx.scale(1, ry / rx);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWildRootGrass(ctx, x, y, span, scale, windVal, t, seed) {
+      ctx.save(); ctx.lineCap = 'round';
+      const cols = ['#2F4F20', '#3E652A', '#557E34', '#6E9541'];
+      for (let i = 0; i < 11; i++) {
+        const f = i / 10 - 0.5;
+        const bx = x + f * span, by = y + (Math.abs(f) * 2.4 + ((i * 5 + seed) % 3)) * scale;
+        const bh = (6.0 + ((i * 11 + seed) % 7)) * scale;
+        const sw = (windVal * 0.65 + Math.sin(t * 1.9 + i * 0.8 + seed) * 0.25) * 1.8 * scale;
+        ctx.strokeStyle = cols[(i + seed) % cols.length];
+        ctx.lineWidth = Math.max(0.95, 1.3 * scale);
+        ctx.beginPath(); ctx.moveTo(bx, by);
+        ctx.quadraticCurveTo(bx + f * 3.2 * scale + sw * 0.3, by - bh * 0.55, bx + f * 5.6 * scale + sw, by - bh);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function makeParticles(n) {
+      return Array.from({ length: n }, (_, i) => ({
+        u: (i * 0.237) % 1, v: 0.08 + ((i * 0.371) % 0.78),
+        vx: 0.006 + (i % 4) * 0.0028,
+        vy: i < 5 ? (0.009 + (i % 3) * 0.003) : (0.002 - (i % 3) * 0.002),
+        rot: i * 1.3, vrot: (i % 2 === 0 ? 1 : -1) * (0.45 + (i % 3) * 0.25),
+        size: i < 5 ? (3.0 + (i % 3) * 0.7) : (1.1 + (i % 3) * 0.45),
+        phase: i * 2.1, kind: i < 3 ? 'ginkgo' : (i < 5 ? 'petal' : 'mote')
+      }));
+    }
+
+    function levelScale(lv) { return [0.68, 0.84, 1.0, 1.12][Math.min(3, Math.max(0, (lv || 1) - 1))]; }
+
+    const forestScenes = [
+      {
+        stageId: 'heroForestStage', canvasId: 'canvasHome', pCanvasId: 'particlesHome',
+        srcW: 960, srcH: 720, posY: 0.62, showPickedRing: false, particles: makeParticles(11),
+        plants: [
+          { key: 'cedar',    u: 0.66, v: 0.625, hf: 0.44, maxDeg: 0.72, freq: 0.82, phase: 1.5, shRx: 0.068, shRy: 0.018, shAlpha: 0.36, grassSpan: 24, grassScale: 0.85, seed: 5 },
+          { key: 'ginkgo',   u: 0.37, v: 0.685, hf: 0.56, maxDeg: 0.92, freq: 0.94, phase: 0.3, shRx: 0.088, shRy: 0.022, shAlpha: 0.40, grassSpan: 28, grassScale: 0.95, seed: 11 },
+          { key: 'tuberose', u: 0.21, v: 0.790, hf: 0.25, maxDeg: 1.35, skewMax: 0.75, freq: 1.18, phase: 2.1, shRx: 0.046, shRy: 0.016, shAlpha: 0.36, grassSpan: 26, grassScale: 0.95, seed: 17 },
+          { key: 'rose',     u: 0.30, v: 0.865, hf: 0.175, maxDeg: 0.55, breathAmp: 0.008, freq: 1.05, phase: 0.9, shRx: 0.078, shRy: 0.022, shAlpha: 0.44, grassSpan: 56, grassScale: 1.0, seed: 23 },
+          { key: 'plumbago', u: 0.75, v: 0.855, hf: 0.185, maxDeg: 0.55, breathAmp: 0.008, freq: 1.12, phase: 2.7, shRx: 0.084, shRy: 0.022, shAlpha: 0.44, grassSpan: 60, grassScale: 1.0, seed: 29 }
+        ]
+      },
+      {
+        stageId: 'viewForest', canvasId: 'canvasFull', pCanvasId: 'particlesFull',
+        srcW: 630, srcH: 1120, posY: 0.50, showPickedRing: true, particles: makeParticles(15),
+        plants: [
+          { key: 'cedar',    u: 0.73, v: 0.615, hf: 0.31, maxDeg: 0.72, freq: 0.80, phase: 1.4, shRx: 0.100, shRy: 0.014, shAlpha: 0.38, grassSpan: 28, grassScale: 0.95, seed: 7 },
+          { key: 'ginkgo',   u: 0.34, v: 0.645, hf: 0.34, maxDeg: 0.90, freq: 0.92, phase: 0.2, shRx: 0.118, shRy: 0.016, shAlpha: 0.42, grassSpan: 32, grassScale: 1.05, seed: 13 },
+          { key: 'tuberose', u: 0.19, v: 0.765, hf: 0.175, maxDeg: 1.45, skewMax: 0.80, freq: 1.22, phase: 2.3, shRx: 0.068, shRy: 0.011, shAlpha: 0.38, grassSpan: 30, grassScale: 1.10, seed: 19 },
+          { key: 'plumbago', u: 0.79, v: 0.815, hf: 0.135, maxDeg: 0.52, breathAmp: 0.008, freq: 1.08, phase: 2.8, shRx: 0.125, shRy: 0.016, shAlpha: 0.46, grassSpan: 68, grassScale: 1.15, seed: 31 },
+          { key: 'rose',     u: 0.25, v: 0.865, hf: 0.135, maxDeg: 0.52, breathAmp: 0.008, freq: 1.02, phase: 0.8, shRx: 0.122, shRy: 0.016, shAlpha: 0.46, grassSpan: 68, grassScale: 1.15, seed: 37 }
+        ]
+      }
+    ];
+
+    $('heroForestStage').addEventListener('click', () => triggerGust(1.15));
+    $('viewForest').addEventListener('click', (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+      const hits = [
+        { key: 'ginkgo', u: 0.34, v: 0.48, rad: 0.14 }, { key: 'cedar', u: 0.73, v: 0.46, rad: 0.13 },
+        { key: 'tuberose', u: 0.19, v: 0.67, rad: 0.10 }, { key: 'rose', u: 0.25, v: 0.80, rad: 0.12 },
+        { key: 'plumbago', u: 0.79, v: 0.76, rad: 0.12 }
+      ];
+      let hit = null, best = 9;
+      hits.forEach(p => {
+        if (!forestStore.plants[p.key]) return;
+        const d = Math.hypot(u - p.u, (v - p.v) * 1.45);
+        if (d < p.rad && d < best) { best = d; hit = p.key; }
+      });
+      if (hit) togglePickPlant(hit, false);
+      else triggerGust(1.15);
+    });
+
+    function resizeAllCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      forestScenes.forEach(sc => {
+        const st = $(sc.stageId), c1 = $(sc.canvasId), c2 = $(sc.pCanvasId);
+        if (!st || !c1 || !c2) return;
+        const w = st.clientWidth, h = st.clientHeight;
+        if (!w || !h) return;
+        sc.cw = w; sc.ch = h;
+        [c1, c2].forEach(c => { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); });
+        sc.ctx = c1.getContext('2d'); sc.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sc.pCtx = c2.getContext('2d'); sc.pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+      renderKinfolkBouquet();
+    }
+    window.addEventListener('resize', resizeAllCanvases);
+
+    let lastTs = performance.now();
+    function tickForest(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const t = now / 1000;
+
+      forestScenes.forEach(sc => {
+        if (!sc.ctx || !sc.cw || !sc.ch) return;
+        const { ctx, pCtx, cw, ch, srcW, srcH, posY, plants, particles, showPickedRing } = sc;
+        ctx.clearRect(0, 0, cw, ch);
+        const map = makeCoverMapper(srcW, srcH, cw, ch, posY);
+
+        plants.forEach(pl => {
+          const grown = forestStore.plants[pl.key]; if (!grown) return;
+          const im = plantImgs[pl.key]; if (!im || !im.complete || im.naturalWidth === 0) return;
+
+          const scLv = levelScale(grown.level);
+          const rx = map.x(pl.u), ry = map.y(pl.v), dh = map.h(pl.hf) * scLv;
+          const dw = dh * (im.naturalWidth / im.naturalHeight);
+          const wVal = sampleWind(t, pl.u, pl.freq, pl.phase);
+          const ang = (wVal * pl.maxDeg) * Math.PI / 180;
+          const breath = 1 + Math.sin(t * (pl.freq * 1.25) + pl.phase + 0.9) * (pl.breathAmp || 0.005);
+
+          drawForestShadow(ctx, rx - dw * 0.04, ry + 1.5, map.w(pl.shRx) * scLv, map.h(pl.shRy) * scLv, pl.shAlpha);
+          if (showPickedRing && forestStore.picked.includes(pl.key)) {
+            ctx.save(); ctx.strokeStyle = 'rgba(130, 245, 198, 0.72)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(rx, ry + 1, map.w(pl.shRx) * scLv * 0.82, map.h(pl.shRy) * scLv * 0.95, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+          ctx.save(); ctx.translate(rx, ry); ctx.rotate(ang);
+          if (pl.skewMax) ctx.transform(1, 0, Math.tan((wVal * pl.skewMax) * Math.PI / 180), breath, 0, 0);
+          else ctx.scale(1 / Math.sqrt(breath), breath);
+          ctx.drawImage(im, -dw * 0.5, -dh, dw, dh);
+          ctx.restore();
+          drawWildRootGrass(ctx, rx, ry + 1, pl.grassSpan * scLv, pl.grassScale * Math.max(0.85, scLv), wVal, t, pl.seed);
+        });
+
+        pCtx.clearRect(0, 0, cw, ch);
+        const wb = Math.max(0, sampleWind(t, 0.5, 0.7, 0));
+        particles.forEach(p => {
+          p.u += (p.vx + wb * 0.009) * dt; p.v += p.vy * dt; p.rot += p.vrot * dt;
+          if (p.u > 1.05) { p.u = -0.05; p.v = 0.08 + ((p.phase * 0.17) % 0.65); }
+          if (p.v > 0.96) { p.v = 0.06; p.u = (p.phase * 0.23) % 0.85; }
+          const x = p.u * cw, y = p.v * ch + Math.sin(t * 1.2 + p.phase) * 3.0;
+          if (p.kind === 'ginkgo') {
+            pCtx.save(); pCtx.translate(x, y); pCtx.rotate(p.rot);
+            pCtx.fillStyle = 'rgba(216, 168, 78, 0.86)';
+            pCtx.beginPath(); pCtx.moveTo(0, p.size * 0.4);
+            pCtx.quadraticCurveTo(-p.size, -p.size * 0.2, -p.size * 0.55, -p.size * 0.78);
+            pCtx.quadraticCurveTo(0, -p.size * 0.45, p.size * 0.55, -p.size * 0.78);
+            pCtx.quadraticCurveTo(p.size, -p.size * 0.2, 0, p.size * 0.4);
+            pCtx.fill(); pCtx.restore();
+          } else if (p.kind === 'petal') {
+            pCtx.save(); pCtx.translate(x, y); pCtx.rotate(p.rot);
+            pCtx.fillStyle = 'rgba(255, 226, 234, 0.82)';
+            pCtx.beginPath(); pCtx.ellipse(0, 0, p.size * 0.85, p.size * 0.48, 0, 0, Math.PI * 2);
+            pCtx.fill(); pCtx.restore();
+          } else {
+            const tw = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.4 + p.phase));
+            pCtx.fillStyle = `rgba(255, 253, 232, ${tw.toFixed(2)})`;
+            pCtx.beginPath(); pCtx.arc(x, y, p.size, 0, Math.PI * 2); pCtx.fill();
+          }
+        });
+      });
+
+      requestAnimationFrame(tickForest);
+    }
+
+    // 初始化
+    $('homeDnaSummary').textContent = loadLastSummary();
+    selectMode('file');
+    renderTasteChips();
+    renderPlaylist();
+    syncForestUI();
+    syncBouquetUI(false);
+    resizeAllCanvases();
+    prefetchLinks();
+    requestAnimationFrame(tickForest);
+  </script>
+</body>
+</html>
